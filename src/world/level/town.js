@@ -398,7 +398,7 @@ function addLantern(t, x, y, z, s = 1, light = false) {
   }
   addSpill(t, x, z, 2.2 + s * 1.6, 0.44 + s * 0.1);
   if (light) {
-    let l = new PointLight(0xffa24a, 15, 15, 2);
+    let l = new PointLight(0xffa24a, 26, 19, 2);
     l.position.set(x, y - 0.06 * s, z);
     l.castShadow = false;
     (t.dynRoot || t.staticRoot).add(l);
@@ -719,7 +719,7 @@ function addSpill(t, x, z, r, opacity) {
   let m = new (t.THREE.MeshBasicMaterial)({
     map: spillTexture(),
     transparent: true,
-    opacity: opacity ?? 0.5,
+    opacity: opacity ?? 0.42,
     blending: AdditiveBlending,
     depthWrite: false,
     toneMapped: true,

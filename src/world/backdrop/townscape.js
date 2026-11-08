@@ -1,0 +1,490 @@
+// =============================================================================
+// 月渡 · 雨巷 — the world beyond the play space.
+//
+// A Jiangnan canal at blue hour: bamboo groves leaning over the water, a far-bank
+// village with lit lattice windows, strings of lanterns, moored sampans and slow
+// river mist. Everything is procedural geometry + canvas-painted foliage — no
+// external art assets.
+// =============================================================================
+
+import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  CircleGeometry,
+  CylinderGeometry,
+  DoubleSide,
+  Euler,
+  Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  PointLight,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Vector3,
+} from "../../vendor/three-r180.js";
+import { createMesh } from "../../core/geometry.js";
+
+const PI = Math.PI;
+
+function rngFrom(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function mat(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+  let m = new Matrix4().makeRotationFromEuler(new Euler(rx, ry, rz, "YXZ"));
+  m.scale(new Vector3(sx, sy, sz));
+  m.setPosition(x, y, z);
+  return m;
+}
+
+// ---------------------------------------------------------------------------
+// a mesh accumulator: many primitives, one BufferGeometry, one draw call
+// ---------------------------------------------------------------------------
+class Batch {
+  constructor() {
+    this.pos = [];
+    this.nrm = [];
+    this.uv = [];
+    this.idx = [];
+    this.n = 0;
+  }
+  add(geo, matrix) {
+    let p = geo.attributes.position,
+      nr = geo.attributes.normal,
+      uv = geo.attributes.uv,
+      nm = matrix ? new Matrix4().copy(matrix).invert().transpose() : null,
+      v = new Vector3(),
+      t = new Vector3(),
+      base = this.n;
+    if (nm) nm.extractRotation(nm);
+    for (let i = 0; i < p.count; i++) {
+      v.set(p.getX(i), p.getY(i), p.getZ(i));
+      if (matrix) v.applyMatrix4(matrix);
+      this.pos.push(v.x, v.y, v.z);
+      if (nr) {
+        t.set(nr.getX(i), nr.getY(i), nr.getZ(i));
+        if (nm) t.applyMatrix4(nm).normalize();
+        this.nrm.push(t.x, t.y, t.z);
+      }
+      this.uv.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
+    }
+    if (geo.index) for (let i = 0; i < geo.index.count; i++) this.idx.push(base + geo.index.getX(i));
+    else for (let i = 0; i < p.count; i++) this.idx.push(base + i);
+    this.n += p.count;
+    return this;
+  }
+  geometry() {
+    let g = new BufferGeometry();
+    g.setAttribute("position", new BufferAttribute(new Float32Array(this.pos), 3));
+    g.setAttribute("normal", new BufferAttribute(new Float32Array(this.nrm), 3));
+    g.setAttribute("uv", new BufferAttribute(new Float32Array(this.uv), 2));
+    g.setIndex(this.idx);
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// bamboo grove: a painted alpha-cut clump, crossed into a cheap volumetric card.
+// Painting the stalks and leaves into one texture is what makes a grove read at
+// distance; thousands of tiny blade planes just turn into visual noise.
+// ---------------------------------------------------------------------------
+function bambooTexture() {
+  const W = 512,
+    H = 1024;
+  let cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  let g = cv.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  let rnd = rngFrom(31337);
+
+  // stalks: slightly bowed vertical culms, lighter toward the crown
+  const stalks = 16;
+  for (let s = 0; s < stalks; s++) {
+    let x0 = 30 + rnd() * (W - 60),
+      bow = (rnd() - 0.5) * 46,
+      w0 = 5 + rnd() * 7,
+      top = H * (0.03 + rnd() * 0.08),
+      dark = 0.55 + rnd() * 0.3;
+    let grad = g.createLinearGradient(0, H, 0, top);
+    grad.addColorStop(0, `rgba(${Math.round(46 * dark)},${Math.round(58 * dark)},${Math.round(30 * dark)},1)`);
+    grad.addColorStop(0.45, `rgba(${Math.round(72 * dark)},${Math.round(88 * dark)},${Math.round(44 * dark)},1)`);
+    grad.addColorStop(1, `rgba(${Math.round(96 * dark)},${Math.round(114 * dark)},${Math.round(58 * dark)},1)`);
+    g.strokeStyle = grad;
+    g.lineWidth = w0;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(x0, H);
+    g.quadraticCurveTo(x0 + bow, H * 0.5, x0 + bow * 1.6, top);
+    g.stroke();
+    // node rings
+    g.strokeStyle = `rgba(${Math.round(30 * dark)},${Math.round(40 * dark)},${Math.round(22 * dark)},0.85)`;
+    g.lineWidth = Math.max(1.5, w0 * 0.32);
+    for (let y = H * 0.96; y > top; y -= 46 + rnd() * 26) {
+      let t = (H - y) / (H - top),
+        cx = x0 + bow * (t * t);
+      g.beginPath();
+      g.moveTo(cx - w0 * 0.62, y);
+      g.lineTo(cx + w0 * 0.62, y);
+      g.stroke();
+    }
+  }
+
+  // foliage: drooping leaf clusters hanging off the upper half of the grove
+  const leafColors = [
+    [88, 108, 50],
+    [104, 124, 58],
+    [72, 92, 42],
+    [118, 136, 66],
+    [64, 82, 38],
+  ];
+  for (let c = 0; c < 190; c++) {
+    let cx = rnd() * W,
+      cy = H * (0.02 + rnd() * 0.62),
+      spread = 22 + rnd() * 66,
+      blades = 5 + Math.floor(rnd() * 7);
+    for (let b = 0; b < blades; b++) {
+      let a = (rnd() - 0.5) * 2.5,
+        len = 26 + rnd() * 44,
+        wid = 2.4 + rnd() * 3.2,
+        col = leafColors[Math.floor(rnd() * leafColors.length)];
+      g.save();
+      g.translate(cx + (rnd() - 0.5) * spread, cy + (rnd() - 0.5) * spread * 0.7);
+      g.rotate(a);
+      let lg = g.createLinearGradient(0, 0, 0, len);
+      lg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},1)`);
+      lg.addColorStop(1, `rgba(${Math.round(col[0] * 0.72)},${Math.round(col[1] * 0.78)},${Math.round(col[2] * 0.7)},0.92)`);
+      g.fillStyle = lg;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(wid, len * 0.45, 0, len);
+      g.quadraticCurveTo(-wid, len * 0.45, 0, 0);
+      g.fill();
+      g.restore();
+    }
+  }
+  let tex = new CanvasTexture(cv);
+  tex.colorSpace = SRGBColorSpace;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.magFilter = LinearFilter;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildBambooGrove(context, runs, seed) {
+  let rnd = rngFrom(seed),
+    cards = new Batch(),
+    quad = new PlaneGeometry(1, 1),
+    tex = bambooTexture();
+  // a planting bed under every clump: bamboo must not appear to sprout out of the
+  // paving. One merged disc of dark earth per clump, a few centimetres proud.
+  let beds = new Batch(),
+    disc = new CircleGeometry(1, 12).rotateX(-Math.PI / 2),
+    bedSpots = [];
+  for (let run of runs) {
+    for (let i = 0; i < run.count; i++) {
+      let x = run.x0 + rnd() * (run.x1 - run.x0),
+        z = run.z0 + rnd() * (run.z1 - run.z0),
+        h = run.h0 + rnd() * (run.h1 - run.h0),
+        w = h * (0.42 + rnd() * 0.22),
+        ry = rnd() * PI,
+        tilt = (rnd() - 0.5) * 0.05;
+      // two crossed cards per clump
+      cards.add(quad, mat(x, h / 2, z, tilt, ry, 0, w, h, 1));
+      cards.add(quad, mat(x, h / 2, z, tilt, ry + PI / 2, 0, w, h, 1));
+      let br = 0.75 + rnd() * 0.55;
+      bedSpots.push([x, z, br]);
+      beds.add(disc, mat(x, 0.045, z, 0, rnd() * PI, 0, br, 1, br));
+    }
+  }
+  let bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
+  bedMesh.name = "bamboo_beds";
+  bedMesh.renderOrder = 1;
+  context.scene.add(bedMesh);
+  let material = new MeshStandardMaterial({
+    map: tex,
+    transparent: false,
+    alphaTest: 0.42,
+    side: DoubleSide,
+    roughness: 0.92,
+    metalness: 0,
+    color: 0xbcc7a8,
+  });
+  // cards are billboards of a whole grove: up close a single plane reads as
+  // a dark slab, so fade each card out as the camera walks into it
+  material.onBeforeCompile = (sh) => {
+    sh.vertexShader =
+      "varying float vBamDist;\n" +
+      sh.vertexShader.replace(
+        "#include <project_vertex>",
+        "#include <project_vertex>\n  vBamDist = length(mvPosition.xyz);",
+      );
+    sh.fragmentShader =
+      "varying float vBamDist;\n" +
+      sh.fragmentShader.replace(
+        "#include <alphatest_fragment>",
+        "diffuseColor.a *= smoothstep(3.2, 7.5, vBamDist);\n#include <alphatest_fragment>",
+      );
+  };
+  material.name = "bamboo_grove";
+  let mesh = createMesh(cards.geometry(), material, { cast: true, recv: true });
+  mesh.name = "bamboo-grove";
+  return mesh;
+}
+
+// ---------------------------------------------------------------------------
+// far-bank village: solid gabled houses with lit lattice windows
+// ---------------------------------------------------------------------------
+function buildVillage(context, opts) {
+  let rnd = rngFrom(opts.seed || 99),
+    walls = new Batch(),
+    roofs = new Batch(),
+    windows = new Batch(),
+    trims = new Batch(),
+    unit = new BoxGeometry(1, 1, 1);
+  for (let i = 0; i < opts.count; i++) {
+    let x = opts.x0 + rnd() * (opts.x1 - opts.x0),
+      z = opts.z0 + rnd() * (opts.z1 - opts.z0),
+      w = 4.5 + rnd() * 6,
+      d = 4.5 + rnd() * 5,
+      h = 3.2 + rnd() * 4,
+      rise = 1.5 + rnd() * 1.0,
+      ry = (rnd() - 0.5) * 0.5;
+    walls.add(unit, mat(x, h / 2, z, 0, ry, 0, w, h, d));
+    let slopeLen = Math.hypot(d / 2, rise) + 0.5,
+      ang = Math.atan2(rise, d / 2);
+    for (let s of [-1, 1])
+      roofs.add(
+        unit,
+        mat(x, h + rise / 2, z + (s * d) / 4, s > 0 ? -ang : ang, ry, 0, w + 1.3, 0.26, slopeLen),
+      );
+    roofs.add(unit, mat(x, h + rise + 0.06, z, 0, ry, 0, w + 1.3, 0.22, 0.4));
+    // eave line: a dark beam along the canal-facing side
+    trims.add(unit, mat(x - w / 2 - 0.04, h - 0.16, z, 0, ry, 0, 0.16, 0.3, d + 1.2));
+    // lit lattice windows, larger and brighter than street lights
+    let cols = Math.max(1, Math.round(w / 2.4));
+    for (let c = 0; c < cols; c++) {
+      if (rnd() < 0.28) continue;
+      let wy = 1.35 + rnd() * Math.max(0.3, h - 2.1),
+        wz = z - d * 0.3 + (d * 0.6 * (c + 0.5)) / cols,
+        ww = 0.95 + rnd() * 0.5,
+        wh = 0.9 + rnd() * 0.45;
+      windows.add(unit, mat(x - w / 2 - 0.07, wy, wz, 0, 0, 0, 0.12, wh, ww));
+      trims.add(unit, mat(x - w / 2 - 0.12, wy, wz, 0, 0, 0, 0.1, wh + 0.16, ww + 0.16));
+    }
+  }
+  let wallMat = context.mats.get("plaster_stained", { color: 0x8f96a0 }),
+    roofMat = context.mats.get("roof_tile"),
+    winMat = context.mats.get("window_paper"),
+    trimMat = context.mats.get("timber");
+  let g = new Group();
+  g.name = "far-village";
+  g.add(createMesh(walls.geometry(), wallMat, { cast: false, recv: true }));
+  g.add(createMesh(roofs.geometry(), roofMat, { cast: false, recv: true }));
+  g.add(createMesh(trims.geometry(), trimMat, { cast: false, recv: true }));
+  g.add(createMesh(windows.geometry(), winMat, { cast: false, recv: false }));
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// river mist: soft horizontal sheets that catch the moonlight
+// ---------------------------------------------------------------------------
+function mistTexture() {
+  let c = document.createElement("canvas");
+  c.width = c.height = 128;
+  let x = c.getContext("2d"),
+    g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0, "rgba(255,255,255,0.6)");
+  g.addColorStop(0.45, "rgba(255,255,255,0.28)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  let t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.magFilter = LinearFilter;
+  return t;
+}
+
+function buildMist(seed) {
+  let tex = mistTexture(),
+    g = new Group(),
+    sheets = [],
+    rnd = rngFrom(seed);
+  g.name = "river-mist";
+  for (let i = 0; i < 14; i++) {
+    let m = new Mesh(
+      new PlaneGeometry(20 + rnd() * 24, 9 + rnd() * 9),
+      new MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        color: 0xa8bccd,
+        opacity: 0.10 + rnd() * 0.16,
+      }),
+    );
+    m.rotation.x = -PI / 2;
+    m.position.set(15 + rnd() * 18, 0.25 + rnd() * 1.5, -30 + rnd() * 60);
+    m.renderOrder = 4;
+    m.userData = { drift: 0.10 + rnd() * 0.22, baseX: m.position.x, phase: rnd() * 9 };
+    sheets.push(m);
+    g.add(m);
+  }
+  return {
+    group: g,
+    update(t) {
+      for (let m of sheets)
+        m.position.x = m.userData.baseX + Math.sin(t * m.userData.drift + m.userData.phase) * 1.8;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// lantern strings along the far quay + a few real lights
+// ---------------------------------------------------------------------------
+function buildLanterns(context, root, spots) {
+  let emissive = context.mats.emissive(0xff9550, 4.0),
+    g = new Group(),
+    bulb = new CylinderGeometry(0.15, 0.15, 0.32, 8),
+    cap = new BoxGeometry(0.24, 0.05, 0.24),
+    cord = new BoxGeometry(0.03, 1.0, 0.03),
+    capped = context.mats.get("roof_ridge");
+  g.name = "backdrop-lanterns";
+  spots.forEach(([x, y, z], i) => {
+    let b = createMesh(bulb, emissive, { cast: false, recv: false });
+    b.position.set(x, y, z);
+    g.add(b);
+    let c = createMesh(cap, capped, { cast: false, recv: false });
+    c.position.set(x, y + 0.19, z);
+    g.add(c);
+    let l = createMesh(cord, capped, { cast: false, recv: false });
+    l.position.set(x, y + 0.7, z);
+    g.add(l);
+    if (i % 4 === 0) {
+      let pl = new PointLight(0xff9a4a, 11, 14, 2);
+      pl.position.set(x, y - 0.2, z);
+      g.add(pl);
+    }
+  });
+  root.add(g);
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// moored sampans
+// ---------------------------------------------------------------------------
+function buildSampans(context, root) {
+  let wood = context.mats.get("timber"),
+    tarp = context.mats.get("tarp"),
+    unit = new BoxGeometry(1, 1, 1),
+    g = new Group();
+  g.name = "sampans";
+  for (let [x, z, ry, s] of [
+    [19.4, -10, 0.05, 1.0],
+    [26.8, 17, -0.08, 0.92],
+    [18.6, 21, 0.12, 0.8],
+  ]) {
+    let b = new Group();
+    let hull = createMesh(unit, wood, { cast: true, recv: true });
+    hull.scale.set(4.4 * s, 0.34, 1.4 * s);
+    hull.position.y = -0.1;
+    b.add(hull);
+    let canopy = createMesh(unit, tarp, { cast: true, recv: true });
+    canopy.scale.set(1.9 * s, 0.5, 1.15 * s);
+    canopy.position.set(-0.4, 0.32, 0);
+    b.add(canopy);
+    let pole = createMesh(unit, wood, { cast: true, recv: true });
+    pole.scale.set(0.05, 3.4, 0.05);
+    pole.position.set(1.5, 1.6, 0);
+    b.add(pole);
+    b.position.set(x, -1.44, z);
+    b.rotation.y = ry;
+    g.add(b);
+  }
+  root.add(g);
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// entry
+// ---------------------------------------------------------------------------
+export function createTownscapeBackdrop(context) {
+  let root = new Group();
+  root.name = "backdrop";
+
+  let grove = buildBambooGrove(
+    context,
+    [
+      // behind the north row
+      { x0: -44, x1: -2, z0: -21, z1: -14, count: 30, h0: 9, h1: 16 },
+      // behind the south row
+      { x0: -44, x1: 16, z0: 24, z1: 34, count: 34, h0: 9, h1: 16 },
+      // far bank, across the canal
+      { x0: 38, x1: 58, z0: -46, z1: 46, count: 44, h0: 8, h1: 15 },
+      // west rim, closes the street at the vanishing point
+      { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 8, h1: 15 },
+      // the near quay: leans over the water on both sides of the bridge
+      { x0: 12.6, x1: 15.7, z0: -27, z1: -4, count: 13, h0: 9, h1: 14 },
+      { x0: 12.6, x1: 15.7, z0: 12, z1: 27, count: 12, h0: 9, h1: 14 },
+    ],
+    7,
+  );
+  root.add(grove);
+
+  root.add(buildVillage(context, { x0: 34.5, x1: 46, z0: -30, z1: 28, count: 12, seed: 55 }));
+  root.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
+
+  let spots = [];
+  for (let z = -28; z <= 28; z += 4.6) spots.push([31.0, 3.1, z]);
+  for (let x = 36; x <= 45; x += 3.4) spots.push([x, 4.2, 26.5]);
+  buildLanterns(context, root, spots);
+  buildSampans(context, root);
+
+  let mist = buildMist(12);
+  root.add(mist.group);
+  context.scene.add(root);
+
+  let tris = 0,
+    meshes = 0;
+  root.traverse((o) => {
+    if (o.isMesh) {
+      meshes++;
+      let g = o.geometry;
+      tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    }
+  });
+
+  let t = 0;
+  return {
+    update(dt) {
+      t += dt;
+      mist.update(t);
+    },
+    root,
+    boat: new Group(),
+    crane: null,
+    ship: null,
+    skyline: root,
+    gulls: null,
+    lamps: null,
+    colliders: [],
+    spreader: null,
+    boatBase: new Vector3(24, -1.4, 6),
+    extractionPoint: new Vector3(34.5, 0, 4),
+    shipName: "月渡",
+    craneId: "雨巷",
+    stats: { tris: Math.round(tris), drawCalls: meshes },
+  };
+}

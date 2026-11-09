@@ -55,7 +55,7 @@ defineModuleExports(rendererShowcaseModule, {
   showcase: () => showcaseRenderer,
 });
 
-var Jy = 2;
+var Jy = 2.65;
 
 var Ky = 1;
 

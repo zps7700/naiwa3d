@@ -238,8 +238,10 @@ var RR = `
   vec3 pr = textureLod(uRefl, clamp(ruv, lo, hi), lod).rgb * 0.5
           + textureLod(uRefl, clamp(ruv + st, lo, hi), lod + 0.6).rgb * 0.25
           + textureLod(uRefl, clamp(ruv - st * 0.6, lo, hi), lod + 0.6).rgb * 0.25;
-  pr = min(pr, vec3(48.0));
-  float pw = mix(1.0 - smoothstep(0.55, 0.9, r), 1.0, max(gPuddle, gSoak)) * uReflOn;
+  // the sky in the planar buffer is very bright at a low moon angle; damp it so the
+  // slabs read as wet stone instead of a mirror of the sky
+  pr = min(pr, vec3(48.0)) * 0.68;
+  float pw = mix(1.0 - smoothstep(0.55, 0.9, r), 1.0, max(gPuddle, gSoak)) * uReflOn * 0.9;
   radiance = mix(radiance, pr, pw);
 }
 `;

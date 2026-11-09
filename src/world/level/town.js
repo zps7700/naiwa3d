@@ -733,6 +733,102 @@ function addSpill(t, x, z, r, opacity) {
   return mesh;
 }
 
+// ---------------------------------------------------------------------------
+// Street haze: a handful of soft billboard sheets lying across the lane. The
+// canal already gets drifting mist from the backdrop, but the lane itself kept
+// reading as a clean studio floor; these cheap quads put the far end of the
+// street behind a breath of river fog and hide the hard edges of distant roofs.
+let MIST_TEX = null;
+function mistTexture() {
+  if (MIST_TEX) return MIST_TEX;
+  let c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  let g = c.getContext("2d"),
+    grad = g.createRadialGradient(128, 64, 0, 128, 64, 126);
+  grad.addColorStop(0.0, "rgba(196,214,230,0.85)");
+  grad.addColorStop(0.45, "rgba(176,198,220,0.42)");
+  grad.addColorStop(0.78, "rgba(160,186,210,0.12)");
+  grad.addColorStop(1.0, "rgba(150,180,205,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 128);
+  MIST_TEX = new CanvasTexture(c);
+  MIST_TEX.colorSpace = SRGBColorSpace;
+  MIST_TEX.magFilter = LinearMipmapLinearFilter;
+  return MIST_TEX;
+}
+
+function buildStreetMist(t) {
+  let spots = [
+    [-26, 6.0, 9, 0.10],
+    [-18, 5.2, 11, 0.12],
+    [-9, 5.0, 13, 0.10],
+    [1.5, 5.4, 12, 0.09],
+    [8.6, 5.8, 10, 0.11],
+    [13.4, 4.6, 8, 0.10],
+    [-30, 3.0, 7, 0.13],
+  ];
+  for (let [x, z, w, op] of spots) {
+    let m = new (t.THREE.MeshBasicMaterial)({
+      map: mistTexture(),
+      transparent: true,
+      opacity: op,
+      depthWrite: false,
+      toneMapped: true,
+      side: 2,
+    });
+    m.name = "street_mist";
+    let mesh = createMesh(new PlaneGeometry(w + 8, 5.2), m, { cast: false, recv: false });
+    mesh.position.set(x, 2.1, z);
+    mesh.renderOrder = 4;
+    (t.dynRoot || t.staticRoot).add(mesh);
+  }
+}
+
+function craftTownProps(t) {
+  // banner flags: cheap vertical colour that breaks up the long empty lane
+  let flags = [
+    [-24.5, 2.4, 0],
+    [-15.0, 8.2, 1],
+    [-4.0, 2.0, 0],
+    [6.0, 11.4, 1],
+    [11.6, 4.2, 0],
+  ];
+  for (let i = 0; i < flags.length; i++) {
+    let [x, z, alt] = flags[i];
+    t.cyl("timber", 0.075, 4.4, x, 2.2, z, { seg: 8 });
+    t.box("timber", 0.07, 0.07, 0.86, x, 4.1, z + 0.43, { cast: true });
+    t.box(alt ? "lacquer_red" : "paint_orange", 0.035, 1.55, 0.6, x, 3.24, z + 0.66, { cast: false });
+    t.box("roof_ridge", 0.05, 0.06, 0.66, x, 4.05, z + 0.66, { cast: false });
+    t.box("roof_ridge", 0.05, 0.5, 0.16, x, 2.28, z + 0.66, { cast: false });
+    t.col(x, 1.1, z, 0.24, 2.2, 0.24, "concrete");
+  }
+
+  // a stone well under the old wall
+  let wx = -6.4,
+    wz = 15.4;
+  t.cyl("stone_kerb", 0.82, 0.86, wx, 0.43, wz, { seg: 14 });
+  t.cyl("steel_dark", 0.7, 0.05, wx, 0.87, wz, { seg: 14 });
+  for (let sx of [-1, 1]) t.box("timber", 0.12, 1.9, 0.12, wx + sx * 0.72, 1.5, wz - 0.6, { cast: true });
+  t.box("roof_tile", 1.9, 0.12, 0.95, wx, 2.5, wz - 0.6, { cast: true });
+  t.box("timber", 1.5, 0.07, 0.07, wx, 2.2, wz - 0.6, { cast: false });
+  t.col(wx, 0.5, wz, 1.7, 1.0, 1.7, "concrete");
+
+  // planters with clipped shrubs, flanking the lane
+  let pots = [
+    [-19.0, 1.6],
+    [-2.2, 16.4],
+    [8.4, 1.8],
+    [13.0, 17.0],
+  ];
+  for (let [x, z] of pots) {
+    t.box("stone_kerb", 1.05, 0.62, 1.05, x, 0.31, z, { cast: true });
+    t.box("paint_green", 0.86, 0.5, 0.86, x, 0.78, z, { cast: true });
+    t.box("paint_green", 0.6, 0.34, 0.6, x, 1.16, z, { cast: false });
+    t.col(x, 0.5, z, 1.1, 1.0, 1.1, "concrete");
+  }
+}
+
 export function craftTown(t) {
   let town = new Group();
   town.name = "water-town";
@@ -750,6 +846,8 @@ export function craftTown(t) {
   buildCorridor(t);
   buildTerrace(t);
   buildLamps(t);
+  buildStreetMist(t);
+  craftTownProps(t);
 
   // anything the builders parented straight onto staticRoot stays there; the
   // frame groups are collected under `town` for tidiness

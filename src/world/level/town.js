@@ -941,6 +941,17 @@ function buildMarketHall(t) {
     t.box("interior_dark", 4.2, 3.4, 0.5, cx, 1.7, zz, { cast: false, recv: false });
     t.box("window_paper", 3.8, 3.0, 0.03, cx, 1.7, zz - side * 0.16, { cast: false, recv: false });
   }
+  // the roof shell is a single-sided surface, so from inside the hall you look
+  // straight through it into the sky. Give the market a boarded ceiling with
+  // exposed rafters so the interior reads as an interior.
+  t.box("timber", w + 0.4, 0.14, d + 0.4, cx, eave + 0.02, cz, { cast: false, recv: true });
+  for (let i = 0; i <= 8; i++) {
+    let z = z0 + (i / 8) * d;
+    t.box("timber", w + 0.2, 0.18, 0.14, cx, eave - 0.12, z, { cast: false });
+  }
+  for (let k = -1; k <= 1; k++) {
+    t.box("timber_red", 0.2, 0.22, d, cx + k * 3.4, eave - 0.26, cz, { cast: false });
+  }
   // the roof itself: two long slopes
   let F = localFrame(t, cx, 0, cz, 0);
   addRoof(F, { w: w + 1.6, d: d + 1.6, y: eave, rise: ridge - eave, inset: 0.7, lift: 0.55, sag: 0.14, seed: 3.3, eaveX: 0.8, eaveZ: 0.95 });
@@ -950,7 +961,8 @@ function buildMarketHall(t) {
   for (let i = 0; i < 5; i++) {
     let z = z0 + 2.2 + (i / 4) * (d - 4.4);
     t.box("timber", 0.03, 0.9, 0.03, cx, eave - 1.25, z, { cast: false });
-    addLantern(t, cx, eave - 1.9, z, 1.25, i % 2 === 0);
+    addLantern(t, cx, eave - 1.9, z, 1.25, true);
+    addSpill(t, cx, z, 3.4, 0.30);
   }
   // market stalls: low tables with baskets, adding cover inside
   let rnd = rngFrom(77);
@@ -963,6 +975,15 @@ function buildMarketHall(t) {
         t.box("timber", 0.1, 0.86, 0.1, x + sx * 0.9, 0.43, z + sz * 0.42, { cast: false });
     t.box("tarp", 1.6, 0.5, 0.7, x, 1.15, z, { r: [0.08, rnd() * 0.3, 0] });
     t.col(x, 0.5, z, 2.0, 1.4, 1.0, "concrete", { y0: 0 });
+    // a small oil lamp on every stall so the goods read at eye level
+    t.box("timber", 0.14, 0.16, 0.14, x + 0.62, 1.0, z + 0.3, { cast: false });
+    t.box("window_paper", 0.11, 0.2, 0.11, x + 0.62, 1.17, z + 0.3, { cast: false, recv: false });
+    addSpill(t, x + 0.62, z + 0.3, 1.5, 0.22);
+  }
+  for (let side of [-1, 1]) {
+    let zz = side > 0 ? z1 - 1.6 : z0 + 1.6;
+    t.cyl("timber_red", 0.11, 2.6, cx + side * 1.2, 1.3, zz, { seg: 8 });
+    addLantern(t, cx + side * 1.2, 2.5, zz + side * 0.5, 1.1, true);
   }
 }
 
@@ -1058,16 +1079,6 @@ function buildBridge(t) {
       q.setIndex(side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
       q.computeVertexNormals();
       t.add(q, "stone_wall", { cast: false });
-    }
-  }
-  // arch ring on each face: a springing line and voussoirs
-  for (let side of [-1, 1]) {
-    let zc = z + side * (width / 2 + 0.06);
-    for (let i = 0; i <= 24; i++) {
-      let s = 0.06 + (i / 24) * 0.88,
-        x = x0 + span * s,
-        y = shape(s) - 0.06;
-      t.box("stone_kerb", 0.55, 0.34, 0.16, x, y, zc, { r: [0, 0, -Math.cos((s - 0.5) * PI) * 0.9], bevel: 0.02 });
     }
   }
   // balustrade

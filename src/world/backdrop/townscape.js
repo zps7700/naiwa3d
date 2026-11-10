@@ -13,6 +13,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   CircleGeometry,
+  ConeGeometry,
   CylinderGeometry,
   DoubleSide,
   Euler,
@@ -191,7 +192,8 @@ function buildBambooGrove(context, runs, seed) {
   // a planting bed under every clump: bamboo must not appear to sprout out of the
   // paving. One merged disc of dark earth per clump, a few centimetres proud.
   let beds = new Batch(),
-    disc = new CircleGeometry(1, 12).rotateX(-Math.PI / 2),
+    disc = new CircleGeometry(1, 16).rotateX(-Math.PI / 2),
+    mound = new ConeGeometry(1, 1, 16, 1, true),
     bedSpots = [];
   for (let run of runs) {
     for (let i = 0; i < run.count; i++) {
@@ -204,9 +206,11 @@ function buildBambooGrove(context, runs, seed) {
       // two crossed cards per clump
       cards.add(quad, mat(x, h / 2, z, tilt, ry, 0, w, h, 1));
       cards.add(quad, mat(x, h / 2, z, tilt, ry + PI / 2, 0, w, h, 1));
-      let br = 0.75 + rnd() * 0.55;
+      let br = 1.85 + rnd() * 1.15;
       bedSpots.push([x, z, br]);
-      beds.add(disc, mat(x, 0.045, z, 0, rnd() * PI, 0, br, 1, br));
+      beds.add(disc, mat(x, 0.05, z, 0, rnd() * PI, 0, br, 1, br));
+      // a low earth mound so the bed is not a flat decal on the slabs
+      beds.add(mound, mat(x, 0.0, z, 0, rnd() * PI, 0, br * 0.82, 0.2, br * 0.82));
     }
   }
   let bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
@@ -420,6 +424,95 @@ function buildSampans(context, root) {
 // ---------------------------------------------------------------------------
 // entry
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Willows: the single most recognisable silhouette of a Jiangnan canal bank.
+// Painted once into a canvas, then hung as two crossed cards per tree so the
+// whole row costs a couple of draw calls.
+let WILLOW_TEX = null;
+function willowTexture() {
+  if (WILLOW_TEX) return WILLOW_TEX;
+  const W = 256,
+    H = 512;
+  let c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  let g = c.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  let rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(911);
+  let palette = ["#6f7f3a", "#7d8c44", "#8f9a4c", "#5d6d33", "#9aa356"];
+  for (let i = 0; i < 34; i++) {
+    let sx = 12 + rnd() * (W - 24),
+      len = H * (0.42 + rnd() * 0.56),
+      sway = 6 + rnd() * 26,
+      dir = rnd() < 0.5 ? -1 : 1,
+      col = palette[(rnd() * palette.length) | 0],
+      wdt = 0.9 + rnd() * 1.7;
+    g.strokeStyle = col;
+    g.lineWidth = wdt;
+    g.beginPath();
+    g.moveTo(sx, 0);
+    for (let t = 0; t <= 1.001; t += 0.05) {
+      let y = t * len,
+        x = sx + Math.sin(t * 3.1) * sway * 0.35 * dir + t * 10 * dir;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+    // leaves: little tapered dashes either side of the strand
+    for (let k = 0; k < 16; k++) {
+      let t = 0.15 + rnd() * 0.85,
+        y = t * len,
+        x = sx + Math.sin(t * 3.1) * sway * 0.35 * dir + t * 10 * dir,
+        ang = (rnd() - 0.5) * 1.5,
+        ll = 5 + rnd() * 9;
+      g.save();
+      g.translate(x, y);
+      g.rotate(ang);
+      g.fillStyle = col;
+      g.fillRect(-0.7, 0, 1.4, ll);
+      g.restore();
+    }
+  }
+  WILLOW_TEX = new CanvasTexture(c);
+  WILLOW_TEX.colorSpace = SRGBColorSpace;
+  WILLOW_TEX.magFilter = LinearMipmapLinearFilter;
+  WILLOW_TEX.needsUpdate = true;
+  return WILLOW_TEX;
+}
+
+function buildWillows(context, spots, seed) {
+  let rnd = rngFrom(seed),
+    quad = new PlaneGeometry(1, 1),
+    cards = new Batch(),
+    trunks = new Batch(),
+    trunkGeo = new CylinderGeometry(0.16, 0.24, 3.2, 6, 1, true);
+  for (let [x, z] of spots) {
+    let h = 6.0 + rnd() * 2.6,
+      w = h * (0.78 + rnd() * 0.26),
+      ry = rnd() * PI,
+      yy = 0.6 + rnd() * 0.5;
+    cards.add(quad, mat(x, yy + h / 2, z, 0, ry, 0, w, h, 1));
+    cards.add(quad, mat(x, yy + h / 2, z, 0, ry + PI / 2, 0, w, h, 1));
+    trunks.add(trunkGeo, mat(x, 1.5, z, 0, ry, 0, 1, 1, 1));
+  }
+  let matCard = new MeshStandardMaterial({
+    map: willowTexture(),
+    transparent: false,
+    alphaTest: 0.4,
+    side: DoubleSide,
+    roughness: 0.95,
+    metalness: 0,
+    color: 0xc7d0b2,
+  });
+  matCard.name = "willow_card";
+  let mesh = createMesh(cards.geometry(), matCard, { cast: false, recv: true });
+  mesh.name = "willow_grove";
+  let trunkMesh = createMesh(trunks.geometry(), context.mats.get("timber"), { cast: true, recv: true });
+  trunkMesh.name = "willow_trunks";
+  mesh.add(trunkMesh);
+  return mesh;
+}
+
 export function createTownscapeBackdrop(context) {
   let root = new Group();
   root.name = "backdrop";
@@ -443,6 +536,16 @@ export function createTownscapeBackdrop(context) {
   );
   root.add(grove);
 
+  root.add(
+    buildWillows(
+      context,
+      [
+        // far bank, softer and further back
+        [30.9, -24.0], [31.2, -16.0], [30.8, -8.5], [31.0, 13.0], [31.1, 20.0],
+      ],
+      23,
+    ),
+  );
   root.add(buildVillage(context, { x0: 34.5, x1: 46, z0: -30, z1: 28, count: 12, seed: 55 }));
   root.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
 

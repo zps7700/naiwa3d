@@ -350,7 +350,7 @@ function shopHouse(t, lot) {
     let quarter = Math.abs(Math.sin(ry)) > 0.5,
       cw = quarter ? d + 0.24 : w + 0.24,
       cd = quarter ? w + 0.24 : d + 0.24;
-    t.col(x, h / 2, z, cw, h, cd, "concrete", { y0: 0 });
+    colBox(t, x, h / 2, z, cw, h, cd, "concrete", { y0: 0 });
   }
   t.placed.push({ name: "shophouse", x, y: 0, z, yaw: ry, w, d, h: h + 2.3 });
   return F;
@@ -567,7 +567,7 @@ function buildWaterPavilion(t) {
     F.box("stone_paving", 1.1, 0.2, 0.9, -w / 2 - 0.55, 0.72 - i * 0.22, 0.9 - i * 0.9);
   // a lantern hung under the roof
   addLantern(t, cx - 0.2, 2.86, cz + 0.2, 1.35, true);
-  t.col(cx, 0.45, cz, w + 0.9, 0.9, d + 0.9, "concrete", { y0: 0 });
+  colBox(t, cx, 0.45, cz, w + 0.9, 0.9, d + 0.9, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -615,7 +615,7 @@ function buildTower(t) {
   addPavilionRoof(F, { w: w - 1.1, d: d - 1.1, y: 0.86 + h1 + h2 + 0.12, rise: 2.2, lift: 0.95, sag: 0.12, n: 8, m: 14 });
   // lanterns on the balcony corners
   for (let sx of [-1, 1]) addLantern(t, x + sx * 1.2, 0.86 + h1 + 0.62, z, 1.25, sx > 0);
-  t.col(x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });
+  colBox(t, x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -636,7 +636,7 @@ function buildCorridor(t) {
   // continuous tiled roof: ridge runs along Z, so build it in a rotated frame
   let R = localFrame(t, 32.4, 0, 10.0, PI / 2);
   addRoof(R, { w: 24.6, d: 3.2, y: 3.2, rise: 1.15, inset: 0.3, lift: 0.4, sag: 0.08, seed: 3 });
-  t.col(32.4, 1.5, 10.0, 3.4, 3.0, 24.6, "concrete", { y0: 0 });
+  colBox(t, 32.4, 1.5, 10.0, 3.4, 3.0, 24.6, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -670,7 +670,7 @@ function buildTerrace(t) {
   }
   // a pair of lantern posts at the bridge landing
   for (let dz of [1.2, 6.0]) addLantern(t, x0 + 1.0, 2.5, z0 + dz, 1.4, dz < 2);
-  t.col((x0 + x1) / 2, h / 2, (z0 + z1) / 2, x1 - x0 + 0.3, h, z1 - z0 + 0.3, "concrete", { y0: 0 });
+  colBox(t, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, x1 - x0 + 0.3, h, z1 - z0 + 0.3, "concrete", { y0: 0 });
 }
 
 
@@ -785,6 +785,12 @@ function buildStreetMist(t) {
   }
 }
 
+// t.col takes two opposite corners. Wrap it so the rest of this file can keep
+// thinking in centre + size, which is how the geometry is authored.
+function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
+  return t["col"](x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, surface, opts);
+}
+
 function craftTownProps(t) {
   // banner flags: cheap vertical colour that breaks up the long empty lane
   let flags = [
@@ -801,7 +807,7 @@ function craftTownProps(t) {
     t.box(alt ? "lacquer_red" : "paint_orange", 0.035, 1.55, 0.6, x, 3.24, z + 0.66, { cast: false });
     t.box("roof_ridge", 0.05, 0.06, 0.66, x, 4.05, z + 0.66, { cast: false });
     t.box("roof_ridge", 0.05, 0.5, 0.16, x, 2.28, z + 0.66, { cast: false });
-    t.col(x, 1.1, z, 0.24, 2.2, 0.24, "concrete");
+    colBox(t, x, 1.1, z, 0.24, 2.2, 0.24, "concrete");
   }
 
   // a stone well under the old wall
@@ -812,7 +818,7 @@ function craftTownProps(t) {
   for (let sx of [-1, 1]) t.box("timber", 0.12, 1.9, 0.12, wx + sx * 0.72, 1.5, wz - 0.6, { cast: true });
   t.box("roof_tile", 1.9, 0.12, 0.95, wx, 2.5, wz - 0.6, { cast: true });
   t.box("timber", 1.5, 0.07, 0.07, wx, 2.2, wz - 0.6, { cast: false });
-  t.col(wx, 0.5, wz, 1.7, 1.0, 1.7, "concrete");
+  colBox(t, wx, 0.5, wz, 1.7, 1.0, 1.7, "concrete");
 
   // planters with clipped shrubs, flanking the lane
   let pots = [
@@ -825,7 +831,7 @@ function craftTownProps(t) {
     t.box("stone_kerb", 1.05, 0.62, 1.05, x, 0.31, z, { cast: true });
     t.box("paint_green", 0.86, 0.5, 0.86, x, 0.78, z, { cast: true });
     t.box("paint_green", 0.6, 0.34, 0.6, x, 1.16, z, { cast: false });
-    t.col(x, 0.5, z, 1.1, 1.0, 1.1, "concrete");
+    colBox(t, x, 0.5, z, 1.1, 1.0, 1.1, "concrete");
   }
 }
 
@@ -974,7 +980,7 @@ function buildMarketHall(t) {
       for (let sz of [-1, 1])
         t.box("timber", 0.1, 0.86, 0.1, x + sx * 0.9, 0.43, z + sz * 0.42, { cast: false });
     t.box("tarp", 1.6, 0.5, 0.7, x, 1.15, z, { r: [0.08, rnd() * 0.3, 0] });
-    t.col(x, 0.5, z, 2.0, 1.4, 1.0, "concrete", { y0: 0 });
+    colBox(t, x, 0.5, z, 2.0, 1.4, 1.0, "concrete", { y0: 0 });
     // a small oil lamp on every stall so the goods read at eye level
     t.box("timber", 0.14, 0.16, 0.14, x + 0.62, 1.0, z + 0.3, { cast: false });
     t.box("window_paper", 0.11, 0.2, 0.11, x + 0.62, 1.17, z + 0.3, { cast: false, recv: false });
@@ -1109,7 +1115,7 @@ function buildBridge(t) {
     let s = i / 8,
       x = x0 + (span * (s + 0.5 / 8)),
       y = shape(s + 0.5 / 8);
-    t.col(x, y - 0.3, z, span / 8 + 0.1, 0.6, width - 0.2, "concrete", { y0: 0, deckY: y });
+    colBox(t, x, y - 0.3, z, span / 8 + 0.1, 0.6, width - 0.2, "concrete", { y0: 0, deckY: y });
   }
 }
 

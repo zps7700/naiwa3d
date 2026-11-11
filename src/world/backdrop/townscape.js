@@ -1,10 +1,10 @@
 // =============================================================================
 // 月渡 · 雨巷 — the world beyond the play space.
 //
-// A Jiangnan canal at blue hour: bamboo groves leaning over the water, a far-bank
-// village with lit lattice windows, strings of lanterns, moored sampans and slow
-// river mist. Everything is procedural geometry + canvas-painted foliage — no
-// external art assets.
+// A Jiangnan canal at blue hour: bamboo groves leaning over the water, a
+// far-bank village with lit lattice windows, strings of lanterns, moored
+// sampans and slow river mist. Everything is procedural geometry plus
+// canvas-painted foliage — no external art assets.
 // =============================================================================
 
 import {
@@ -184,68 +184,138 @@ function bambooTexture() {
   return tex;
 }
 
+// ---------------------------------------------------------------------------
+// Bamboo. A painted billboard of a whole grove reads as a dark slab the moment
+// the camera gets close, so the grove is real geometry now: three to five
+// tapered culms per clump, plus sprays of leaves made of two crossed cards each.
+let LEAF_TEX = null;
+function bambooLeafTexture() {
+  if (LEAF_TEX) return LEAF_TEX;
+  const S = 256;
+  let c = document.createElement("canvas");
+  c.width = c.height = S;
+  let g = c.getContext("2d");
+  g.clearRect(0, 0, S, S);
+  let rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(4242);
+  let palette = ["#5d7433", "#6f8640", "#80974b", "#4d6230", "#8d9c58", "#667d3a"];
+  // Dense sprays: with only a few thin leaves the mipmaps averaged the alpha
+  // channel down and alphaTest ate the whole card at any distance.
+  for (let twig = 0; twig < 9; twig++) {
+    let x0 = 20 + rnd() * (S - 40),
+      y0 = S - 4,
+      ang = -Math.PI / 2 + (rnd() - 0.5) * 1.5,
+      len = 70 + rnd() * 95;
+    let x1 = x0 + Math.cos(ang) * len,
+      y1 = y0 + Math.sin(ang) * len;
+    g.strokeStyle = "#4a5c2c";
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+    let leaves = 11 + ((rnd() * 7) | 0);
+    for (let i = 0; i < leaves; i++) {
+      let t = 0.12 + (i / leaves) * 0.88,
+        lx = x0 + (x1 - x0) * t,
+        ly = y0 + (y1 - y0) * t,
+        a = ang + (rnd() - 0.5) * 2.0,
+        ll = 26 + rnd() * 38,
+        lw = 5.0 + rnd() * 4.0;
+      g.save();
+      g.translate(lx, ly);
+      g.rotate(a);
+      g.fillStyle = palette[(rnd() * palette.length) | 0];
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(lw, -ll * 0.45, 0, -ll);
+      g.quadraticCurveTo(-lw, -ll * 0.45, 0, 0);
+      g.fill();
+      g.restore();
+    }
+  }
+  LEAF_TEX = new CanvasTexture(c);
+  LEAF_TEX.colorSpace = SRGBColorSpace;
+  LEAF_TEX.magFilter = LinearFilter;
+  LEAF_TEX.minFilter = LinearFilter;
+  LEAF_TEX.generateMipmaps = false;
+  LEAF_TEX.needsUpdate = true;
+  return LEAF_TEX;
+}
+
 function buildBambooGrove(context, runs, seed) {
   let rnd = rngFrom(seed),
-    cards = new Batch(),
+    culms = new Batch(),
+    leaves = new Batch(),
     quad = new PlaneGeometry(1, 1),
-    tex = bambooTexture();
-  // a planting bed under every clump: bamboo must not appear to sprout out of the
-  // paving. One merged disc of dark earth per clump, a few centimetres proud.
-  let beds = new Batch(),
+    culmGeo = new CylinderGeometry(0.62, 1, 1, 5, 1, true),
+    beds = new Batch(),
     disc = new CircleGeometry(1, 16).rotateX(-Math.PI / 2),
     mound = new ConeGeometry(1, 1, 16, 1, true),
     bedSpots = [];
+
   for (let run of runs) {
     for (let i = 0; i < run.count; i++) {
       let x = run.x0 + rnd() * (run.x1 - run.x0),
         z = run.z0 + rnd() * (run.z1 - run.z0),
         h = run.h0 + rnd() * (run.h1 - run.h0),
-        w = h * (0.42 + rnd() * 0.22),
-        ry = rnd() * PI,
-        tilt = (rnd() - 0.5) * 0.05;
-      // two crossed cards per clump
-      cards.add(quad, mat(x, h / 2, z, tilt, ry, 0, w, h, 1));
-      cards.add(quad, mat(x, h / 2, z, tilt, ry + PI / 2, 0, w, h, 1));
-      let br = 1.85 + rnd() * 1.15;
+        n = 5 + ((rnd() * 4) | 0);
+      for (let k = 0; k < n; k++) {
+        let ox = (rnd() - 0.5) * 1.5,
+          oz = (rnd() - 0.5) * 1.5,
+          hh = h * (0.82 + rnd() * 0.3),
+          rr = 0.032 + rnd() * 0.028,
+          lean = (rnd() - 0.5) * 0.16,
+          lean2 = (rnd() - 0.5) * 0.16;
+        // the cylinder pivot is at its centre, so shift by half the height
+        culms.add(culmGeo, mat(x + ox + lean * hh * 0.5, hh / 2, z + oz + lean2 * hh * 0.5, lean2, 0, -lean, rr * 2, hh, rr * 2));
+        // leaf sprays along the top half of each culm
+        let sprays = 6 + ((rnd() * 3) | 0);
+        for (let sIdx = 0; sIdx < sprays; sIdx++) {
+          let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
+            ly = hh * f,
+            lx = x + ox + lean * ly,
+            lz = z + oz + lean2 * ly,
+            sz = 1.15 + rnd() * 1.05,
+            ra = rnd() * Math.PI;
+          leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra, 0, sz * 1.35, sz, 1));
+          leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra + Math.PI / 2, 0, sz * 1.35, sz, 1));
+        }
+      }
+      let br = 1.7 + rnd() * 1.0;
       bedSpots.push([x, z, br]);
-      beds.add(disc, mat(x, 0.05, z, 0, rnd() * PI, 0, br, 1, br));
-      // a low earth mound so the bed is not a flat decal on the slabs
-      beds.add(mound, mat(x, 0.0, z, 0, rnd() * PI, 0, br * 0.82, 0.2, br * 0.82));
+      beds.add(disc, mat(x, 0.09, z, 0, rnd() * PI, 0, br, 1, br));
+      beds.add(mound, mat(x, 0.06, z, 0, rnd() * PI, 0, br * 0.9, 0.3, br * 0.9));
     }
   }
+
   let bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
   bedMesh.name = "bamboo_beds";
   bedMesh.renderOrder = 1;
   context.scene.add(bedMesh);
-  let material = new MeshStandardMaterial({
-    map: tex,
+
+  let culmMat = context.mats.get("paint_green", { color: 0x6f8040 });
+  culmMat.name = "bamboo_culm";
+  let culmMesh = createMesh(culms.geometry(), culmMat, { cast: true, recv: false });
+  culmMesh.name = "bamboo_culms";
+
+  let leafMat = new MeshStandardMaterial({
+    map: bambooLeafTexture(),
     transparent: false,
-    alphaTest: 0.42,
+    alphaTest: 0.24,
     side: DoubleSide,
-    roughness: 0.92,
+    roughness: 0.88,
     metalness: 0,
-    color: 0xbcc7a8,
+    color: 0x9db07c,
   });
-  // cards are billboards of a whole grove: up close a single plane reads as
-  // a dark slab, so fade each card out as the camera walks into it
-  material.onBeforeCompile = (sh) => {
-    sh.vertexShader =
-      "varying float vBamDist;\n" +
-      sh.vertexShader.replace(
-        "#include <project_vertex>",
-        "#include <project_vertex>\n  vBamDist = length(mvPosition.xyz);",
-      );
-    sh.fragmentShader =
-      "varying float vBamDist;\n" +
-      sh.fragmentShader.replace(
-        "#include <alphatest_fragment>",
-        "diffuseColor.a *= smoothstep(3.2, 7.5, vBamDist);\n#include <alphatest_fragment>",
-      );
-  };
-  material.name = "bamboo_grove";
-  let mesh = createMesh(cards.geometry(), material, { cast: true, recv: true });
-  mesh.name = "bamboo-grove";
-  return mesh;
+  leafMat.name = "bamboo_leaf";
+  let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
+  leafMesh.name = "bamboo_leaves";
+
+  let root = new Group();
+  root.name = "bamboo-grove";
+  root.add(culmMesh);
+  root.add(leafMesh);
+  return root;
 }
 
 // ---------------------------------------------------------------------------

@@ -222,6 +222,10 @@ async function createLevel(context) {
 // street furniture that doubles as cover: grain sacks, crates, water jars,
 // stacked roof tiles and a stone bollard. Hand-built rather than registry props
 // so the town's own material palette applies.
+function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
+  return t.col(x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, surface, opts);
+}
+
 function streetCover(t, x, z, i) {
   let kind = i % 5;
   if (kind === 0) {
@@ -232,12 +236,12 @@ function streetCover(t, x, z, i) {
       t.box("timber", s, 0.6, s, x, y + 0.3, z, { r: [0, 0.12 * k, 0], bevel: 0.01 });
       t.box("wood_dark", s * 0.94, 0.03, s * 0.94, x, y + 0.62, z, { cast: false });
     }
-    t.col(x, 0.5, z, 0.95, 1.2, 0.95, "concrete", { y0: 0 });
+    colBox(t, x, 0.5, z, 0.95, 1.2, 0.95, "concrete", { y0: 0 });
   } else if (kind === 1) {
     // a water jar and a low stool
     t.cyl("stone_kerb", 0.34, 0.62, x, 0.31, z, { seg: 12, rTop: 0.26 });
     t.cyl("timber", 0.3, 0.06, x, 0.66, z, { seg: 12 });
-    t.col(x, 0.4, z, 0.7, 0.8, 0.7, "concrete", { y0: 0 });
+    colBox(t, x, 0.4, z, 0.7, 0.8, 0.7, "concrete", { y0: 0 });
   } else if (kind === 2) {
     // grain sacks: three slumped bundles
     for (let k = 0; k < 3; k++) {
@@ -246,16 +250,16 @@ function streetCover(t, x, z, i) {
         r: [0, a, 0.05],
       });
     }
-    t.col(x, 0.4, z, 1.2, 0.9, 1.2, "concrete", { y0: 0 });
+    colBox(t, x, 0.4, z, 1.2, 0.9, 1.2, "concrete", { y0: 0 });
   } else if (kind === 3) {
     // stack of roof tiles
     for (let k = 0; k < 4; k++) t.box("roof_tile", 0.62, 0.07, 0.4, x, 0.04 + k * 0.07, z + (k % 2) * 0.02, { r: [0, 0.05 * k, 0] });
-    t.col(x, 0.2, z, 0.7, 0.4, 0.5, "concrete", { y0: 0 });
+    colBox(t, x, 0.2, z, 0.7, 0.4, 0.5, "concrete", { y0: 0 });
   } else {
     // stone bollard + a coiled mooring rope
     t.cyl("stone_kerb", 0.24, 0.92, x, 0.46, z, { seg: 10, rTop: 0.2 });
     t.cyl("stone_kerb", 0.34, 0.1, x, 0.94, z, { seg: 10 });
-    t.col(x, 0.5, z, 0.5, 1.0, 0.5, "concrete", { y0: 0 });
+    colBox(t, x, 0.5, z, 0.5, 1.0, 0.5, "concrete", { y0: 0 });
   }
 }
 

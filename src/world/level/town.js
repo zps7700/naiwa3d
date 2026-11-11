@@ -835,6 +835,46 @@ function craftTownProps(t) {
   }
 }
 
+
+// =============================================================================
+// 朱漆木栏杆 — the long red rails along the water in every Jiangnan canal photo.
+// Runs along the near quay edge, with stone kerbs and lantern posts breaking it
+// every few bays.
+// =============================================================================
+function buildRedRailing(t) {
+  const bays = [
+    [-26.5, -6.2],
+    [10.4, 26.4],
+  ];
+  for (const [z0, z1] of bays) {
+    const x = 16.05;
+    let len = z1 - z0,
+      n = Math.max(2, Math.round(len / 1.9));
+    // top and bottom rails follow the quay in long sticks
+    for (let i = 0; i < n; i++) {
+      let za = z0 + (i * len) / n,
+        zb = z0 + ((i + 1) * len) / n,
+        zc = (za + zb) / 2,
+        w = zb - za - 0.16;
+      t.box("lacquer_red", 0.11, 0.1, w, x, 1.02, zc, { cast: false });
+      t.box("lacquer_red", 0.09, 0.07, w, x, 0.44, zc, { cast: false });
+      // three balusters per bay
+      for (let k = 1; k <= 3; k++) {
+        let zz = za + ((zb - za) * k) / 4;
+        t.box("lacquer_red", 0.055, 0.56, 0.055, x, 0.72, zz, { cast: false });
+      }
+    }
+    // newel posts
+    for (let i = 0; i <= n; i++) {
+      let z = z0 + (i * len) / n;
+      t.box("stone_kerb", 0.26, 0.22, 0.26, x, 0.11, z, { cast: false });
+      t.box("lacquer_red", 0.14, 1.06, 0.14, x, 0.62, z, { cast: false });
+      t.box("roof_ridge", 0.18, 0.07, 0.18, x, 1.19, z, { cast: false });
+    }
+    colBox(t, x, 0.6, (z0 + z1) / 2, 0.24, 1.2, len);
+  }
+}
+
 export function craftTown(t) {
   let town = new Group();
   town.name = "water-town";
@@ -844,6 +884,7 @@ export function craftTown(t) {
   buildStreet(t);
   buildMarketHall(t);
   buildCanal(t);
+  buildRedRailing(t);
   buildBridge(t);
   buildGate(t);
   buildFarTown(t);

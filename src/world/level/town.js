@@ -875,6 +875,26 @@ function buildRedRailing(t) {
   }
 }
 
+
+// the canal must read as a bend, not as a strip of open sea: cap both ends with
+// a dark embankment and a roofline so the eye stops inside the town.
+function buildCanalEnds(t) {
+  for (const zEnd of [-46.5, 46.5]) {
+    const dir = zEnd < 0 ? -1 : 1;
+    t.box("stone_wall", 15.4, 3.2, 2.6, 23.4, 1.6, zEnd, { cast: true, recv: true });
+    t.box("timber", 14.6, 0.5, 2.9, 23.4, 3.35, zEnd, { cast: false });
+    // a low village silhouette behind the bank
+    for (let i = 0; i < 5; i++) {
+      const bx = 17.5 + i * 3.1,
+        bh = 3.4 + ((i * 37) % 11) * 0.28,
+        bz = zEnd + dir * (3.4 + (i % 2) * 1.2);
+      t.box("plaster_stained", 3.0, bh, 2.8, bx, bh / 2, bz, { cast: false });
+      t.box("roof_tile", 3.5, 0.26, 3.2, bx, bh + 0.13, bz, { cast: false });
+    }
+    colBox(t, 23.4, 1.6, zEnd, 15.4, 3.2, 2.6);
+  }
+}
+
 export function craftTown(t) {
   let town = new Group();
   town.name = "water-town";
@@ -885,6 +905,7 @@ export function craftTown(t) {
   buildMarketHall(t);
   buildCanal(t);
   buildRedRailing(t);
+  buildCanalEnds(t);
   buildBridge(t);
   buildGate(t);
   buildFarTown(t);

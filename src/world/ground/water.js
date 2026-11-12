@@ -134,14 +134,25 @@ function gv(i, e, t, n, s) {
   return o;
 }
 
+function clampZ(arr) {
+  const Z = 47;
+  const out = arr.filter((v) => v >= -Z && v <= Z);
+  if (out[0] > -Z) out.unshift(-Z);
+  if (out[out.length - 1] < Z) out.push(Z);
+  return out;
+}
+
 function kb(i, e) {
+  const ZFAR = 47;
   let t = WORLD_BOUNDS.seaY,
     n = gv(16.35, 880, 0.75, 1.075, 120),
     s = gv(48, 880, 0.9, 1.085, 120),
-    r = s
-      .map((M) => -M)
-      .reverse()
-      .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.9), s.slice(0)),
+    r = clampZ(
+      s
+        .map((M) => -M)
+        .reverse()
+        .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.9), s.slice(0)),
+    ),
     a = n.length,
     l = r.length,
     c = 12,
@@ -170,9 +181,7 @@ function kb(i, e) {
       ((u[f++] = H), (u[f++] = t), (u[f++] = O));
     h.push(z, z + 2, z + 1, z + 1, z + 2, z + 3);
   };
-  (p(-880, -880, 16.35, -158),
-    p(-880, 158, 16.35, 880),
-    p(-880, -158, -158, 158));
+  (p(-880, -ZFAR, 16.35, ZFAR), p(-880, ZFAR, 16.35, ZFAR + 1));
   let d = new BufferGeometry();
   d.setAttribute("position", new BufferAttribute(u, 3));
   let v = new Float32Array(u.length);

@@ -882,6 +882,19 @@ function buildCanalEnds(t) {
   for (const zEnd of [-46.5, 46.5]) {
     const dir = zEnd < 0 ? -1 : 1;
     t.box("stone_wall", 15.4, 3.2, 2.6, 23.4, 1.6, zEnd, { cast: true, recv: true });
+    // plinth: sinks to the canal bed so the bank grows out of the water
+    t.box("stone_kerb", 15.9, 3.0, 3.1, 23.4, -1.0, zEnd, { cast: false, recv: true });
+    t.box("stone_paving", 15.9, 0.16, 3.4, 23.4, 3.28, zEnd, { cast: false, recv: true });
+    // three steps down to the water on the town side
+    for (let k = 0; k < 3; k++) {
+      t.box("stone_kerb", 4.2, 0.2, 0.7, 20.2, 2.9 - k * 0.22, zEnd - dir * (1.6 + k * 0.62), { cast: false, recv: true });
+    }
+    // ferry lanterns
+    for (const lx of [17.6, 29.2]) {
+      t.box("timber", 0.16, 2.6, 0.16, lx, 4.5, zEnd - dir * 1.2, { cast: true });
+      t.box("lacquer_red", 0.5, 0.07, 0.07, lx, 5.75, zEnd - dir * 1.2, { cast: false });
+      addLantern(t, lx, 5.4, zEnd - dir * 1.2, 0.85, true);
+    }
     t.box("timber", 14.6, 0.5, 2.9, 23.4, 3.35, zEnd, { cast: false });
     // a low village silhouette behind the bank
     for (let i = 0; i < 5; i++) {

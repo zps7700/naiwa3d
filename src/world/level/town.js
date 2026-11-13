@@ -350,7 +350,10 @@ function shopHouse(t, lot) {
     let quarter = Math.abs(Math.sin(ry)) > 0.5,
       cw = quarter ? d + 0.24 : w + 0.24,
       cd = quarter ? w + 0.24 : d + 0.24;
-    colBox(t, x, h / 2, z, cw, h, cd, "concrete", { y0: 0 });
+    // back wall + party walls instead of one solid block
+  colBox(t, x, h / 2, z - facing * (cd / 2 - 0.2), cw, h, 0.4, "concrete");
+  colBox(t, x - cw / 2 + 0.2, h / 2, z, 0.4, h, cd, "concrete");
+  colBox(t, x + cw / 2 - 0.2, h / 2, z, 0.4, h, cd, "concrete");
   }
   t.placed.push({ name: "shophouse", x, y: 0, z, yaw: ry, w, d, h: h + 2.3 });
   return F;

@@ -1186,12 +1186,17 @@ function buildBridge(t) {
     }
   }
   // walkable collider ramp approximated by segments
-  for (let i = 0; i < 8; i++) {
-    let s = i / 8,
-      x = x0 + (span * (s + 0.5 / 8)),
-      y = shape(s + 0.5 / 8);
-    colBox(t, x, y - 0.3, z, span / 8 + 0.1, 0.6, width - 0.2, "concrete", { y0: 0, deckY: y });
+  // 26 short boxes instead of 8: a 2.15 m rise over 8 steps left ~0.8 m risers,
+  // which is why the bridge had to be jumped onto.
+  for (let i = 0; i < 26; i++) {
+    let s = i / 26,
+      x = x0 + span * (s + 0.5 / 26),
+      y = shape(s + 0.5 / 26);
+    colBox(t, x, y - 0.3, z, span / 26 + 0.06, 0.6, width - 0.2, "stone_paving");
   }
+  // landing stones so the first riser reads as a step, not a wall
+  colBox(t, x0 - 0.5, 0.11, z, 1.2, 0.22, width - 0.2, "stone_paving");
+  colBox(t, x1 + 0.5, 0.11, z, 1.2, 0.22, width - 0.2, "stone_paving");
 }
 
 // ---------------------------------------------------------------------------

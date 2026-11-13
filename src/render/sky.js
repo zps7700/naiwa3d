@@ -115,11 +115,11 @@ void main(){
   float relief = clamp((dlow - densM) * 7.0 + 0.5, 0.0, 1.0);
   float thin = 1.0 - smoothstep(0.34, 0.72, dlow);
   // the deck is a silhouette against the sky, and its thin edges catch the moon
-  vec3 darkC = col * mix(0.42, 0.78, relief);
-  darkC = mix(darkC, uZen * 1.25, 0.35);
+  vec3 darkC = col * mix(0.26, 0.62, relief);
+  darkC = mix(darkC, uZen * 0.85, 0.42);
   darkC = mix(darkC, hc * 0.72, exp(-h * 4.2) * 0.7);
-  vec3 litC = mix(vec3(0.135, 0.160, 0.220), uSunCol * 1.05, pow(s, 2.2));
-  litC *= 0.55 + 0.55 * relief;
+  vec3 litC = mix(vec3(0.105, 0.130, 0.185), uSunCol * 1.35, pow(s, 1.7));
+  litC *= 0.42 + 0.78 * relief;
   vec3 cloudC = mix(darkC, litC, thin * (0.34 + 0.66 * pow(s, 1.8)) * 0.92);
   cloudC += uSunCol * pow(s, 34.0) * 2.4 * thin;
   cloudC += uSunCol * 0.06 * pow(ts, 3.0) * (1.0 - thin) * 0.6;

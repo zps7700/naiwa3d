@@ -591,16 +591,16 @@ export function createTownscapeBackdrop(context) {
     context,
     [
       // behind the north row
-      { x0: -44, x1: -2, z0: -21, z1: -14, count: 30, h0: 9, h1: 16 },
+      { x0: -44, x1: -2, z0: -21, z1: -14, count: 30, h0: 6.6, h1: 9.2 },
       // behind the south row
-      { x0: -44, x1: 16, z0: 24, z1: 34, count: 34, h0: 9, h1: 16 },
+      { x0: -44, x1: 16, z0: 24, z1: 34, count: 34, h0: 6.6, h1: 9.2 },
       // far bank, across the canal
-      { x0: 38, x1: 58, z0: -46, z1: 46, count: 44, h0: 8, h1: 15 },
+      { x0: 38, x1: 58, z0: -46, z1: 46, count: 44, h0: 6.2, h1: 8.6 },
       // west rim, closes the street at the vanishing point
-      { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 8, h1: 15 },
+      { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
       // the near quay: leans over the water on both sides of the bridge
-      { x0: 12.6, x1: 15.7, z0: -27, z1: -4, count: 13, h0: 9, h1: 14 },
-      { x0: 12.6, x1: 15.7, z0: 12, z1: 27, count: 12, h0: 9, h1: 14 },
+      { x0: 12.6, x1: 15.7, z0: -27, z1: -4, count: 13, h0: 6.4, h1: 8.8 },
+      { x0: 12.6, x1: 15.7, z0: 12, z1: 27, count: 12, h0: 6.4, h1: 8.8 },
     ],
     7,
   );

@@ -1,4 +1,4 @@
-import { ShaderChunk } from "../../vendor/three-r180.js";
+﻿import { ShaderChunk } from "../../vendor/three-r180.js";
 
 var c3 = {
   asphalt: {
@@ -184,7 +184,7 @@ var c3 = {
     tile: 4,
     bump: 30,
   },
-  // ---- 鏈堟浮路闆ㄥ贩 (water town) surfaces, see chinese.js ----
+  // ---- 閺堝牊娴矾闂嗐劌璐?(water town) surfaces, see chinese.js ----
   flagstone: {
     fn: "flagstone",
     size: 0.5,
@@ -370,7 +370,7 @@ var l1 = {
     wet: [0, 0.8, 0.6, 0.5],
     macro: [0.05, 0.05, 6, 0],
   }),
-  // MILK FROG (濂惰洐) skin for the first-person hands, arms and webbed fingers.
+  // MILK FROG (婵傛儼娲? skin for the first-person hands, arms and webbed fingers.
   // Vertex colors carry the palette (orange back, cream palms, brown toe tips),
   // so the material itself stays neutral and non-additive.
   glove_fabric: Nt("fabric", {
@@ -461,8 +461,8 @@ var l1 = {
     wet: s1,
     macro: a1,
   }),
-  // ---- 鏈堟浮路闆ㄥ贩 (water town) palette ----
-  // 闈掔煶鏉?paving: wet stone tuned so puddles and the soaked band read everywhere
+  // ---- 閺堝牊娴矾闂嗐劌璐?(water town) palette ----
+  // 闂堟帞鐓堕弶?paving: wet stone tuned so puddles and the soaked band read everywhere
   stone_paving: Nt("flagstone", {
     wet: [0.62, 0.22, 0.5, 0],
     rough: 1.04,
@@ -483,7 +483,7 @@ var l1 = {
     wet: [0.3, 0.55, 0.6, 0.25],
     macro: [0.24, 0.12, 0.3, 0.5],
   }),
-  // 灏忛潚鐡?roof: cold, slightly glazed, so the moon gives the barrels a rim
+  // 鐏忓繘娼氶悺?roof: cold, slightly glazed, so the moon gives the barrels a rim
   roof_tile: Nt("pantile", {
     tint: 0,
     color: 10658456,
@@ -498,7 +498,7 @@ var l1 = {
     wet: [0.05, 0.8, 0.7, 0.4],
     macro: [0.3, 0.2, 0.2, 0.7],
   }),
-  // 鐧藉 lime plaster: leaves the wash streaks readable, never a flat white card
+  // 閻ц棄顣?lime plaster: leaves the wash streaks readable, never a flat white card
   plaster: Nt("limewash", {
     tint: 0,
     color: 14540497,
@@ -513,7 +513,7 @@ var l1 = {
     wet: [0.2, 0.7, 0.65, 0.5],
     macro: [0.22, 0.2, 0.25, 0.8],
   }),
-  // 鑰佹潐鏈?weathered fir: greyer than a fresh plank, for posts, beams and
+  // 閼颁焦娼愰張?weathered fir: greyer than a fresh plank, for posts, beams and
   // balustrades. wood_dark stays for furniture and signs.
   timber: Nt("wood", {
     tint: 1,
@@ -552,7 +552,7 @@ var l1 = {
     wet: [0.35, 0.42, 0.55, 0.2],
     macro: [0.24, 0.12, 0.4, 0.4],
   }),
-  // 窗纸 / 灯笼纸: emissive standard materials so the glow still takes fog,
+  // 绐楃焊 / 鐏绾? emissive standard materials so the glow still takes fog,
   // tone mapping and the bloom pass instead of being a flat unlit card.
   window_paper: Nt("limewash", {
     tint: 0,
@@ -561,7 +561,7 @@ var l1 = {
     wet: [0.05, 0.9, 0.7, 0.2],
     macro: [0.05, 0.04, 0.2, 0.15],
     emissive: 16754848,
-    emissiveIntensity: 3.0,
+    emissiveIntensity: 4.2,
   }),
   lantern_paper: Nt("limewash", {
     tint: 0,
@@ -574,7 +574,7 @@ var l1 = {
   }),
   interior_dark: Nt("limewash", {
     tint: 2,
-    color: 1974561,
+    color: 2961712,
     rough: 1.5,
     wet: [0.02, 0.9, 0.4, 0],
     macro: [0.08, 0.06, 0.2, 0.1],

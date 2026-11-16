@@ -1,5 +1,5 @@
-// =============================================================================
-// 月渡 · 雨巷  (Yue Du · Rain Lane)
+﻿// =============================================================================
+// 鏈堟浮 路 闆ㄥ贩  (Yue Du 路 Rain Lane)
 //
 // The map that replaced the harbour: a canal town at night. A shop-house street
 // runs east, a covered timber market hall sits over objective B, and an arched
@@ -52,8 +52,7 @@ function localFrame(t, ox, oy, oz, ry) {
   let put = (mesh) => {
     // bake the local transform into the geometry, then hand it to the builder's
     // own add() at world origin so batching sees a plain mesh. The frame group
-    // carries the world placement, so the mesh itself must stay at identity —
-    // setting it to the frame origin as well would move every building twice.
+    // carries the world placement, so the mesh itself must stay at identity 鈥?    // setting it to the frame origin as well would move every building twice.
     mesh.updateMatrix();
     mesh.geometry.applyMatrix4(mesh.matrix);
     mesh.position.set(0, 0, 0);
@@ -135,7 +134,7 @@ function roofSlope(p) {
   return g;
 }
 
-// Triangle wall that closes the end of a gable roof (山墙). Without it the roof
+// Triangle wall that closes the end of a gable roof (灞卞). Without it the roof
 // reads as an open lid: you see straight into the roof void from the ends.
 function gableEndGeometry(w, d, yEave, yRidge) {
   let hw = w / 2,
@@ -151,7 +150,7 @@ function gableEndGeometry(w, d, yEave, yRidge) {
   return g;
 }
 
-// Two-slope 硬山 roof in the local frame: ridge along X.
+// Two-slope 纭北 roof in the local frame: ridge along X.
 function addRoof(F, o) {
   let halfW = o.w / 2 + (o.eaveX ?? 0.55),
     zF = o.d / 2 + (o.eaveZ ?? 0.7),
@@ -194,7 +193,7 @@ function addRoof(F, o) {
       F.box("timber", 0.07, 0.09, 0.5, -o.w / 2 + (i / nb) * o.w, o.y - 0.12, side * (zF - 0.22), { cast: false });
 }
 
-// 花窗: recessed warm paper behind a timber lattice. `f` = direction of the
+// 鑺辩獥: recessed warm paper behind a timber lattice. `f` = direction of the
 // facade normal (+1 / -1) along local Z.
 function addWindow(F, x, y, w, h, zf, f) {
   let z = zf + f * 0.03,
@@ -221,7 +220,7 @@ function addWindow(F, x, y, w, h, zf, f) {
 // ---------------------------------------------------------------------------
 // shop house
 //
-// lot: { x, z, w, d, facing: ±1 (along Z), floors, h1, seed, lanterns,
+// lot: { x, z, w, d, facing: 卤1 (along Z), floors, h1, seed, lanterns,
 //        sign, stained }
 // ---------------------------------------------------------------------------
 function shopHouse(t, lot) {
@@ -252,7 +251,7 @@ function shopHouse(t, lot) {
     doorH = Math.min(2.45, h1 * 0.72);
   for (let i = 0; i <= bays; i++) F.box("timber", 0.22, h1 + 0.4, 0.2, -w / 2 + i * bay, (h1 + 0.4) / 2, zf + facing * 0.06);
   // shop opening: dark interior + warm paper at the back of the recess
-  F.box("interior_dark", openW, doorH, 0.5, 0, doorH / 2, zf - facing * 0.22, { cast: false, recv: false });
+  F.box("interior_dark", openW, doorH, 0.06, 0, doorH / 2, zf - facing * 1.15, { cast: false, recv: false });
   F.box("window_paper", openW - 0.16, doorH - 0.28, 0.02, 0, doorH / 2, zf - facing * 0.46, { cast: false, recv: false });
   // counter + goods: a low timber bar so the opening reads as a shop
   F.box("timber", openW - 0.3, 0.14, 0.42, 0, 0.95, zf - facing * 0.12);
@@ -264,7 +263,7 @@ function shopHouse(t, lot) {
     if (Math.abs(cx) < openW / 2 + 0.2) continue;
     addWindow(F, cx, doorH * 0.56, bay - 0.62, Math.min(1.45, doorH * 0.62), zf, facing);
   }
-  // lintel + 招牌
+  // lintel + 鎷涚墝
   F.box("timber", openW + 1.1, 0.24, 0.34, 0, doorH + 0.12, zf + facing * 0.12);
   F.box("lacquer_red", 2.0, 0.5, 0.07, 0, doorH + 0.6, zf + facing * 0.2);
   F.box("timber", 2.2, 0.09, 0.12, 0, doorH + 0.32, zf + facing * 0.16);
@@ -301,7 +300,7 @@ function shopHouse(t, lot) {
       F.box("timber", 0.06, 0.1, Math.min(1.5, d * 0.3) + 0.2, (sx * w) / 2 + sx * 0.07, y - 0.6, 0.4, { cast: false });
     }
   }
-  // 雨棚: a tiled canopy over the shopfront. It narrows the lane visually,
+  // 闆ㄦ: a tiled canopy over the shopfront. It narrows the lane visually,
   // casts the eave shadow that makes a facade read, and keeps the rain off.
   {
     let cw = w - 0.15,
@@ -363,7 +362,7 @@ function shopHouse(t, lot) {
 // lantern (world space), with an optional real light
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// 灯笼: an octagonal paper lantern. The body is built from an eight-sided
+// 鐏: an octagonal paper lantern. The body is built from an eight-sided
 // cylinder with a slight barrel so it catches a rim of light, closed by a timber
 // cap and foot, with a short tassel under it. A cube, which is what this used to
 // be, reads as a red box at any distance.
@@ -412,7 +411,7 @@ function addLantern(t, x, y, z, s = 1, light = false) {
 // the map
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// pavilion roof: a four-sided pyramid (攒尖顶) with flying corners.
+// pavilion roof: a four-sided pyramid (鏀掑皷椤? with flying corners.
 //
 // The eave ring is lifted at the corners and pushed outward along the diagonal,
 // the apex sits above the centre, and the faces sag slightly between the two so
@@ -533,7 +532,7 @@ function addPavilionRoof(F, o) {
 }
 
 // ---------------------------------------------------------------------------
-// 水榭亭: an open pavilion standing in the canal, reached by a short stone step
+// 姘存Ν浜? an open pavilion standing in the canal, reached by a short stone step
 // off the near bank. Four timber columns carry a pyramid roof with a gilt finial.
 // ---------------------------------------------------------------------------
 function buildWaterPavilion(t) {
@@ -574,7 +573,7 @@ function buildWaterPavilion(t) {
 }
 
 // ---------------------------------------------------------------------------
-// 望江楼: the two-storey tower on the far quay, doubling the skyline over the
+// 鏈涙睙妤? the two-storey tower on the far quay, doubling the skyline over the
 // water. Base hall, balcony, upper hall and two pagoda roofs with swept eaves.
 // ---------------------------------------------------------------------------
 function buildTower(t) {
@@ -613,7 +612,7 @@ function buildTower(t) {
     addWindow(F, -w / 2 + 0.7 + (i + 0.5) * ((w - 1.4) / 3), 0.86 + h1 + 1.5, (w - 1.4) / 3 - 0.35, 1.3, (d - 1.4) / 2, 1);
   F.box("timber", w - 1.2, 0.2, d - 1.2, 0, 0.86 + h1 + 0.2, 0);
   F.box("timber", w - 1.2, 0.22, d - 1.2, 0, 0.86 + h1 + h2 + 0.1, 0);
-  // 腰檐 (skirt roof) between the floors and 顶檐 above them
+  // 鑵版獝 (skirt roof) between the floors and 椤舵獝 above them
   addPavilionRoof(F, { w: w + 0.4, d: d + 0.4, y: 0.86 + h1 + 0.16, rise: 0.9, lift: 0.62, sag: 0.06, n: 5, m: 12 });
   addPavilionRoof(F, { w: w - 1.1, d: d - 1.1, y: 0.86 + h1 + h2 + 0.12, rise: 2.2, lift: 0.95, sag: 0.12, n: 8, m: 14 });
   // lanterns on the balcony corners
@@ -622,7 +621,7 @@ function buildTower(t) {
 }
 
 // ---------------------------------------------------------------------------
-// 长廊: a roofed timber walk along the far bank, opening toward the water.
+// 闀垮粖: a roofed timber walk along the far bank, opening toward the water.
 // ---------------------------------------------------------------------------
 function buildCorridor(t) {
   for (let z0 = -2.0; z0 < 22; z0 += 4.0) {
@@ -643,7 +642,7 @@ function buildCorridor(t) {
 }
 
 // ---------------------------------------------------------------------------
-// 石台: the raised terrace at the east end of the bridge. Low enough to walk up,
+// 鐭冲彴: the raised terrace at the east end of the bridge. Low enough to walk up,
 // ringed by a stone balustrade that frames the canal on the extraction side.
 // ---------------------------------------------------------------------------
 function buildTerrace(t) {
@@ -677,7 +676,7 @@ function buildTerrace(t) {
 }
 
 
-// 马头墙: the stepped white gable that separates neighbouring shop houses. Rising
+// 椹ご澧? the stepped white gable that separates neighbouring shop houses. Rising
 // in three runs above the tile line, it is the silhouette that makes a Jiangnan
 // street read as one at a glance.
 function addHorseHeadGable(t, x, zc, d, hEave, rise, stained) {
@@ -840,7 +839,7 @@ function craftTownProps(t) {
 
 
 // =============================================================================
-// 朱漆木栏杆 — the long red rails along the water in every Jiangnan canal photo.
+// 鏈辨紗鏈ㄦ爮鏉?鈥?the long red rails along the water in every Jiangnan canal photo.
 // Runs along the near quay edge, with stone kerbs and lantern posts breaking it
 // every few bays.
 // =============================================================================
@@ -1203,7 +1202,7 @@ function buildBridge(t) {
 }
 
 // ---------------------------------------------------------------------------
-// gate: 石牌坊 at the west end, behind the player's spawn
+// gate: 鐭崇墝鍧?at the west end, behind the player's spawn
 // ---------------------------------------------------------------------------
 function buildGate(t) {
   let cx = -37.2,
@@ -1218,7 +1217,7 @@ function buildGate(t) {
   }
   t.box("stone_wall", 1.0, 0.75, w - 0.4, cx, h - 0.9, cz, { bevel: 0.04 });
   t.box("timber_red", 0.8, 0.4, w - 1.0, cx, h - 1.45, cz, { bevel: 0.02 });
-  // 匾额
+  // 鍖鹃
   t.box("lacquer_red", 0.12, 0.72, 2.4, cx + 0.52, h - 1.0, cz, { bevel: 0.01 });
   // the roof is a ridge along Z here, so build it in a rotated frame
   let F = localFrame(t, cx, 0, cz, PI / 2);

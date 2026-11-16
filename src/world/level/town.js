@@ -615,6 +615,9 @@ function buildTower(t) {
   // 鑵版獝 (skirt roof) between the floors and 椤舵獝 above them
   addPavilionRoof(F, { w: w + 0.4, d: d + 0.4, y: 0.86 + h1 + 0.16, rise: 0.9, lift: 0.62, sag: 0.06, n: 5, m: 12 });
   addPavilionRoof(F, { w: w - 1.1, d: d - 1.1, y: 0.86 + h1 + h2 + 0.12, rise: 2.2, lift: 0.95, sag: 0.12, n: 8, m: 14 });
+  // third tier: a smaller attic with its own eaves, so the tower reads 重檐三叠
+  F.box("plaster", w - 3.2, 1.5, d - 3.2, 0, 0.86 + h1 + h2 + 1.55, 0);
+  addPavilionRoof(F, { w: w - 2.8, d: d - 2.8, y: 0.86 + h1 + h2 + 2.3, rise: 1.3, lift: 0.7 });
   // lanterns on the balcony corners
   for (let sx of [-1, 1]) addLantern(t, x + sx * 1.2, 0.86 + h1 + 0.62, z, 1.25, sx > 0);
   colBox(t, x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });

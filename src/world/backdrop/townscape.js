@@ -1,10 +1,10 @@
-// =============================================================================
-// 月渡 · 雨巷 — the world beyond the play space.
+﻿// =============================================================================
+// 鏈堟浮 路 闆ㄥ贩 鈥?the world beyond the play space.
 //
 // A Jiangnan canal at blue hour: bamboo groves leaning over the water, a
 // far-bank village with lit lattice windows, strings of lanterns, moored
 // sampans and slow river mist. Everything is procedural geometry plus
-// canvas-painted foliage — no external art assets.
+// canvas-painted foliage 鈥?no external art assets.
 // =============================================================================
 
 import {
@@ -599,8 +599,8 @@ export function createTownscapeBackdrop(context) {
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
       // the near quay: leans over the water on both sides of the bridge
-      { x0: 12.6, x1: 15.7, z0: -27, z1: -4, count: 13, h0: 6.4, h1: 8.8 },
-      { x0: 12.6, x1: 15.7, z0: 12, z1: 27, count: 12, h0: 6.4, h1: 8.8 },
+      { x0: 11.2, x1: 14.0, z0: -27, z1: -4, count: 13, h0: 6.4, h1: 8.8 },
+      { x0: 11.2, x1: 14.0, z0: 12, z1: 27, count: 12, h0: 6.4, h1: 8.8 },
     ],
     7,
   );
@@ -656,8 +656,8 @@ export function createTownscapeBackdrop(context) {
     spreader: null,
     boatBase: new Vector3(24, -1.4, 6),
     extractionPoint: new Vector3(34.5, 0, 4),
-    shipName: "月渡",
-    craneId: "雨巷",
+    shipName: "鏈堟浮",
+    craneId: "闆ㄥ贩",
     stats: { tris: Math.round(tris), drawCalls: meshes },
   };
 }

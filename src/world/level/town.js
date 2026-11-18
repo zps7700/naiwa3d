@@ -633,7 +633,7 @@ function buildTower(t) {
 // 闀垮粖: a roofed timber walk along the far bank, opening toward the water.
 // ---------------------------------------------------------------------------
 function buildCorridor(t) {
-  for (let z0 = -2.0; z0 < 22; z0 += 4.0) {
+  for (let z0 = 8.6; z0 < 26; z0 += 4.0) {
     let zc = z0 + 2.0,
       F = localFrame(t, 32.4, 0, zc, 0);
     for (let sx of [-1, 1]) F.box("timber_red", 0.24, 3.0, 0.24, sx * 1.5, 1.5, 0);
@@ -645,9 +645,9 @@ function buildCorridor(t) {
     F.box("timber", 0.5, 0.12, 3.2, -1.15, 0.55, 0);
   }
   // continuous tiled roof: ridge runs along Z, so build it in a rotated frame
-  let R = localFrame(t, 32.4, 0, 10.0, PI / 2);
-  addRoof(R, { w: 24.6, d: 3.2, y: 3.2, rise: 1.15, inset: 0.3, lift: 0.4, sag: 0.08, seed: 3 });
-  colBox(t, 32.4, 1.5, 10.0, 3.4, 3.0, 24.6, "concrete", { y0: 0 });
+  let R = localFrame(t, 32.4, 0, 17.3, PI / 2);
+  addRoof(R, { w: 17.4, d: 3.2, y: 3.2, rise: 1.15, inset: 0.3, lift: 0.4, sag: 0.08, seed: 3 });
+  colBox(t, 32.4, 1.5, 17.3, 3.4, 3.0, 17.4, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -1253,7 +1253,7 @@ function buildFarTown(t) {
     let z = -27 + i * 6.4,
       h = 4.5 + ((i * 7) % 5);
     shopHouse(t, {
-      x: 34.0,
+      x: 45.5,
       z,
       w: 6.0,
       d: 5.6,

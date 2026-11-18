@@ -616,7 +616,7 @@ export function createTownscapeBackdrop(context) {
       23,
     ),
   );
-  root.add(buildVillage(context, { x0: 34.5, x1: 46, z0: -30, z1: 28, count: 12, seed: 55 }));
+  for (let seg of [[-30, -7], [15, 28]]) root.add(buildVillage(context, { x0: 38.5, x1: 47, z0: seg[0], z1: seg[1], count: 6, seed: 55 + seg[0] }));
   root.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
 
   let spots = [];

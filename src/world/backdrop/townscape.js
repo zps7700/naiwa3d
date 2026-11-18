@@ -263,7 +263,7 @@ function buildBambooGrove(context, runs, seed) {
         let ox = (rnd() - 0.5) * 1.5,
           oz = (rnd() - 0.5) * 1.5,
           hh = h * (0.82 + rnd() * 0.3),
-          rr = 0.032 + rnd() * 0.028,
+          rr = 0.022 + rnd() * 0.016,
           lean = (rnd() - 0.5) * 0.16,
           lean2 = (rnd() - 0.5) * 0.16;
         // the cylinder pivot is at its centre, so shift by half the height
@@ -293,7 +293,7 @@ function buildBambooGrove(context, runs, seed) {
   bedMesh.renderOrder = 1;
   context.scene.add(bedMesh);
 
-  let culmMat = context.mats.get("paint_green", { color: 0x6f8040 });
+  let culmMat = context.mats.get("paint_green", { color: 0x44532a });
   culmMat.name = "bamboo_culm";
   let culmMesh = createMesh(culms.geometry(), culmMat, { cast: true, recv: false });
   culmMesh.name = "bamboo_culms";

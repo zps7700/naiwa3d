@@ -504,7 +504,7 @@ var l1 = {
     color: 14540497,
     rough: 1.15,
     wet: [0.16, 0.62, 0.6, 0.5],
-    macro: [0.16, 0.12, 0.3, 0.65],
+    macro: [0.26, 0.20, 0.34, 0.72],
   }),
   plaster_stained: Nt("limewash", {
     tint: 2,

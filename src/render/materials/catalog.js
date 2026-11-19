@@ -539,8 +539,8 @@ var l1 = {
   // earth under the bamboo: dark, matte and never glossy, so a planting bed
   // reads as soil rather than as a dark puddle on the paving
   soil_bed: Nt("concrete", {
-    tint: 1,
-    color: 3813156,
+    tint: 0,
+    color: 2365970,
     rough: 1.35,
     wet: [0.0, 1.0, 0.6, 0.0],
     macro: [0.3, 0.22, 0.3, 0.7],

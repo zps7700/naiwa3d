@@ -305,7 +305,7 @@ function buildBambooGrove(context, runs, seed) {
     side: DoubleSide,
     roughness: 0.88,
     metalness: 0,
-    color: 0x9db07c,
+    color: 0x7f9459,
   });
   leafMat.name = "bamboo_leaf";
   let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });

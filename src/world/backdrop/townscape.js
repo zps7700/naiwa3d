@@ -269,13 +269,13 @@ function buildBambooGrove(context, runs, seed) {
         // the cylinder pivot is at its centre, so shift by half the height
         culms.add(culmGeo, mat(x + ox + lean * hh * 0.5, hh / 2, z + oz + lean2 * hh * 0.5, lean2, 0, -lean, rr * 2, hh, rr * 2));
         // leaf sprays along the top half of each culm
-        let sprays = 6 + ((rnd() * 3) | 0);
+        let sprays = 10 + ((rnd() * 5) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
           let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
             ly = hh * f,
             lx = x + ox + lean * ly,
             lz = z + oz + lean2 * ly,
-            sz = 1.15 + rnd() * 1.05,
+            sz = 0.62 + rnd() * 0.42,
             ra = rnd() * Math.PI;
           leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra, 0, sz * 1.35, sz, 1));
           leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra + Math.PI / 2, 0, sz * 1.35, sz, 1));

@@ -189,8 +189,8 @@ function addRoof(F, o) {
   // eave band that closes the wall-to-tile gap on all four sides: without it
   // you can see sky between the roof underside and the wall top in a night shot.
   for (let side of [1, -1]) {
-    F.box("timber", 0.14, 0.36, zF * 2 + 1.0, side * (o.w / 2 + 0.46), o.y + 0.04, 0, { cast: false, recv: false });
-    F.box("timber", o.w + 1.0, 0.36, 0.14, 0, o.y + 0.04, side * (zF + 0.46), { cast: false, recv: false });
+    F.box("timber", 0.14, 0.44, zF * 2 + 1.0, side * (o.w / 2 + 0.46), o.y + 0.08, 0, { cast: false, recv: false });
+    F.box("timber", o.w + 1.0, 0.44, 0.14, 0, o.y + 0.04, side * (zF + 0.46), { cast: false, recv: false });
   }
   // exposed rafter tails under the eave
   let nb = Math.max(3, Math.round(o.w / 0.85));

@@ -336,6 +336,8 @@ function buildVillage(context, opts) {
       h = 3.2 + rnd() * 4,
       rise = 1.5 + rnd() * 1.0,
       ry = (rnd() - 0.5) * 0.5;
+    // keep a clear forecourt around the watchtower so it can be seen at all
+    if (Math.hypot(x - 35.2, z + 13) < 15) continue;
     walls.add(unit, mat(x, h / 2, z, 0, ry, 0, w, h, d));
     let slopeLen = Math.hypot(d / 2, rise) + 0.5,
       ang = Math.atan2(rise, d / 2);
@@ -595,7 +597,7 @@ export function createTownscapeBackdrop(context) {
       // behind the south row
       { x0: -44, x1: 16, z0: 24, z1: 34, count: 34, h0: 6.6, h1: 9.2 },
       // far bank, across the canal
-      { x0: 38, x1: 58, z0: -46, z1: 46, count: 44, h0: 6.2, h1: 8.6 },
+      { x0: 38, x1: 58, z0: -46, z1: -22, count: 26 }, { x0: 38, x1: 58, z0: -2, z1: 46, count: 22 },
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
       // the near quay: leans over the water on both sides of the bridge

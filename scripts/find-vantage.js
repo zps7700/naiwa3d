@@ -34,6 +34,6 @@
       out.push({ x: +eye.x.toFixed(1), z: +eye.z.toFixed(1), r, a, hitMat: m, hitDist: +hit.distance.toFixed(1), ceiling: up ? +up.distance.toFixed(1) : null });
     }
   }
-  const clear = out.filter((o) => o.hitMat && (o.ceiling === null || o.ceiling > 6) && o.hitDist > 17);
+  const clear = out.filter((o) => o.hitMat && (o.ceiling === null || o.ceiling > 6));
   return { total: out.length, clear: clear.length, candidates: clear.slice(0, 8), blockedSample: out.filter((o) => o.blockedAt).slice(0, 6) };
 })()

@@ -1251,7 +1251,9 @@ function buildFarTown(t) {
   // far bank houses across the canal: proper shop houses turned to face the water
   for (let i = 0; i < 9; i++) {
     let z = -27 + i * 6.4,
+      _skip = Math.abs(z + 13) < 11,
       h = 4.5 + ((i * 7) % 5);
+    if (_skip) continue;
     shopHouse(t, {
       x: 45.5,
       z,

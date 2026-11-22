@@ -600,9 +600,7 @@ export function createTownscapeBackdrop(context) {
       { x0: 38, x1: 58, z0: -46, z1: -22, count: 26 }, { x0: 38, x1: 58, z0: -2, z1: 46, count: 22 },
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
-      // the near quay: leans over the water on both sides of the bridge
-      { x0: 11.2, x1: 14.0, z0: -27, z1: -4, count: 13, h0: 6.4, h1: 8.8 },
-      { x0: 11.2, x1: 14.0, z0: 12, z1: 27, count: 12, h0: 6.4, h1: 8.8 },
+      // the near quay: leans over the water on both sides of the bridge,
     ],
     7,
   );

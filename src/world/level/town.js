@@ -1126,19 +1126,6 @@ function buildBridge(t) {
     N = 26,
     M = 6,
     shape = (s) => deck + Math.sin(s * PI) * rise;
-    // bridge side skirt: the deck alone is a 22cm shell, so from the bank it
-    // read as a paper arch. Hang a stone spandrel wall off each edge down to
-    // the water, plus a pier at either end.
-    for (let i = 0; i < N; i++) {
-      let sm = (i + 0.5) / N,
-        xs = x0 + span * sm,
-        ys = shape(sm),
-        hh = ys + 1.9;
-      for (let sd of [-1, 1])
-        t.box("stone_wall", span / N + 0.04, hh, 0.55, xs, ys - hh / 2, z + sd * (width / 2 - 0.24), { cast: true });
-    }
-    for (let ex of [x0 - 0.4, x1 + 0.4])
-      t.box("stone_kerb", 1.8, 3.6, width + 0.7, ex, -0.2, z, { cast: true });
   // deck
   let pos = [],
     uv = [],

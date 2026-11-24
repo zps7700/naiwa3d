@@ -1157,7 +1157,7 @@ function buildBridge(t) {
   // spandrel walls + arches (two side faces)
   for (let side of [-1, 1]) {
     let zc = z + side * (width / 2);
-    for (let i = 0; i < N; i += 2) {
+    for (let i = 0; i < N; i += 1) {
       let s0 = i / N,
         s1 = Math.min(1, (i + 2) / N),
         xA = x0 + span * s0,

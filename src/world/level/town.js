@@ -1,4 +1,4 @@
-﻿// =============================================================================
+// =============================================================================
 // 鏈堟浮 路 闆ㄥ贩  (Yue Du 路 Rain Lane)
 //
 // The map that replaced the harbour: a canal town at night. A shop-house street
@@ -1154,23 +1154,52 @@ function buildBridge(t) {
   g.setIndex(idx);
   g.computeVertexNormals();
   t.add(g, "stone_paving");
-  // spandrel walls + arches (two side faces)
+  // Spandrel = the band between the deck curve and the arch line only. Fill it
+  // all the way down to the water and the bridge reads as a weir with a curved
+  // top, which is exactly how it looked from the bank.
+  const springY = -0.9,
+    crownY = shape(0.5) - 0.55,
+    archLine = (s) => springY + (crownY - springY) * Math.pow(Math.sin(Math.PI * s), 1.35);
   for (let side of [-1, 1]) {
     let zc = z + side * (width / 2);
-    for (let i = 0; i < N; i += 2) {
+    for (let i = 0; i < N; i++) {
       let s0 = i / N,
-        s1 = Math.min(1, (i + 2) / N),
+        s1 = (i + 1) / N,
         xA = x0 + span * s0,
         xB = x0 + span * s1,
         yA = shape(s0),
         yB = shape(s1),
-        yb = -1.1,
+        aA = archLine(s0),
+        aB = archLine(s1),
         q = new BufferGeometry();
-      q.setAttribute("position", new BufferAttribute(new Float32Array([xA, yA, zc, xB, yB, zc, xB, yb, zc, xA, yb, zc]), 3));
-      q.setAttribute("uv", new BufferAttribute(new Float32Array([xA, yA, xB, yB, xB, yb, xA, yb]), 2));
+      q.setAttribute("position", new BufferAttribute(new Float32Array([xA, yA, zc, xB, yB, zc, xB, aB, zc, xA, aA, zc]), 3));
+      q.setAttribute("uv", new BufferAttribute(new Float32Array([xA, yA, xB, yB, xB, aB, xA, aA]), 2));
       q.setIndex(side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
       q.computeVertexNormals();
       t.add(q, "stone_wall", { cast: false });
+      // archivolt: a proud ring of voussoirs chasing the arch line
+      let mx = (xA + xB) * 0.5,
+        ma = (aA + aB) * 0.5,
+        len = Math.hypot(xB - xA, aB - aA),
+        ang = Math.atan2(aB - aA, xB - xA);
+      t.box("stone_kerb", len + 0.03, 0.26, 0.36, mx, ma - 0.03, zc + side * 0.02, {
+        r: [0, 0, ang],
+        bevel: 0.02,
+        cast: false,
+      });
+    }
+  }
+  // curb stones along both deck edges: without them the 0.22 m deck reads as a
+  // bare concrete slab laid over a ditch.
+  for (let side of [-1, 1]) {
+    let zc = z + side * (width / 2 - 0.09);
+    for (let i = 0; i < N; i++) {
+      let s = i / N,
+        s2 = (i + 1) / N,
+        xm = x0 + span * (s + s2) * 0.5,
+        ym = shape((s + s2) * 0.5) - 0.15,
+        ang = Math.atan2(shape(s2) - shape(s), span / N);
+      t.box("stone_kerb", span / N + 0.04, 0.2, 0.19, xm, ym, zc, { r: [0, 0, ang], bevel: 0.02 });
     }
   }
   // balustrade

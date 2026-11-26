@@ -1,4 +1,4 @@
-import { Vector3 } from "../vendor/three-r180.js";
+﻿import { Vector3 } from "../vendor/three-r180.js";
 import { WORLD_BOUNDS } from "../core/config.js";
 
 var u1 = 0.42;
@@ -171,8 +171,10 @@ function createPhysics(context) {
           : (s.multiplyScalar(1 / E), !o.raycast(_, s, E - 0.05));
       },
       groundHeight(_, M, E = 50) {
+        // The canal cut (x 16.35..30.15) has no floor: without this the capsule
+        // is supported at y=0 and the player walks on the water surface.
         let w =
-          _ <= WORLD_BOUNDS.quayX ? WORLD_BOUNDS.groundY : WORLD_BOUNDS.seaY;
+          _ > 16.35 && _ < 30.15 ? WORLD_BOUNDS.seaY : WORLD_BOUNDS.groundY;
         for (let S = 0; S < e.length; S++) {
           let z = e[S];
           z.bulletOnly ||
@@ -243,7 +245,10 @@ function createPhysics(context) {
         }
         let D = _.y + M.y * E,
           C = w * 0.7,
-          G = _.x <= WORLD_BOUNDS.quayX + C ? WORLD_BOUNDS.groundY : -50,
+          G =
+            _.x > 16.35 - C && _.x < 30.15 + C
+              ? WORLD_BOUNDS.seaY
+              : WORLD_BOUNDS.groundY,
           j = null,
           N = 1 / 0,
           Q = T + (z ? u1 : 0.08) + 1e-4;

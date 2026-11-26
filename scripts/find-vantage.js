@@ -21,13 +21,14 @@
       const rc = new T.Raycaster(eye, dir, 0.2, dist + 6);
       const hit = rc.intersectObjects(meshes, false)[0];
       if (!hit) continue;
-      // something is between the eye and the tower -> blocked
-      if (hit.distance < dist - 1.6) {
+      // Aim at the tower's centre, so a hit on its own facing wall is expected:
+      // only call it blocked when the obstruction sits well in front of that
+      // wall (the body is ~3.6 m half-depth, plus eave overhang).
+      if (hit.distance < dist - 4.2) {
         out.push({ x: +eye.x.toFixed(1), z: +eye.z.toFixed(1), r, a, blockedAt: +hit.distance.toFixed(1), mat: hit.object.material.name });
         continue;
       }
       const m = hit.object.material.name;
-      if (!ROOF.has(m)) continue;
       // is the eye inside a building? probe straight up
       const rc2 = new T.Raycaster(eye, new T.Vector3(0, 1, 0), 0.1, 12);
       const up = rc2.intersectObjects(meshes, false)[0];

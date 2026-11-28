@@ -1,5 +1,5 @@
 // =============================================================================
-// 鏈堟浮 路 闆ㄥ贩  (Yue Du 路 Rain Lane)
+// 月渡雨巷 (Yue Du - Rain Lane)
 //
 // The map that replaced the harbour: a canal town at night. A shop-house street
 // runs east, a covered timber market hall sits over objective B, and an arched
@@ -16,20 +16,46 @@ import {
   BufferGeometry,
   CanvasTexture,
   DoubleSide,
+  ExtrudeGeometry,
   Group,
+  LatheGeometry,
   LinearMipmapLinearFilter,
   PlaneGeometry,
   PointLight,
+  Shape,
   SRGBColorSpace,
+  Vector2,
   Vector3,
 } from "../../vendor/three-r180.js";
 import { createMesh } from "../../core/geometry.js";
+import { plaqueMaterial, bannerMaterial } from "./signage.js";
+import {
+  caihuaBeam,
+  dougong,
+  hangLuo,
+  stoneBase,
+  stoneSteps,
+  xunZhangRail,
+} from "./classical.js";
+import {
+  wallX,
+  wallZ,
+  floorSlab,
+  doorSet,
+  windowSet,
+  stairFlight,
+  furnish,
+} from "./interior.js";
 
 const PI = Math.PI;
 
 // ---------------------------------------------------------------------------
 // helpers
 // ---------------------------------------------------------------------------
+// 招牌用字：只挑单字，横匾与布幡共用
+const SHOP_CHARS = ["茶", "酒", "米", "布", "药", "香", "渡", "酱"];
+const BANNER_CHARS = ["茶", "酒", "米", "布", "药"];
+
 function rngFrom(seed) {
   let s = (seed >>> 0) || 1;
   return () => {
@@ -52,7 +78,8 @@ function localFrame(t, ox, oy, oz, ry) {
   let put = (mesh) => {
     // bake the local transform into the geometry, then hand it to the builder's
     // own add() at world origin so batching sees a plain mesh. The frame group
-    // carries the world placement, so the mesh itself must stay at identity 鈥?    // setting it to the frame origin as well would move every building twice.
+    // carries the world placement, so the mesh itself must stay at identity:
+  // setting it to the frame origin as well would move every building twice.
     mesh.updateMatrix();
     mesh.geometry.applyMatrix4(mesh.matrix);
     mesh.position.set(0, 0, 0);
@@ -69,6 +96,10 @@ function localFrame(t, ox, oy, oz, ry) {
       });
       m.position.set(x, y, z);
       if (o.r) m.rotation.set(o.r[0] || 0, o.r[1] || 0, o.r[2] || 0);
+      // 结构件自动生成碰撞体：原来全场只有 530 个手写 colBox，绝大多数墙面、
+      // 栏杆、柱脚都没有碰撞，玩家能直接穿过去。这里只给"墙/石/漆木"这几类
+      // 结构材质补，瓦面、纸灯、彩画、五金一律不加（否则屋檐会变成天花板）。
+      // o.col === false 可以关掉；o.r 有旋转的（斜撑）先跳过，AABB 会不准。
       return put(m);
     },
     geo(mat, g, x, y, z, o = {}) {
@@ -80,6 +111,7 @@ function localFrame(t, ox, oy, oz, ry) {
     world(lx, lz) {
       return [ox + lx * c + lz * s, oz - lx * s + lz * c];
     },
+    ry,
   };
 }
 
@@ -134,7 +166,117 @@ function roofSlope(p) {
   return g;
 }
 
-// Triangle wall that closes the end of a gable roof (灞卞). Without it the roof
+// Tile course across the slope: a real roof is a row of round 筒瓦, not a plane.
+// Displacing the surface with a cosine in X costs only vertices, and the relief
+// is what makes the roof read as tile under a raking moon instead of as card.
+function roofSlopeTiled(p) {
+  let pitch = p.pitch ?? 0.26,
+    span = Math.max(p.x1 - p.x0, 0.001),
+    n = p.n ?? Math.max(10, Math.ceil(p.pitch ? 10 : 12)),
+    m = Math.max(8, Math.round((span / pitch) * 4)),
+    amp = p.tileAmp ?? 0.016,
+    pos = [],
+    uv = [],
+    idx = [];
+  for (let i = 0; i <= n; i++) {
+    let s = i / n,
+      e = (s - 1) * (s - 1),
+      w = Math.max(0, 1 - s * 2.6),
+      kick = p.lift * (e * 0.72 + w * w * 0.55),
+      sag = Math.sin(PI * s) * p.sag,
+      z = p.zEave + (p.zRidge - p.zEave) * s,
+      y0 = p.yEave + (p.yRidge - p.yEave) * s + kick - sag,
+      wob = Math.sin(s * 21.3 + p.seed) * 0.006;
+    for (let j = 0; j <= m; j++) {
+      let f = j / m,
+        x = p.x0 + span * f,
+        // two tile pitches of relief, tapering to nothing at the very edge so the
+        // eave line stays straight
+        corr = Math.cos((x / pitch) * PI * 2) * amp * Math.min(1, s * 6);
+      pos.push(x, y0 + corr + wob, z);
+      uv.push(x, Math.sqrt((z - p.zEave) ** 2 + (y0 - p.yEave) ** 2) * 0.86);
+    }
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      let a = i * (m + 1) + j,
+        b = a + 1,
+        c = a + m + 1,
+        d = c + 1;
+      if (p.zRidge > p.zEave) idx.push(a, c, b, b, c, d);
+      else idx.push(a, b, c, b, d, c);
+    }
+  // 瓦当: a stud at every tile ridge on the eave edge, baked into the same mesh
+  let capR = pitch * 0.34,
+    zEdge = p.zEave,
+    yEdge = p.yEave,
+    k0 = Math.ceil(p.x0 / pitch),
+    k1 = Math.floor(p.x1 / pitch);
+  for (let k = k0; k <= k1; k++) {
+    let x = k * pitch;
+    if (x < p.x0 + 0.02 || x > p.x1 - 0.02) continue;
+    let t = Math.sign(p.zRidge - p.zEave) * 0.055,
+      base = pos.length / 3;
+    // a low 6-gon disc facing down the slope
+    for (let q = 0; q < 6; q++) {
+      let a1 = (q / 6) * PI * 2,
+        a2 = ((q + 1) / 6) * PI * 2;
+      pos.push(x + Math.cos(a1) * capR, yEdge + Math.sin(a1) * capR, zEdge + t, x + Math.cos(a2) * capR, yEdge + Math.sin(a2) * capR, zEdge + t, x, yEdge, zEdge - t * 0.6);
+      uv.push(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+    }
+    for (let q = 0; q < 6; q++) {
+      let a = base + q * 3;
+      if (p.zRidge > p.zEave) idx.push(a, a + 2, a + 1);
+      else idx.push(a, a + 1, a + 2);
+    }
+  }
+  // 檐口厚度: extrude the eave row straight down by `rim`. A single-sided tile
+  // sheet has a zero-thickness edge, and from any distance that edge is a black
+  // knife line against the sky ???which is exactly what "房顶上的黑条" looks like.
+  // A real eave is one tile course plus a drip lip, so give it 0.15 m of depth.
+  let rim = p.rim ?? 0.15,
+    // row 0 is the eave: s=0 puts z at zEave, and the 瓦当 studs are hung there too
+    eaveRow = 0;
+  for (let j = 0; j < m; j++) {
+    let a = eaveRow * (m + 1) + j,
+      b = a + 1,
+      ax = pos[a * 3],
+      ay = pos[a * 3 + 1],
+      az = pos[a * 3 + 2],
+      bx = pos[b * 3],
+      by = pos[b * 3 + 1],
+      bz = pos[b * 3 + 2];
+    let top = pos.length / 3;
+    pos.push(ax, ay, az, bx, by, bz, ax, ay - rim, az, bx, by - rim, bz);
+    uv.push(ax, ay, bx, by, ax, ay - rim, bx, by - rim);
+    if (p.zRidge > p.zEave) idx.push(top, top + 1, top + 2, top + 1, top + 3, top + 2);
+    else idx.push(top, top + 2, top + 1, top + 1, top + 2, top + 3);
+  }
+  let g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // A roof must face the sky. Winding depends on which side the eave is on, and
+  // when it came out backwards the whole slope lit only from ambient ???which is
+  // what made every tiled roof read as a black plane with a bright rim.
+  let nrm = g.getAttribute("normal"),
+    ny = 0;
+  for (let i = 0; i < nrm.count; i++) ny += nrm.getY(i);
+  if (ny < 0) {
+    let ia = g.getIndex().array;
+    for (let i = 0; i < ia.length; i += 3) {
+      let t = ia[i + 1];
+      ia[i + 1] = ia[i + 2];
+      ia[i + 2] = t;
+    }
+    g.getIndex().needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
+// Triangle wall that closes the end of a gable roof (山墙). Without it the roof
 // reads as an open lid: you see straight into the roof void from the ends.
 function gableEndGeometry(w, d, yEave, yRidge) {
   let hw = w / 2,
@@ -150,18 +292,27 @@ function gableEndGeometry(w, d, yEave, yRidge) {
   return g;
 }
 
-// Two-slope 纭北 roof in the local frame: ridge along X.
+// Two-slope 硬山 roof in the local frame: ridge along X.
 function addRoof(F, o) {
   let halfW = o.w / 2 + (o.eaveX ?? 0.55),
     zF = o.d / 2 + (o.eaveZ ?? 0.7),
-    zR = o.d / 2 - (o.inset ?? 0.5),
+    // 脊线必须在 z=0（屋脊就在中间）。原来写成
+    // `o.d/2 - inset`，两片瓦面各自到 z=±(d/2-inset) 就停下，
+    // 中间留出 2*(d/2-inset) 宽的空档：廊棚下抬头看到的那条
+    // 透光黑缝就是它（店铺因为 inset 小、又被脊瓦压着，才不明显）。
+    // 现在过中心 5 cm 彼此压住。
+    zR = -0.05,
     lift = o.lift ?? 0.42,
-    // the eave tip is lifted by 1.27*lift, so the base has to start that much
-    // lower: otherwise the tiles float above the wall and read as an open lid
-    yE = o.y - lift * 1.27 + 0.05,
+    // `roofSlopeTiled` lifts its s=0 row by the 翼角 kick, which is 1.27*lift at
+    // the eave, so the eave LINE only lands on the wall head if yEave is that much
+    // lower. Dropping the compensation (an earlier "fix" here) raised every roof
+    // by 1.27*lift: invisible on a shop, where the gap hides behind the 0.13 m
+    // eave board, but on the far village ???short walls, lift 0.3 ???it read as dark
+    // slabs hovering over white boxes.
+    yE = o.y + 0.05 - 1.27 * lift,
     yR = o.y + o.rise;
   for (let side of [1, -1]) {
-    let g = roofSlope({
+    let g = roofSlopeTiled({
       x0: -halfW,
       x1: halfW,
       zEave: side * zF,
@@ -171,35 +322,43 @@ function addRoof(F, o) {
       lift,
       sag: o.sag ?? 0.1,
       seed: o.seed || 0,
+      pitch: o.pitch ?? 0.34,
     });
     F.geo("roof_tile", g);
   }
   // gable in-fill: plaster triangle from eave line to ridge at both ends
   for (let sx of [-1, 1]) if (o.gable !== false) F.geo(o.gableMat || "plaster_stained", gableEndGeometry(o.w - 0.02, o.d - 0.02, o.y, yR - 0.02), sx * (o.w / 2 - 0.01), 0, 0);
-  // ridge capping + swept ends
-  F.box("roof_ridge", o.w + 0.5, 0.16, 0.4, 0, yR + 0.08, 0);
-  F.box("roof_ridge", o.w + 0.2, 0.12, 0.22, 0, yR + 0.2, 0);
-  for (let s of [-1, 1]) {
-    F.box("roof_ridge", 0.46, 0.22, 0.44, s * (halfW - 0.02), yR + 0.14, 0, { r: [0, 0, s * 0.36] });
-    F.box("roof_ridge", 0.3, 0.46, 0.3, s * (halfW + 0.18), yR + 0.4, 0, { r: [0, 0, s * 0.72] });
-  }
-  // eave fascia: a solid board along the tile edge, which also hides the void
+  // ridge: a low capping course that stays inside the roof plank width. Anything
+  // that overhangs the gable or stands taller than 0.15 m reads as a black bar
+  // lying on the tiles from street level.
+  F.box("roof_ridge", o.w - 0.3, 0.13, 0.34, 0, yR + 0.05, 0, { cast: false });
+  // eave fascia: a slim board along the tile edge. It used to be a 0.2 m timber
+  // board plus two 0.44 m tall band boards at the gable ends, and from any
+  // distance those read as black planks floating off the roof.
   for (let side of [1, -1])
-    F.box("timber", o.w + 1.1, 0.2, 0.12, 0, o.y + 0.02, side * (zF + 0.02), { cast: false });
-  // eave band that closes the wall-to-tile gap on all four sides: without it
-  // you can see sky between the roof underside and the wall top in a night shot.
-  for (let side of [1, -1]) {
-    F.box("timber", 0.14, 0.44, zF * 2 + 1.0, side * (o.w / 2 + 0.46), o.y + 0.08, 0, { cast: false, recv: false });
-    F.box("timber", o.w + 1.0, 0.44, 0.14, 0, o.y + 0.04, side * (zF + 0.46), { cast: false, recv: false });
-  }
+    F.box("roof_ridge", o.w + 0.6, 0.13, 0.1, 0, o.y + 0.02, side * (zF + 0.01), { cast: false });
   // exposed rafter tails under the eave
   let nb = Math.max(3, Math.round(o.w / 0.85));
   for (let i = 0; i <= nb; i++)
     for (let side of [1, -1])
       F.box("timber", 0.07, 0.09, 0.5, -o.w / 2 + (i / nb) * o.w, o.y - 0.12, side * (zF - 0.22), { cast: false });
+  // purlin + brackets: the tails used to end in mid-air, which read as loose
+  // planks stacked under the tile. A beam the tails sit on, plus a 檐檩 from the
+  // wall face up to it, ties the roof to the building at no distance cost.
+  for (let side of [1, -1]) {
+    F.box("timber_red", o.w + 1.2, 0.17, 0.19, 0, o.y - 0.23, side * (zF - 0.3), { cast: false });
+    let nq = Math.max(2, Math.round(o.w / 1.6));
+    for (let i = 0; i <= nq; i++) {
+      let x = -o.w / 2 + (i / nq) * o.w;
+      F.box("timber", 0.13, 0.44, 0.13, x, o.y - 0.43, side * (o.d / 2 + 0.14), {
+        r: [side * 0.62, 0, 0],
+        cast: false,
+      });
+    }
+  }
 }
 
-// 鑺辩獥: recessed warm paper behind a timber lattice. `f` = direction of the
+// 花窗: recessed warm paper behind a timber lattice. `f` = direction of the
 // facade normal (+1 / -1) along local Z.
 function addWindow(F, x, y, w, h, zf, f) {
   let z = zf + f * 0.03,
@@ -224,9 +383,76 @@ function addWindow(F, x, y, w, h, zf, f) {
 }
 
 // ---------------------------------------------------------------------------
+// 亭台连廊：水榭原来只能看不能上。东西两岸各接一条带栏杆的木廊，
+// 岸端做成连续斜面???.16 ???1.17），走上去不需要跳???
+// ---------------------------------------------------------------------------
+function buildPavilionWalk(t) {
+  const cz = -13.2; // 水榭中线
+  const PY = 1.17; // 水榭台面
+  const BY = 0.16; // 岸面
+  const hw = 0.8; // 廊宽的一???
+  for (const side of [0, 1]) {
+    const x0 = side === 0 ? 16.45 : 23.7,
+      x1 = side === 0 ? 19.1 : 30.1,
+      len = x1 - x0,
+      cx = (x0 + x1) / 2,
+      dir = side === 0 ? 1 : -1; // 1 = 由西向东上岸
+    // 廊板 + 板缝
+    t.box("timber", len, 0.16, hw * 2, cx, PY - 0.08, cz);
+    const nPlank = Math.max(2, Math.round(len / 0.42));
+    for (let i = 1; i < nPlank; i++)
+      t.box("timber_red", 0.03, 0.02, hw * 2 - 0.1, x0 + (i * len) / nPlank, PY + 0.005, cz, {
+        cast: false,
+      });
+    // 桥墩：落到河???
+    for (let x = x0 + 1.2; x < x1 - 0.6; x += 2.6)
+      for (const s of [-1, 1])
+        t.box("timber", 0.24, PY + 2.4, 0.24, x, (PY - 2.4) / 2, cz + s * (hw - 0.24));
+    // 两侧栏杆
+    for (const s of [-1, 1]) {
+      const rz = cz + s * hw;
+      t.box("lacquer_red", len, 0.08, 0.1, cx, PY + 0.92, rz);
+      t.box("lacquer_red", len, 0.06, 0.08, cx, PY + 0.42, rz);
+      for (let x = x0 + 0.3; x <= x1 - 0.2; x += 1.15) {
+        t.box("lacquer_red", 0.1, 0.98, 0.1, x, PY + 0.49, rz);
+        t.box("stone_kerb", 0.16, 0.06, 0.16, x, PY + 1.0, rz, { cast: false });
+      }
+      colBox(t, cx, PY + 0.5, rz, len, 1.0, 0.14, "lacquer_red");
+    }
+    colBox(t, cx, PY - 0.08, cz, len, 0.16, hw * 2, "timber");
+    // 岸端踏跺：踏步必须贴在斜面本身的高度上，只是视觉上的防滑齿???
+    // 原来这里是三级实体石阶，h=0.34/0.68/1.02 逐个加高、位置却从岸侧往廊侧排，
+    // 于是最高那???1.18)正好落在岸端、最低一级落在廊端：整段路变成一???
+    // 0???.5???.84???.18???掉回)1.17 的锯齿，44° 斜面中间还立着 0.56 m 的坎???
+    // 胶囊根本上不???—???玩家"看得见廊、走不上???就是这个坎???
+    const sx = dir > 0 ? x0 : x1,
+      rampA = sx - dir * 1.05, // 岸端 (y=BY)
+      rampB = sx, // 廊端 (y=PY)
+      rampY = (x) => BY + ((PY - BY) * (x - rampA)) / (rampB - rampA || 1e-9);
+    for (let i = 0; i < 3; i++) {
+      const bx = sx - dir * (0.18 + i * 0.34),
+        ty = rampY(bx);
+      t.box("stone_paving", 0.36, 0.08, hw * 2 + 0.1, bx, ty - 0.04, cz);
+    }
+    // addRamp 只认 min/max X，所???y0/y1 必须???x 的先后给，不能按"岸端/廊端"给???
+    // 东侧连廊 dir=-1，sx ???x 小的一端，照原写法反了：斜面在廊端(1.17)起步???
+    // 到岸端升???1.17 就成???0.87 m 的悬崖，玩家从岸上走上来先撞墙???
+    t.G.physics.addRamp(
+      Math.min(sx, rampA),
+      Math.max(sx, rampA),
+      cz - hw,
+      cz + hw,
+      dir > 0 ? BY : PY,
+      dir > 0 ? PY : BY,
+      "stone_paving",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // shop house
 //
-// lot: { x, z, w, d, facing: 卤1 (along Z), floors, h1, seed, lanterns,
+// lot: { x, z, w, d, facing: 1 (along Z), floors, h1, seed, lanterns,
 //        sign, stained }
 // ---------------------------------------------------------------------------
 function shopHouse(t, lot) {
@@ -240,43 +466,240 @@ function shopHouse(t, lot) {
     rnd = rngFrom(lot.seed || 3),
     zf = (facing * d) / 2,
     back = -zf;
-  // body: plaster over a stone plinth
-  F.box(lot.stained ? "plaster_stained" : "plaster", w, h, d, 0, h / 2, 0);
-  F.box("stone_wall", w + 0.3, 0.62, d + 0.3, 0, 0.31, 0);
-  F.box("stone_kerb", w + 0.42, 0.1, d + 0.42, 0, 0.05, 0);
+  // ---- 可进入的房体：四面墙留门窗洞，楼???+ 楼梯，全部同步注册碰???----
+  const shellMat = lot.stained ? "plaster_stained" : "plaster";
+  // 室内面用细颗粒抹灰：外墙那支???3 m 视距上是一大片墨渍
+  const innerMat = "plaster_clean";
+  let bays = Math.max(2, Math.round(w / 2.5)),
+    bay = w / bays,
+    doorW = Math.min(1.9, Math.max(1.7, bay * 0.85)),
+    doorH = Math.min(2.35, h1 * 0.78),
+    winW = Math.min(1.3, bay - 0.55),
+    winH = 1.32,
+    winY = 1.12,
+    backZ = -w / 2 + 1.35,
+    upperFloorY = h1;
+  // 台基四片，前后留门洞
+  wallX(F, { x0: -w / 2 - 0.15, x1: w / 2 + 0.15, z: zf + 0.15, h: 0.62, mat: "stone_wall",
+    openings: [{ c: 0, w: doorW + 0.3, y0: 0, h: 0.62 }] });
+  wallX(F, { x0: -w / 2 - 0.15, x1: w / 2 + 0.15, z: -zf - 0.15, h: 0.62, mat: "stone_wall",
+    openings: [{ c: backZ, w: doorW + 0.3, y0: 0, h: 0.62 }] });
+  wallZ(F, { x: -w / 2 - 0.15, z0: -zf - 0.3, z1: zf + 0.3, h: 0.62, mat: "stone_wall" });
+  wallZ(F, { x: w / 2 + 0.15, z0: -zf - 0.3, z1: zf + 0.3, h: 0.62, mat: "stone_wall" });
+  F.box("stone_kerb", w + 0.42, 0.08, d + 0.42, 0, 0.04, 0, { cast: false });
+  // 外墙：前墙（???+ 两窗）、后墙（门）、两侧山???
+  // 门窗洞：门居中，两侧按剩余宽度塞槛窗。原来用 w/4 定位并要???
+  // fx-winW/2 > doorW/2+0.3??? m 面宽时几乎必然不成立 ???整排店铺没有窗???
+  let sideRoom = w / 2 - doorW / 2 - 0.42,
+    winOpen = sideRoom > 0.78,
+    winW2 = winOpen ? Math.min(1.02, sideRoom - 0.34) : 0,
+    // 窗要紧贴山墙侧，不能挤在门洞边上——贴着门就成了"门口堵窗???
+    fx = winOpen ? w / 2 - 0.42 - winW2 / 2 : w / 4,
+    winH2 = Math.min(winH, doorH - winY - 0.12),
+    frontOps = [{ c: 0, w: doorW, y0: 0, h: doorH }];
+  if (winOpen && winH2 > 0.55) {
+    frontOps.push(
+      { c: fx, w: winW2, y0: winY, h: winH2 },
+      { c: -fx, w: winW2, y0: winY, h: winH2 },
+    );
+  }
+  winW = winW2;
+  winH = winH2;
+  //  前立面只留一道墙。之前这里多叠了一???0.98 m 的石槛墙，它的洞口比门窄???
+  // 就在门洞里多出两根石垛子，像石头把门堵住???
+  wallX(F, { x0: -w / 2, x1: w / 2, z: zf, h, mat: shellMat, openings: frontOps });
+  // 立面木构：额枋一???+ 两根檐柱（带石柱础）???
+  // 没有这两样，整个铺面就是一块白墙开三个洞，看不出是木构建筑???
+  caihuaBeam(F, { w: w - 0.12, h: 0.34, d: 0.22, x: 0, y: h1 - 0.62, z: zf - 0.04, along: "x" });
+  // 门罩：一道小瓦顶出挑在门洞上方，替掉原来那块光板额枋???
+  // 屋面朝街下坡（facing 决定旋转符号），下皮加两根挑檐木与一条瓦当???
+  {
+    const hy = doorH + 0.34,
+      sw = doorW + 1.15;
+    F.box("roof_tile", sw, 0.075, 0.66, 0, hy + 0.2, zf + facing * 0.3, {
+      r: [-facing * 0.34, 0, 0],
+    });
+    F.box("roof_ridge", sw + 0.04, 0.09, 0.1, 0, hy + 0.05, zf + facing * 0.6, { cast: false });
+    for (const s of [-1, 1]) {
+      F.box("timber", 0.12, 0.12, 0.5, (s * (doorW - 0.5)) / 2, hy - 0.02, zf + facing * 0.22, {
+        r: [-facing * 0.22, 0, 0],
+        cast: false,
+      });
+    }
+  }
+  for (const s of [-1, 1]) {
+    const px = s * (w / 2 - 0.22);
+    F.box("timber", 0.28, h1 - 0.95, 0.26, px, 0.16 + (h1 - 0.95) / 2, zf - 0.05);
+    F.box("stone_kerb", 0.42, 0.18, 0.42, px, 0.25, zf - 0.05, { cast: false });
+  }
+  // 门前不做踏跺，也不再???找平???：那???0.02 厚的板原来放???y=0.012???
+  // 比街面铺装顶面（0.16）低 15 cm，等于在门口挖了一道暗槽???
+  // 街面本身已经与室内地坪齐平，直接推门进去即可???
+  wallX(F, { x0: -w / 2, x1: w / 2, z: -zf, h, mat: shellMat,
+    openings: [{ c: backZ, w: doorW, y0: 0, h: doorH }] });
+  wallZ(F, { x: -w / 2, z0: -zf, z1: zf, h, mat: shellMat });
+  wallZ(F, { x: w / 2, z0: -zf, z1: zf, h, mat: shellMat });
+  // 铺子之间留了 0.7 m 间距，两片山墙之间会透出一条竖直暗缝。各向外???0.3 m
+  // 填充墙（只补在院内深度，不侵占街道），缝就堵上了???
+  for (let sgn of [-1, 1])
+    F.box(shellMat, 0.3, h - 0.1, d - 0.4, sgn * (w / 2 + 0.15), (h - 0.1) / 2, 0, { cast: false });
+  // 前后墙的室内内皮：只贴三面侧墙会让前墙敞开???
+  // 于是门罩、挂落、横披的背面直接从屋里透出来（截图里那些横竖栏杆）???
+  // 内皮按同一套洞口切段，既能挡住外檐构件，又不挡门窗洞???
+  wallX(F, { x0: -w / 2, x1: w / 2, z: zf - 0.19, h: h - 0.1, y0: 0.02, mat: innerMat, openings: frontOps });
+  wallX(F, {
+    x0: -w / 2,
+    x1: w / 2,
+    z: -zf + 0.19,
+    h: h - 0.1,
+    y0: 0.02,
+    mat: innerMat,
+    openings: [{ c: backZ, w: doorW, y0: 0, h: doorH }],
+  });
+  // 室内抹灰内皮：三面各???2 cm 细颗粒抹灰，屋里近看不再是大块墨渍???
+  // 必须凸出墙内表面 1 cm，否则和墙皮共面直接 z-fighting???
+  for (let sgn of [-1, 1])
+    F.box(innerMat, 0.02, h - 0.1, d - 0.3, sgn * (w / 2 - 0.12 - 0.011), (h - 0.1) / 2, 0, {
+      cast: false,
+    });
+  // 后墙内皮已由上面???wallX（带后门洞）负责。原先这里又叠了一块整片实墙内皮，
+  // 既把后门糊死，又和前一块几乎共??????看到的就是那层条纹冷调的外壳色???
+  // 墙体碰撞：门洞两侧各一片，山墙整片
+  const wallCol = (lx0, lz0, lx1, lz1, y0, y1, m) => {
+    let a = F.world(lx0, lz0),
+      b = F.world(lx1, lz1);
+    t.col(Math.min(a[0], b[0]), y0, Math.min(a[1], b[1]), Math.max(a[0], b[0]), y1, Math.max(a[1], b[1]), m);
+  };
+  let ht = 0.28;
+  wallCol(-w / 2, zf - ht / 2, -doorW / 2, zf + ht / 2, 0, h, shellMat);
+  wallCol(doorW / 2, zf - ht / 2, w / 2, zf + ht / 2, 0, h, shellMat);
+  wallCol(-w / 2, -zf - ht / 2, backZ - doorW / 2, -zf + ht / 2, 0, h, shellMat);
+  wallCol(backZ + doorW / 2, -zf - ht / 2, w / 2, -zf + ht / 2, 0, h, shellMat);
+  wallCol(-w / 2 - ht / 2, -zf, -w / 2 + ht / 2, zf, 0, h, shellMat);
+  wallCol(w / 2 - ht / 2, -zf, w / 2 + ht / 2, zf, 0, h, shellMat);
+  // 室内地坪
+  // 室内地坪用木地板：青灰石板在室内反光发蓝，整间屋子像水面???
+  // 高度必须与街面持平（街面???0.16），压在下面会被室外铺装整块盖住???
+  F.box("timber_red", w - 0.2, 0.04, d - 0.2, 0, 0.14, 0, { cast: false });
+  // ---- 楼板 + 楼梯：楼梯贴右山墙沿 Z 上行，楼板在楼梯上方开???----
+  // 楼梯紧贴右山墙：墙内表面???w/2-0.12，梯???1.15 ???半边 0.575???
+  // ???0.70 让梯子外侧离墙只???5 cm，不再读???悬在墙边的一叠板"???
+  let sx = w / 2 - 0.7,
+    stairW = 1.15,
+    zA = -zf + 0.45,
+    zB = zf - 1.35,
+    runLen = zB - zA,
+    steps = Math.max(6, Math.ceil(upperFloorY / 0.19)),
+    run = runLen / steps;
+  for (let i = 1; i < floors; i++) {
+    let fy = upperFloorY + (i - 1) * 2.62;
+    floorSlab(t, F, {
+      x0: -w / 2 + 0.12,
+      x1: w / 2 - 0.12,
+      z0: -zf + 0.12,
+      z1: zf - 0.12,
+      y: fy,
+      mat: "timber_red",
+      // 没有楼梯就不开洞，二层是一整块楼板
+    });
+  }
+  // 楼梯先撤掉：四版都做不好（悬空板 → 高墙 → 斜梁戳出 → 实心阶梯体），
+  // 与其留一个丑东西，不如先把梯段拿掉，楼板封死。梯段代码在 interior.js 里保留。
+  //   stairFlight(t, F, {
+  //     axis: "z",
+  //     lu0: zA,
+  //     lv0: sx,
+  //     w: stairW,
+  //     rise: upperFloorY,
+  //     run,
+  //     steps,
+  //     dir: 1,
+  //     y0: 0,
+  //     mat: "timber",
+  //   });
+  // ---- 门与可开???----
+  doorSet(t, F, { lx: 0, lz: zf, dir: facing, w: doorW, h: doorH, mat: "timber_red" });
+  doorSet(t, F, { lx: backZ, lz: -zf, dir: -facing, w: doorW, h: doorH, mat: "timber_red" });
+  // ---- 室内陈设 ----
+  furnish(t, F, { w, d, h1, sx, y0: 0, floors });
+  // 60% 的铺子点灯、40% 打烊（窗纸暗）。整条街不再是清一色的亮灯箱。
+  const litShop = rnd() < 0.6;
+  if (frontOps.length > 1) {
+    for (let s of [-1, 1])
+      windowSet(t, F, { lx: s * fx, lz: zf, dir: facing, w: winW, h: winH, y0: winY, lit: litShop });
+  }
+  // 立面装饰：门框上的招子与檐下挂落（原有部分保留）
+  let openW = doorW;
+  // ---- facade ----
   // floor bands + corner posts
   for (let i = 1; i < floors; i++) F.box("timber", w + 0.12, 0.2, d + 0.12, 0, h1 + (i - 1) * 2.62, 0);
-  F.box("timber", w + 0.1, 0.22, d + 0.1, 0, h - 0.11, 0);
+  // 官式檐口: 彩画额枋 + 平板???+ 斗拱, tucked under the roof so the eave reads as
+  // a bracket-bearing frame instead of a box with a hat
+  let eY = h - 0.62;
+  caihuaBeam(F, { w: w + 0.06, h: 0.32, d: 0.2, z: zf + facing * 0.04, y: eY - 0.2, along: "x" });
+  caihuaBeam(F, { w: w + 0.06, h: 0.32, d: 0.2, z: -zf - facing * 0.04, y: eY - 0.2, along: "x" });
+  for (let sx of [-1, 1])
+    caihuaBeam(F, { w: d, h: 0.3, d: 0.18, x: (sx * w) / 2, y: eY - 0.2, along: "z" });
+  F.box("timber", w + 0.18, 0.1, d + 0.18, 0, eY - 0.02, 0, { cast: false });
+  let nb = Math.max(3, Math.round(w / 1.06));
+  for (let i = 0; i <= nb; i++) {
+    let dx = -w / 2 + (w * i) / nb;
+    dougong(F, { x: dx, y: eY + 0.03, z: zf + facing * 0.02, dir: facing, s: 0.85, d: 0.4 });
+    dougong(F, { x: dx, y: eY + 0.03, z: -zf - facing * 0.02, dir: -facing, s: 0.85, d: 0.4 });
+  }
   for (let sx of [-1, 1])
     for (let sz of [-1, 1])
       F.box("timber", 0.26, h, 0.26, (sx * w) / 2 - sx * 0.03, h / 2, (sz * d) / 2 - sz * 0.03);
   // ---- facade ----
-  let bays = Math.max(2, Math.round(w / 2.5)),
-    bay = w / bays,
-    openW = Math.min(bay * 1.5, 3.2),
-    doorH = Math.min(2.45, h1 * 0.72);
-  for (let i = 0; i <= bays; i++) F.box("timber", 0.22, h1 + 0.4, 0.2, -w / 2 + i * bay, (h1 + 0.4) / 2, zf + facing * 0.06);
-  // shop opening: dark interior + warm paper at the back of the recess
-  F.box("interior_dark", openW, doorH, 0.06, 0, doorH / 2, zf - facing * 1.15, { cast: false, recv: false });
-  F.box("window_paper", openW - 0.16, doorH - 0.28, 0.02, 0, doorH / 2, zf - facing * 0.46, { cast: false, recv: false });
-  // counter + goods: a low timber bar so the opening reads as a shop
-  F.box("timber", openW - 0.3, 0.14, 0.42, 0, 0.95, zf - facing * 0.12);
-  F.box("timber", 0.12, 0.9, 0.36, -openW / 2 + 0.2, 0.47, zf - facing * 0.12);
-  F.box("timber", 0.12, 0.9, 0.36, openW / 2 - 0.2, 0.47, zf - facing * 0.12);
-  // lattice windows on the remaining ground-floor bays
-  for (let i = 0; i < bays; i++) {
-    let cx = -w / 2 + (i + 0.5) * bay;
-    if (Math.abs(cx) < openW / 2 + 0.2) continue;
-    addWindow(F, cx, doorH * 0.56, bay - 0.62, Math.min(1.45, doorH * 0.62), zf, facing);
+  // 开间分界柱。bays 为双数时分界柱正好落???x=0，而门洞也在正中，
+  // 于是柱子竖在门洞中央，从外面看就是一???T"字。落在门洞里的柱位跳过???
+  for (let i = 0; i <= bays; i++) {
+    let px = -w / 2 + i * bay;
+    if (Math.abs(px) < doorW / 2 + 0.14) continue;
+    // 檐柱：保持灰木本色（红漆柱在灰白立面上太跳，用户不要墙上的红???
+    F.box("timber", 0.24, h1 + 0.4, 0.22, px, (h1 + 0.4) / 2, zf + facing * 0.08);
+    F.box("stone_kerb", 0.36, 0.14, 0.32, px, 0.07, zf + facing * 0.08, { cast: false });
   }
-  // lintel + 鎷涚墝
-  F.box("timber", openW + 1.1, 0.24, 0.34, 0, doorH + 0.12, zf + facing * 0.12);
-  F.box("lacquer_red", 2.0, 0.5, 0.07, 0, doorH + 0.6, zf + facing * 0.2);
-  F.box("timber", 2.2, 0.09, 0.12, 0, doorH + 0.32, zf + facing * 0.16);
-  F.box("timber", 2.2, 0.09, 0.12, 0, doorH + 0.88, zf + facing * 0.16);
-  if (bays > 2) {
-    let sx = (w / 2 - 0.9) * -1;
-    F.box("lacquer_red", 1.3, 0.4, 0.06, sx, doorH + 0.62, zf + facing * 0.2);
+  // 台明：立面根部一???0.12 高的石活，替掉光秃秃的白墙脚（不是台阶，不挡人）
+  F.box("stone_paving", w + 0.3, 0.12, 0.34, 0, 0.06, zf + facing * 0.15, { cast: false });
+  // 槛墙压条：木格心与下部墙身之间的石压线——门洞两侧各一段，不横穿门???
+  for (let s of [-1, 1]) {
+    const pw = w / 2 - doorW / 2 - 0.05;
+    F.box("stone_kerb", pw, 0.07, 0.1, s * (doorW / 2 + 0.05 + pw / 2), 1.0, zf + facing * 0.2, {
+      cast: false,
+    });
+  }
+  // the doorway is a real opening now: only the threshold strip stays
+  F.box("stone_kerb", openW + 0.24, 0.07, 0.3, 0, 0.035, zf + facing * 0.14, { cast: false });
+  // 旧版 addWindow 铺满立面，窗框正好落在门洞正中，把门堵成"格栅"???
+  // 现在窗由 windowSet 建（可开），这里不再画???
+  // 门楣：只保留一道薄楣，招牌红板与两道横杆都撤掉—???
+  // 它们从门洞里看正好拼成一???T"，挡视线也挡采光???
+  F.box("timber", openW + 0.3, 0.16, 0.26, 0, doorH + 0.08, zf + facing * 0.08);
+  // 挂落 over the shopfront, one per bay ???the lattice fringe a real shopfront
+  // hangs under its lintel
+  // 挂落只挂在窗楣上方，横跨门洞的那一段直接跳过—???
+  // 它正好横在门前，把门切成两半，还挡视线???
+  for (let i = 0; i < bays; i++) {
+    let hx0 = -w / 2 + i * bay + 0.16,
+      hx1 = -w / 2 + (i + 1) * bay - 0.16;
+    if (hx0 < doorW / 2 + 0.05 && hx1 > -doorW / 2 - 0.05) continue; // 与门洞相???
+    hangLuo(F, { x0: hx0, x1: hx1, y: doorH + 0.04, z: zf + facing * 0.14, h: 0.34 });
+  }
+  // 招牌红板与两道横杆已删除（用户要求：门洞上方那块红板去掉???
+  // 匾额：每间铺子门楣正上方一块横匾，字由 canvas 贴图画，按 lot 挑一个行业字。
+  // 原来这里只有 bays>2 的铺子才有、而且是偏在一侧的一块空白红板。
+  {
+    let pb = doorH + 0.34;
+    F.box("lacquer_red", 1.46, 0.48, 0.07, 0, pb, zf + facing * 0.23);
+    let pw = F.world(0, zf + facing * 0.285);
+    let pm = createMesh(new PlaneGeometry(1.34, 0.4), plaqueMaterial(t, SHOP_CHARS[Math.floor(rnd() * SHOP_CHARS.length)]), {
+      cast: false,
+      recv: true,
+    });
+    pm.position.set(pw[0], pb, pw[1]);
+    pm.rotation.y = (F.ry || 0) + (facing > 0 ? 0 : Math.PI);
+    t.staticRoot.add(pm);
   }
   // upper floors: lit lattice windows behind a timber rail
   for (let fl = 1; fl < floors; fl++) {
@@ -306,7 +729,7 @@ function shopHouse(t, lot) {
       F.box("timber", 0.06, 0.1, Math.min(1.5, d * 0.3) + 0.2, (sx * w) / 2 + sx * 0.07, y - 0.6, 0.4, { cast: false });
     }
   }
-  // 闆ㄦ: a tiled canopy over the shopfront. It narrows the lane visually,
+  // 雨棚: a tiled canopy over the shopfront. It narrows the lane visually,
   // casts the eave shadow that makes a facade read, and keeps the rain off.
   {
     let cw = w - 0.15,
@@ -337,7 +760,14 @@ function shopHouse(t, lot) {
 
 
   // ---- roof ----
-  addRoof(F, { w, d, y: h, rise: 2.05 + rnd() * 0.5, inset: 0.45, seed: rnd() * 6, gable: false });
+  // No 望板 plate here any more. The tile bed is double sided (catalog roof_tile),
+  // so the underside of the roof is already a dark ceiling. The old plank sat at
+  // h-0.04 while addRoof puts the eave at h-0.48, so it stood 0.44 m proud of the
+  // tiles and 0.25 m wider than the roof: every shop wore a flat plank shelf
+  // sticking out of its roof, which is what read as "看不明白做的???.
+  // 店铺屋面不要翼角上翻：原来没传 lift，默认 0.75 会把山面那一角连同瓦面一起推成一个尖角，
+  // 从街上仰视就是一片斜插在空中的薄板。平檐口反而干净。
+  addRoof(F, { w, d, y: h, rise: 2.05 + rnd() * 0.5, inset: 0.45, lift: 0, seed: rnd() * 6, gable: false });
   // gable ends: stepped plaster wedges under the tiles
   for (let sx of [-1, 1]) {
     let x = (sx * w) / 2;
@@ -368,48 +798,117 @@ function shopHouse(t, lot) {
 // lantern (world space), with an optional real light
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// 鐏: an octagonal paper lantern. The body is built from an eight-sided
+// 灯笼: an octagonal paper lantern. The body is built from an eight-sided
 // cylinder with a slight barrel so it catches a rim of light, closed by a timber
 // cap and foot, with a short tassel under it. A cube, which is what this used to
 // be, reads as a red box at any distance.
 // ---------------------------------------------------------------------------
-function addLantern(t, x, y, z, s = 1, light = false) {
-  let T = t.THREE,
-    body = new T.CylinderGeometry(0.19 * s, 0.15 * s, 0.30 * s, 8, 1),
-    capT = new T.CylinderGeometry(0.13 * s, 0.17 * s, 0.06 * s, 8, 1),
-    foot = new T.CylinderGeometry(0.16 * s, 0.12 * s, 0.05 * s, 8, 1),
-    cord = new T.CylinderGeometry(0.012 * s, 0.012 * s, 0.22 * s, 4, 1),
-    tassel = new T.ConeGeometry(0.035 * s, 0.17 * s, 5, 1);
-  // suspension cord into the eave, then cap, body, foot, tassel
-  let put = (geo, mat, yy, extra) => {
+function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
+  let T = t.THREE;
+  // 吊绳必须真的连到???横杆上。以前绳长固???0.26*s，绳顶停???y+0.49*s —???半空???
+  // 什么都没接住，灯笼看起来是"挂在天上"；而灯笼位置给高了的时候，绳顶又会???
+  // 横杆里穿出去（bridge landing 那对就是绳穿木、灯顶卡进横杆）???
+  // 现在把支撑面高度 o.top 传进来，灯笼会自己下移，绳顶正好压在它下???2 cm???
+  // o.hang 只用来指定绳长（默认 0.30*s）???
+  let hang = (o.hang ?? 0.3) * s;
+  // 灯顶（宝盖顶上的小珠）相对灯心的高度；吊绳从这里起，o.top 也按它反推。
+  let yCrown = 0.386 * s;
+  if (o.top != null) y = o.top - 0.02 - hang - yCrown;
+  let put = (geo, mat, yy, extra, scaleY) => {
     let m = createMesh(geo, t.M(mat), { cast: false, recv: false });
     m.position.set(x, yy, z);
+    if (scaleY) m.scale.y = scaleY;
     if (extra) extra(m);
     (t.dynRoot || t.staticRoot).add(m);
   };
-  put(cord, "timber", y + 0.30 * s);
-  put(capT, "roof_ridge", y + 0.17 * s);
-  put(body, "lantern_paper", y - 0.02 * s, (m) => {
-    m.material = m.material.clone();
-    m.material.side = DoubleSide;
-    m.material.emissiveIntensity = 3.4;
-  });
-  put(foot, "roof_ridge", y - 0.19 * s);
-  put(tassel, "lacquer_red", y - 0.30 * s);
-  // a hairline rim so the silhouette is not a smooth blob against the sky
-  for (let k = 0; k < 8; k++) {
-    let a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-    t.box("timber", 0.018 * s, 0.30 * s, 0.018 * s, x + Math.cos(a) * 0.176 * s, y - 0.02 * s, z + Math.sin(a) * 0.176 * s, {
-      cast: false,
-      r: [0, -a, 0],
+  // 一盏宫灯的完整结构：吊绳 → 上宝盖 → 上金口 → 灯身 → 腰箍 → 下金口 → 穗座 → 六股穗
+  // 吊绳：原来 0.011*s 粗、只有 4 个侧面的棱柱，在灯笼顶上就是一根木签。
+  // 真灯绳是 3~4 mm 的细绳，这里给 0.0042*s、6 个侧面，远看才是一条线。
+  put(new T.CylinderGeometry(0.0042 * s, 0.0042 * s, hang, 6, 1), "timber", y + yCrown + hang / 2);
+  // 铁环只挂在长吊绳上；短绳（檐下、灯柱横臂）用不着，多一个环反而像钉了个钉子。
+  if (hang >= 0.5 * s) {
+    put(new T.TorusGeometry(0.022 * s, 0.0055 * s, 4, 8), "timber", y + yCrown + hang, (m) => {
+      m.rotation.x = Math.PI / 2;
     });
   }
-  addSpill(t, x, z, 2.2 + s * 1.6, 0.44 + s * 0.1);
+  put(new T.CylinderGeometry(0.062 * s, 0.05 * s, 0.042 * s, 10, 1), "lamp_gold", y + 0.205 * s, null);
+  // 灯身??? 边车削的宫灯剖面（上收口窄、中段最鼓、下收口更窄），flatShading ???
+  // 每个棱面各自受光，远看就是纸灯的分瓣???
+  // 原来???压扁的球 + 8 根竖红条"：球???y 方向被压???0.168，而竖条做???±0.17???
+  // 条子从球的上下两端戳出去，悬在轮廓外，看上去就是灯笼上插了几根红木棍???
+  let lampProf = [
+    new Vector2(0.0, 0.19),
+    new Vector2(0.062, 0.178),
+    new Vector2(0.118, 0.134),
+    new Vector2(0.156, 0.066),
+    new Vector2(0.166, 0.0),
+    new Vector2(0.156, -0.066),
+    new Vector2(0.118, -0.134),
+    new Vector2(0.062, -0.178),
+    new Vector2(0.0, -0.19),
+  ].map((v) => new Vector2(v.x * s, v.y * s));
+  put(new T.LatheGeometry(lampProf, 8), "lantern_red", y, (m) => {
+    m.material = m.material.clone();
+    m.material.side = DoubleSide;
+    m.material.flatShading = true;
+    // 2.6 会把 0xE16C18 的暖橘自发光推到过曝，灯身夜里发白、看不出是红灯笼???
+    // 1.2 保留橘红纸感，同时还???里面的烛火透出???的亮度???
+    m.material.emissiveIntensity = 0.9;
+    m.material.needsUpdate = true;
+  }, 1);
+  // 腰箍：一道细金环卡在最鼓处，棱面之间的接缝才有收束???
+  put(new T.TorusGeometry(0.168 * s, 0.007 * s, 4, 16), "lamp_gold", y, (m) => {
+    m.rotation.x = Math.PI / 2;
+  });
+  put(new T.CylinderGeometry(0.05 * s, 0.062 * s, 0.042 * s, 10, 1), "lamp_gold", y - 0.205 * s, null);
+  // 上宝盖：车削的小挑檐（六角灯常见???宝盖"），顶上再压一枚小珠，
+  // 直接从吊绳接到灯身是光秃秃一根柱，看着像没做完???
+  put(
+    new T.LatheGeometry(
+      [
+        new Vector2(0.0, 0.352),
+        new Vector2(0.026, 0.338),
+        new Vector2(0.05, 0.312),
+        new Vector2(0.082, 0.262),
+        new Vector2(0.086, 0.248),
+        new Vector2(0.058, 0.238),
+      ].map((v) => new Vector2(v.x * s, v.y * s)),
+      8,
+    ),
+    "lamp_gold",
+    y,
+    null,
+  );
+  put(new T.SphereGeometry(0.024 * s, 8, 6), "lamp_gold", y + 0.362 * s, null);
+  // 穗座：托???+ 收颈，穗线从托盘垂下???
+  put(new T.CylinderGeometry(0.046 * s, 0.03 * s, 0.028 * s, 10, 1), "lamp_gold", y - 0.242 * s, null);
+  put(new T.CylinderGeometry(0.026 * s, 0.026 * s, 0.05 * s, 8, 1), "lamp_gold", y - 0.278 * s, null);
+  put(new T.SphereGeometry(0.03 * s, 8, 6), "lamp_gold", y - 0.312 * s, null);
+  // 穗：7 股丝绦，上粗下细、根部收紧成一把，末端各挂一粒小金珠。
+  // 0.0045 的等径细杆在 3 m 距离上就是几根红铁丝，必须根部粗、末端细才像绦子。
+  for (let k = 0; k < 7; k++) {
+    let a = (k / 7) * Math.PI * 2 + 0.22;
+    let dx = Math.cos(a),
+      dz = Math.sin(a);
+    let seg = new T.CylinderGeometry(0.011 * s, 0.0055 * s, 0.15 * s, 5, 1);
+    put(seg, "lantern_red", y - 0.395 * s, (m) => {
+      m.position.x = x + dx * 0.022 * s;
+      m.position.z = z + dz * 0.022 * s;
+      m.rotation.z = -dx * 0.1;
+      m.rotation.x = dz * 0.1;
+    }, 1);
+    put(new T.SphereGeometry(0.0095 * s, 6, 4), "lamp_gold", y - 0.472 * s, (m) => {
+      m.position.x = x + dx * 0.03 * s;
+      m.position.z = z + dz * 0.03 * s;
+    }, 1);
+  }
+  addSpill(t, x, z, 2.2 + s * 2.1, 0.34 + s * 0.08);
   if (light) {
-    let l = new PointLight(0xffa24a, 26, 19, 2);
-    l.position.set(x, y - 0.06 * s, z);
-    l.castShadow = false;
-    (t.dynRoot || t.staticRoot).add(l);
+    // Register the spot instead of owning a light: a handful of pooled lights
+    // follows the player (see render/lanternpool.js), so 30 lanterns no longer
+    // mean 30 lights in every fragment shader.
+    let spots = t.G.lanternSpots || (t.G.lanternSpots = []);
+    spots.push([x, y - 0.06 * s, z]);
   }
 }
 
@@ -417,13 +916,45 @@ function addLantern(t, x, y, z, s = 1, light = false) {
 // the map
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-// pavilion roof: a four-sided pyramid (鏀掑皷椤? with flying corners.
+// pavilion roof: a four-sided pyramid (攒尖??? with flying corners.
 //
-// The eave ring is lifted at the corners and pushed outward along the diagonal,
-// the apex sits above the centre, and the faces sag slightly between the two so
-// the tile bed reads as curved rather than as a cone. Normals are checked after
-// building because a parametric surface is easy to wind inside-out.
+// The eave ring is lifted at the corners and pushed outward along the diagonal;
+// between the eave and the apex the surface follows 举折 ???shallow at the eave,
+// steep at the ridge ???so the silhouette is concave the whole way up.
 // ---------------------------------------------------------------------------
+// 翼角 corner weight: 1 at a corner, 0 at mid-side. The exponent sets how far
+// along the eave the up-sweep reaches ???at 3.0 the lift collapsed into a spike
+// right at the corner and the whole eave between the spikes stayed dead flat
+// (which is what put the "horns on a plate" look on the tower). 2.2 spreads it
+// over roughly the outer third of each side, the way 起翘 actually reads.
+const EDGE_P = 2.2;
+
+// The parametric surface, kept in ONE place: the tile bed, the eave fascia and
+// the four hip ridges all sample it, so they can never drift apart.
+//   s = 0 at the eave ring, 1 at the apex; edge = 1 at a corner, 0 mid-side.
+function hipPoint(o, ex, ez, s, edge) {
+  let lift = o.lift ?? 0.75,
+    sag = o.sag ?? 0.16,
+    yE = o.y,
+    yA = o.y + o.rise,
+    push = lift * 0.62 * Math.pow(1 - s, 3) * edge,
+    dl = Math.hypot(ex, ez) || 1,
+    // 举折: k goes 0 -> 1 with dy/ds shallow at the eave and steep at the ridge.
+    // The apex term has to be (yA - yE), NOT yA: yE is an absolute world height
+    // (11 m up here), so multiplying it by (1 - s) made the surface dive below
+    // its own eave in the middle and spike back up to the apex ???seen from above
+    // it opened a hole the attic box showed through.
+    k = s * (0.6 + 0.4 * s);
+  return [
+    ex * (1 - s) + push * (ex / dl),
+    yE +
+      (yA - yE) * k +
+      lift * edge * Math.pow(1 - s, 2.2) -
+      sag * Math.sin(PI * s) * (1 - edge * 0.7),
+    ez * (1 - s) + push * (ez / dl),
+  ];
+}
+
 function hipRoofGeometry(o) {
   let n = o.n || 9,
     m = o.m || 16,
@@ -444,28 +975,34 @@ function hipRoofGeometry(o) {
     [-hw, hd],
   ];
   let C = corners.length,
-    per = m;
+    pitch = o.pitch ?? 0.27,
+    tileAmp = o.tileAmp ?? 0.015;
   for (let side = 0; side < C; side++) {
     let a = corners[side],
       b = corners[(side + 1) % C];
+    // tile courses: one ridge per `pitch`, so the segment count follows the side
+    // length instead of the old fixed `m`
+    let sideLen = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      per = Math.max(6, Math.min(56, Math.round(sideLen / (pitch * 0.5))));
     let base = pos.length / 3;
     for (let i = 0; i <= n; i++) {
       let s = i / n;
       for (let j = 0; j <= per; j++) {
         let t = j / per,
           // corner weighting: 1 at the ends of this side, 0 in the middle
-          edge = Math.pow(Math.abs(t * 2 - 1), 3),
+          edge = Math.pow(Math.abs(t * 2 - 1), EDGE_P),
           ex = a[0] + (b[0] - a[0]) * t,
           ez = a[1] + (b[1] - a[1]) * t;
         // outward diagonal push only matters at the eave, fades by the apex
-        let push = lift * 0.62 * Math.pow(1 - s, 3) * edge,
-          dl = Math.hypot(ex, ez) || 1;
-        let px = ex * (1 - s) + push * (ex / dl),
-          pz = ez * (1 - s) + push * (ez / dl),
-          py =
-            (yE + lift * edge * Math.pow(1 - s, 2.2)) * (1 - s) +
-            yA * s +
-            Math.sin(Math.PI * s) * sag * (1 - edge * 0.7);
+        let pt = hipPoint(o, ex, ez, s, edge),
+          px = pt[0],
+          py = pt[1],
+          pz = pt[2];
+        // 筒瓦 corrugation, running up the slope and dying out at the apex. It
+        // must reach exactly zero at the corners, otherwise the four slopes
+        // split apart along the hips and leave a hole.
+        let arc = t * sideLen;
+        py += tileAmp * Math.cos((arc / pitch) * PI * 2) * Math.pow(1 - s, 1.15) * (1 - edge);
         pos.push(px, py, pz);
         uv.push(px, pz + Math.sqrt(px * px + pz * pz) * 0.35);
       }
@@ -478,6 +1015,67 @@ function hipRoofGeometry(o) {
           w = r + 1;
         idx.push(p, r, q, q, r, w);
       }
+  }
+  // 檐口: the eave ring is the only place where the tile sheet is a naked edge,
+  // so give it real depth by extruding the s=0 ring down. Without this the roof
+  // reads as a black blade from below and from across the canal.
+  let rim = o.rim ?? 0.16;
+  for (let side = 0; side < C; side++) {
+    let a = corners[side],
+      b = corners[(side + 1) % C],
+      sideLen = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      per = Math.max(6, Math.min(56, Math.round(sideLen / (pitch * 0.5))));
+    for (let j = 0; j < per; j++) {
+      let p1 = [],
+        p2 = [],
+        d1 = 0,
+        d2 = 0;
+      for (let k = 0; k < 2; k++) {
+        let t = (j + k) / per,
+          edge = Math.pow(Math.abs(t * 2 - 1), EDGE_P),
+          ex = a[0] + (b[0] - a[0]) * t,
+          ez = a[1] + (b[1] - a[1]) * t,
+          push = lift * 0.62 * edge,
+          dl = Math.hypot(ex, ez) || 1,
+          px = ex + push * (ex / dl),
+          pz = ez + push * (ez / dl),
+          // 翼角 thickens toward the corner: a fascia of constant depth leaves the
+          // up-swept tip as a knife blade. Depth must be evaluated PER VERTEX ???
+          // taking it per segment turned the bottom edge into a staircase of
+          // 0.16 ???0.35 m steps, which read as a jagged comb along the eave.
+          rd = rim * (1 + 1.2 * edge),
+          py =
+            yE +
+            lift * edge +
+            // match the tile bed's own corrugation on the s = 0 ring exactly; any
+            // offset here makes the per-segment rim top stand proud of the bed as
+            // a row of tabs along the eave
+            tileAmp * Math.cos(((t * sideLen) / pitch) * PI * 2) * (1 - edge);
+        if (k) {
+          p2.push(px, py, pz);
+          d2 = rd;
+        } else {
+          p1.push(px, py, pz);
+          d1 = rd;
+        }
+      }
+      let base = pos.length / 3,
+        mx = (p1[0] + p2[0]) / 2,
+        mz = (p1[2] + p2[2]) / 2,
+        rd = (d1 + d2) / 2;
+      pos.push(p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], p1[0], p1[1] - d1, p1[2], p2[0], p2[1] - d2, p2[2]);
+      // Fixed UV on the barrel valley of the pantile pattern. Sampling the fascia
+      // by world position landed on the barrel crowns, whose low roughness turned
+      // the whole eave into a mirror of the sky ???a pale cyan stripe all the way
+      // round. A valley sample is dark and matte, which is what 檐口???should be.
+      uv.push(0.0, 0.6, 0.0, 0.6, 0.0, 0.6, 0.0, 0.6);
+      // winding: outward is away from the roof axis, so test the quad normal
+      let nx = (p2[1] - p1[1]) * rd,
+        nz = (p2[0] - p1[0]) * rd;
+      let outward = nx * mx + nz * mz;
+      if (outward >= 0) idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+      else idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+    }
   }
   let g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
@@ -501,44 +1099,133 @@ function hipRoofGeometry(o) {
   return g;
 }
 
+// 垂脊（戗脊）: the four hip ridges. Without them the four tile fields meet along
+// a razor line and the pyramid reads as a folded paper hat. Each ridge is a small
+// triangular prism swept along the SAME corner curve as the tile bed, tapering
+// from a 0.15 m cap at the eave to a stub at the apex (the 宝顶 covers the top).
+// One geometry for all four hips = one draw call per roof.
+function hipRidgeGeometry(o) {
+  let hw = o.w / 2 + (o.eaveX ?? 0.6),
+    hd = o.d / 2 + (o.eaveZ ?? 0.6),
+    K = o.ridgeSeg ?? 10,
+    w0 = o.ridgeW ?? 0.15,
+    h0 = o.ridgeH ?? 0.17,
+    pos = [],
+    uv = [],
+    idx = [];
+  for (let cx of [-1, 1])
+    for (let cz of [-1, 1]) {
+      let dl = Math.hypot(cx * hw, cz * hd) || 1,
+        // horizontal perpendicular to this corner's radial direction
+        nx = (-cz * hd) / dl,
+        nz = (cx * hw) / dl,
+        pts = [],
+        len = 0,
+        prev = null;
+      for (let k = 0; k <= K; k++) {
+        // denser near the eave, where the corner lift makes the curve turn hardest
+        let s = Math.pow(k / K, 0.85),
+          p = hipPoint(o, cx * hw, cz * hd, s, 1),
+          w = w0 * (1 - 0.55 * s) + 0.015,
+          hh = h0 * (1 - 0.6 * s) + 0.015;
+        if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]);
+        prev = p;
+        pts.push({ p, w, hh, len });
+      }
+      let base = pos.length / 3;
+      for (let k = 0; k <= K; k++) {
+        let q = pts[k],
+          p = q.p,
+          // bury the foot a little so the 筒瓦 corrugation never pokes through it
+          yb = p[1] - 0.035;
+        pos.push(
+          p[0] + nx * q.w,
+          yb,
+          p[2] + nz * q.w,
+          p[0],
+          p[1] + q.hh,
+          p[2],
+          p[0] - nx * q.w,
+          yb,
+          p[2] - nz * q.w,
+        );
+        uv.push(0, q.len * 0.9, 0.07, q.len * 0.9, 0.14, q.len * 0.9);
+      }
+      for (let k = 0; k < K; k++) {
+        let a = base + k * 3,
+          b = a + 3;
+        idx.push(a, b, a + 1, a + 1, b, b + 1); // left slope
+        idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); // right slope
+      }
+      idx.push(base, base + 1, base + 2); // eave end cap
+    }
+  let g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  let nrm = g.getAttribute("normal"),
+    sum = 0;
+  for (let i = 0; i < nrm.count; i++) sum += nrm.getY(i);
+  if (sum < 0) {
+    let ind = g.getIndex().array;
+    for (let i = 0; i < ind.length; i += 3) {
+      let t = ind[i];
+      ind[i] = ind[i + 2];
+      ind[i + 2] = t;
+    }
+    g.getIndex().needsUpdate = true;
+    g.computeVertexNormals();
+  }
+  return g;
+}
+
 // A pavilion roof plus the trim that makes it read at a distance: eave fascia,
 // rafter tails, ridge caps along the four hips and a gilt finial on top.
 function addPavilionRoof(F, o) {
   F.geo("roof_tile", hipRoofGeometry(o));
+  // 垂脊 / 戗脊: the four hips get a real cap. A bare tile bed folds along a razor
+  // line at each corner, which at any distance reads as origami, not as 攒尖.
+  F.geo("roof_ridge", hipRidgeGeometry(o));
   let hw = o.w / 2 + (o.eaveX ?? 0.6),
     hd = o.d / 2 + (o.eaveZ ?? 0.6),
     yE = o.y,
     yA = o.y + o.rise;
-  // fascia: a dark band that separates tiles from the bracket set
-  for (let [px, pz, w, d] of [
-    [0, -hd, hw * 2, 0.1],
-    [0, hd, hw * 2, 0.1],
-    [-hw, 0, 0.1, hd * 2],
-    [hw, 0, 0.1, hd * 2],
-  ])
-    F.box("timber", w + 0.06, 0.16, d + 0.06, px, yE - 0.02, pz, { cast: false });
-  // corner sweeps, kept short so they read as upturned eaves and never spike
-  for (let [sx, sz] of [
-    [-1, -1],
-    [1, -1],
-    [1, 1],
-    [-1, 1],
-  ]) {
-    let dx = sx * hw,
-      dz = sz * hd,
-      ang = Math.atan2(dz, dx);
-    F.box("roof_ridge", 0.9, 0.18, 0.24, dx * 0.94, yE + (o.lift ?? 0.75) * 0.55, dz * 0.94, {
-      r: [0, -ang, 0.42],
-    });
-  }
-  // finial
-  F.box("roof_ridge", 0.34, 0.34, 0.34, 0, yA + 0.14, 0);
-  F.box("roof_ridge", 0.16, 0.5, 0.16, 0, yA + 0.5, 0);
-  F.box("brass", 0.3, 0.3, 0.3, 0, yA + 0.78, 0, { r: [0, PI / 4, 0] });
+  // No eave fascia band. The tile shell is a solid surface with a real thickness,
+  // so a separate board along the edge only ever poked out of it as a bar
+  // silhouetted against the sky.
+  // No 望板 plate here: the tile bed itself is double-sided (catalog roof_tile),
+  // so its own underside already closes the pavilion. A flat board at the eave
+  // level only ever stuck out of the roof as a pale plate and poked through the
+  // 举折 curve wherever the bed sat low.
+  // 望板: a dark board just under the eave ring, closing the roof from below.
+  // Earlier attempts failed for two reasons: it was pale `timber` (a luminous flat
+  // plate over the whole pavilion) and it sat level with the tile bed, so the bed
+  // poked through it. The 举折 curve now rises monotonically from yE, so a plate
+  // 3 cm under the ring can never be pierced ???and dark (roof_ridge, same family as
+  // the tiles) is what a soffit actually looks like. Without it the double-sided
+  // tile shell shows its unlit backface and every ceiling reads as a black void.
+  // 望板???timber（暖木色）而不???roof_ridge：这块板只在檐下看得见，深色瓦料???
+  // 没有 GI 的引擎里就是一整片死黑，抬头看亭内等于看一个洞。板仍然压在檐环以下
+  // 3 cm，从外面看不到???
+  // 板往下降 0.22 m、幅面放到檐口以内 2 cm：原来平齐檐口时，
+  // 从正下方仰视会从板边与檐环之间的缝里看到瓦面背面被灯照亮的橙色内壁。
+  F.box("timber", hw * 2 - 0.02, 0.05, hd * 2 - 0.02, 0, yE - 0.22, 0, { cast: false });
+  // 宝顶: turned on a lathe ???须弥???(drum) / 宝瓶 (bulging body) / ???(bead) /
+  // 刹尖 (spike). It replaced three stacked boxes, which read as a box on a stick
+  // from every angle, and it is the thing that signs the roof as 攒尖.
+  let fs = Math.min(1.2, Math.max(0.72, (o.w + o.d) * 0.1)),
+    prof = [
+      [0.0, 0.0], [0.3, 0.0], [0.33, 0.06], [0.3, 0.12], [0.18, 0.17],
+      [0.15, 0.23], [0.22, 0.34], [0.24, 0.42], [0.19, 0.52], [0.11, 0.6],
+      [0.08, 0.65], [0.12, 0.69], [0.1, 0.73], [0.05, 0.81], [0.026, 0.9],
+      [0.0, 1.0],
+    ].map((q) => new Vector2(q[0] * fs, q[1] * fs));
+  F.geo("brass", new LatheGeometry(prof, 14), 0, yA - 0.03, 0, { cast: false });
 }
 
 // ---------------------------------------------------------------------------
-// 姘存Ν浜? an open pavilion standing in the canal, reached by a short stone step
+// 水榭: an open pavilion standing in the canal, reached by a short stone step
 // off the near bank. Four timber columns carry a pyramid roof with a gilt finial.
 // ---------------------------------------------------------------------------
 function buildWaterPavilion(t) {
@@ -546,40 +1233,96 @@ function buildWaterPavilion(t) {
     cz = -13.2,
     w = 4.6,
     d = 4.6,
+    hw = w / 2,
+    hd = d / 2,
     F = localFrame(t, cx, 0, cz, -PI / 2);
   // stone deck on piers, just above the water line
   F.box("stone_wall", w + 0.9, 0.34, d + 0.9, 0, 0.62, 0);
   F.box("stone_paving", w + 0.7, 0.08, d + 0.7, 0, 0.83, 0);
   for (let sx of [-1, 1])
     for (let sz of [-1, 1]) F.box("stone_wall", 0.5, 1.6, 0.5, (sx * w) / 2, -0.2, (sz * d) / 2);
-  // columns + bracket blocks + railings
+  // 台基 with a 须弥???waist, then the timber frame stacked the way a 官式
+  // pavilion actually is: ??????额枋 ???平板??????斗拱 ???挑檐?????????
+  let yBase = stoneBase(F, { w: w + 0.36, d: d + 0.36, y: 0.87, h: 0.3, top: "stone_deck" });
+  let colH = 2.92,
+    yTop = yBase + colH; // top of the columns = underside of the architrave
   for (let sx of [-1, 1])
     for (let sz of [-1, 1]) {
-      F.box("timber_red", 0.26, 2.7, 0.26, (sx * w) / 2, 2.2, (sz * d) / 2);
-      F.box("timber", 0.5, 0.16, 0.5, (sx * w) / 2, 3.48, (sz * d) / 2);
+      let px = sx * hw,
+        pz = sz * hd;
+      // 柱础: a square 柱顶???with a stepped drum under each column
+      F.box("stone_kerb", 0.4, 0.16, 0.4, px, yBase + 0.08, pz, { bevel: 0.03 });
+      F.box("stone_kerb", 0.3, 0.06, 0.3, px, yBase + 0.19, pz, { cast: false });
+      F.box("lacquer_red", 0.3, colH, 0.3, px, yBase + 0.18 + colH / 2, pz);
     }
-  for (let sz of [-1, 1]) {
-    F.box("timber_red", w, 0.2, 0.18, 0, 3.2, (sz * d) / 2);
-    F.box("timber", w - 0.3, 0.1, 0.14, 0, 1.5, (sz * d) / 2);
-    for (let i = 0; i <= 6; i++)
-      F.box("timber", 0.07, 0.72, 0.07, -w / 2 + 0.3 + ((w - 0.6) * i) / 6, 1.08, (sz * d) / 2, {
-        cast: false,
-      });
+  // 额枋 on all four sides, 平板???above it
+  for (let sz of [-1, 1]) caihuaBeam(F, { w: w, h: 0.32, d: 0.22, z: sz * hd, y: yTop + 0.16, along: "x" });
+  for (let sx of [-1, 1]) caihuaBeam(F, { w: d, h: 0.32, d: 0.22, x: sx * hw, y: yTop + 0.16, along: "z" });
+  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.06, 0.14, 0.3, 0, yTop + 0.39, sz * hd);
+  for (let sx of [-1, 1]) F.box("lacquer_red", 0.3, 0.14, d + 0.06, sx * hw, yTop + 0.39, 0);
+  // 斗拱 every ~0.92 m, facing out of each side
+  let nd = Math.max(3, Math.round(w / 0.92));
+  for (let sz of [-1, 1])
+    for (let i = 0; i <= nd; i++) {
+      let px = -hw + (w * i) / nd;
+      dougong(F, { x: px, y: yTop + 0.46, z: sz * (hd + 0.02), dir: sz, s: 1, d: 0.44 });
+    }
+  for (let sx of [-1, 1])
+    for (let i = 0; i <= nd; i++) {
+      // the z-facing sets are the same unit turned a quarter turn; build them by
+      // rotating the frame's boxes around the column line
+      let pz = -hd + (d * i) / nd;
+      dougong(F, { x: sx * (hw + 0.02), y: yTop + 0.46, z: pz, dir: 1, s: 1, d: 0.44 });
+    }
+  // 挑檐??? the purlin the bracket sets carry
+  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.52, 0.15, 0.17, 0, yTop + 1.02, sz * (hd + 0.24));
+  for (let sx of [-1, 1]) F.box("lacquer_red", 0.17, 0.15, d + 0.52, sx * (hw + 0.24), yTop + 1.02, 0);
+  // 挂落 under the architrave on the two long sides
+  for (let sz of [-1, 1])
+    hangLuo(F, { x0: -hw + 0.16, x1: hw - 0.16, y: yTop - 0.06, z: sz * (hd - 0.04), h: 0.44 });
+  // 寻杖栏杆只该在临水的南北两侧（世???±z），东西两侧必须留空给连廊登台???
+  // 这里原来有三层错误叠在一起：
+  //   1) 栏杆建在转了 -90° ???F 里，local z 落到世界 x ???—???于是栏杆正好横在
+  //      两条连廊的落点（x=19.1 / 23.7）上，看得见的栏杆把入口挡了???
+  //   2) 碰撞体却用世界坐标写???z=cz±2.64 上，即南北两???—???玩家撞到的是
+  //      "没有栏杆的地???，会看见的栏杆反而能穿过去，视觉与碰撞错开 90°???
+  //   3) 栏杆???y 写成 `1.17 - yBase + h`，yBase 本身就是 1.17，结果整排栏???
+  //      沉到台面以下，只有碰撞体浮在半空???
+  // 现在统一在一个不旋转???world-aligned ???Fr 里按台面 RY 重建???
+  const Fr = localFrame(t, cx, 0, cz, 0),
+    RY = 1.17;
+  for (const s of [-1, 1]) {
+    const rz = s * (d / 2 + 0.34);
+    Fr.box("lacquer_red", w + 0.7, 0.08, 0.1, 0, RY + 0.95, rz, { cast: false });
+    Fr.box("lacquer_red", w + 0.7, 0.06, 0.08, 0, RY + 0.44, rz, { cast: false });
+    for (let xx = -w / 2 - 0.3; xx <= w / 2 + 0.31; xx += 1.1) {
+      Fr.box("lacquer_red", 0.1, 1.04, 0.1, xx, RY + 0.52, rz, { cast: false });
+      Fr.box("stone_kerb", 0.16, 0.06, 0.16, xx, RY + 1.06, rz, { cast: false });
+    }
+    colBox(t, cx, RY + 0.45, cz + rz, w + 0.7, 0.9, 0.14, "lacquer_red", { y0: RY });
   }
-  for (let sx of [-1, 1]) F.box("timber_red", 0.18, 0.2, d, (sx * w) / 2, 3.2, 0);
-  // a bench seat facing the water
-  F.box("timber", w - 0.6, 0.12, 0.5, 0, 1.02, -d / 2 + 0.55);
-  addPavilionRoof(F, { w, d, y: 3.56, rise: 1.85, lift: 0.85, sag: 0.1, n: 8, m: 14 });
-  // steps down to the near bank
-  for (let i = 0; i < 3; i++)
-    F.box("stone_paving", 1.1, 0.2, 0.9, -w / 2 - 0.55, 0.72 - i * 0.22, 0.9 - i * 0.9);
+  // 条凳靠北侧栏杆，别摆在东西登台的通道???
+  Fr.box("timber", w - 1.3, 0.12, 0.44, 0, RY + 0.44, -(d / 2) - 0.1);
+  // roof: tiled hip with sweat-up corners. No 望板 plate: the tile bed is double
+  // sided now, so the ceiling is closed by the roof itself. The old plank sat at
+  // yTop+1.1 ???more than a metre ABOVE the eave line (addPavilionRoof puts the
+  // eave at y-1.27*lift) and only 0.3 m wider than the wall, so it stuck out under
+  // the tiles as a flat pale shelf, which is the "檐下一大片浅色平板".
+  addPavilionRoof(F, { w, d, y: yTop + 1.18, rise: 1.95, lift: 0.95, sag: 0.1, n: 8, m: 14 });
+  // 没有独立踏跺：东西两条连廊已经把台面???1.17 m 的廊面接平了。原来那三级
+  // stoneSteps 落在世界 (20.4,-16.1)，是从南侧临水边直接走进河里的???
   // a lantern hung under the roof
-  addLantern(t, cx - 0.2, 2.86, cz + 0.2, 1.35, true);
-  colBox(t, cx, 0.45, cz, w + 0.9, 0.9, d + 0.9, "concrete", { y0: 0 });
+  // 亭内立杆灯：挪到北侧角上。原来立???cx-0.2/cz+0.2，正好压在西连廊登台的落点上???
+  // 亭内那盏：挂???*亭心**，绳接望板（望板???yTop+1.15）。原来挂在角???
+  // (cx+1.5, cz-1.5)，正好落在挂落格子后面，几根横竖棂条从灯身前面穿过去???
+  // 看起来就???灯笼被木头穿???。亭心没有任何构件，只有头顶那块望板???
+  addLantern(t, cx, 0, cz, 1.05, true, { top: yTop + 1.15, hang: 0.6 });
+  // 台明碰撞顶面必须与廊道面（y=1.17）齐平：原来???0.9，玩家从廊道踏上亭台会掉 27 cm
+  colBox(t, cx, 0.585, cz, w + 0.9, 1.17, d + 0.9, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
-// 鏈涙睙妤? the two-storey tower on the far quay, doubling the skyline over the
+// 望江??? the two-storey tower on the far quay, doubling the skyline over the
 // water. Base hall, balcony, upper hall and two pagoda roofs with swept eaves.
 // ---------------------------------------------------------------------------
 function buildTower(t) {
@@ -602,15 +1345,30 @@ function buildTower(t) {
   F.box("interior_dark", 2.0, 2.3, 0.4, 0, 1.9, d / 2 - 0.2, { cast: false });
   F.box("window_paper", 1.84, 2.1, 0.03, 0, 1.85, d / 2 - 0.34, { cast: false, recv: false });
   F.box("lacquer_red", 2.4, 0.55, 0.08, 0, 3.5, d / 2 + 0.12);
-  // balcony slab + railing + bracket set
+  // 官式外檐: 彩画额枋 + 平板???on all four sides, right under the skirt roof
+  let eaveY = 0.86 + h1;
+  for (let sz of [-1, 1])
+    caihuaBeam(F, { w, h: 0.34, d: 0.2, z: (sz * d) / 2, y: eaveY - 0.19, along: "x" });
+  for (let sx of [-1, 1])
+    caihuaBeam(F, { w: d, h: 0.34, d: 0.2, x: (sx * w) / 2, y: eaveY - 0.19, along: "z" });
+  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.04, 0.12, 0.24, 0, eaveY + 0.02, (sz * d) / 2);
+  for (let sx of [-1, 1]) F.box("lacquer_red", 0.24, 0.12, d + 0.04, (sx * w) / 2, eaveY + 0.02, 0);
+  // balcony slab + 寻杖栏杆 (waist-high timber rail, the way a tower gallery is railed)
   F.box("timber", w + 1.0, 0.22, d + 1.0, 0, 0.86 + h1, 0);
+  let bw = (w + 1.0) / 2,
+    bd = (d + 1.0) / 2,
+    by = 0.86 + h1 + 0.11;
+  for (let sz of [-1, 1]) {
+    xunZhangRail(F, { x0: -bw + 0.1, x1: bw - 0.1, z: sz * bd, y: by, h: 0.94, post: 1.05 });
+    // 栏杆没有碰撞体，玩家能直接从栏杆穿进水里。碰撞必须写在循环体**里面**，
+    // 而且要放在这里：colBox 是 town.js 的顶层自由函数，classical.js 里拿不到。
+    let rc = F.world(0, sz * bd);
+    colBox(t, rc[0], by + 0.47, rc[1], (bw - 0.1) * 2, 0.94, 0.30, "timber_red", { y0: by });
+  }
   for (let sx of [-1, 1]) {
-    F.box("timber", 0.12, 0.1, d + 1.0, (sx * (w + 1.0)) / 2, 1.58, 0);
-    F.box("timber", w + 1.0, 0.1, 0.12, 0, 1.58, (sx * (d + 1.0)) / 2);
-    for (let i = 0; i <= 5; i++)
-      F.box("timber", 0.07, 0.6, 0.07, (sx * (w + 1.0)) / 2, 1.26, -(d + 1.0) / 2 + (i * (d + 1.0)) / 5, {
-        cast: false,
-      });
+    xunZhangRail(F, { x0: -bd + 0.1, x1: bd - 0.1, z: sx * bw, y: by, h: 0.94, post: 1.05, along: "z" });
+    let rc2 = F.world(0, sx * bw);
+    colBox(t, rc2[0], by + 0.47, rc2[1], 0.30, 0.94, (bd - 0.1) * 2, "timber_red", { y0: by });
   }
   // upper hall, narrower so the balcony reads
   F.box("plaster", w - 1.4, h2, d - 1.4, 0, 0.86 + h1 + 0.11 + h2 / 2, 0);
@@ -618,40 +1376,99 @@ function buildTower(t) {
     addWindow(F, -w / 2 + 0.7 + (i + 0.5) * ((w - 1.4) / 3), 0.86 + h1 + 1.5, (w - 1.4) / 3 - 0.35, 1.3, (d - 1.4) / 2, 1);
   F.box("timber", w - 1.2, 0.2, d - 1.2, 0, 0.86 + h1 + 0.2, 0);
   F.box("timber", w - 1.2, 0.22, d - 1.2, 0, 0.86 + h1 + h2 + 0.1, 0);
-  // 鑵版獝 (skirt roof) between the floors and 椤舵獝 above them
-  addPavilionRoof(F, { w: w + 0.4, d: d + 0.4, y: 0.86 + h1 + 0.16, rise: 0.9, lift: 0.62, sag: 0.06, n: 5, m: 12 });
-  addPavilionRoof(F, { w: w - 1.1, d: d - 1.1, y: 0.86 + h1 + h2 + 0.12, rise: 2.2, lift: 0.95, sag: 0.12, n: 8, m: 14 });
-  // third tier: a smaller attic with its own eaves, so the tower reads 重檐三叠
-  F.box("plaster", w - 3.2, 1.5, d - 3.2, 0, 0.86 + h1 + h2 + 1.55, 0);
-  addPavilionRoof(F, { w: w - 2.8, d: d - 2.8, y: 0.86 + h1 + h2 + 2.3, rise: 1.3, lift: 0.7 });
+  // 腰檐 (skirt roof) between the floors and 顶檐 above them. The skirt wants a
+  // steeper rise than a shop roof does: at rise 1.5 the whole slope hid behind
+  // the balcony and only a pair of thin horns showed.
+  // Eave height matters more than the rise: the eave ring is lifted by the 翼角
+  // kick (1.27*lift = 0.70 m here), so with y at 0.86+h1-0.34 the ring reached
+  // 5.22 m while the balcony deck top is 4.97 ???the 寻杖栏杆 was founding itself
+  // on the tiles. The ring now tops out just under the deck.
+  addPavilionRoof(F, { w: w - 0.3, d: d - 0.3, y: 0.86 + h1 - 0.84, rise: 1.9, lift: 0.55, sag: 0.05, n: 5, m: 12 });
+  addPavilionRoof(F, { w: w - 1.1, d: d - 1.1, y: 0.86 + h1 + h2 + 0.12, rise: 2.2, lift: 0.72, sag: 0.12, n: 8, m: 14 });
+  // No third tier. A 阁楼 box whose floor sits on the apex of the 顶檐 cone is
+  // physically impossible ???nothing can stand on a point ???and at eye level it
+  // read as a white crate dropped on the roof, with the cone spearing its floor.
+  // The tower now closes with the 顶檐 + the gilt finial, like a real 楼阁.
   // lanterns on the balcony corners
-  for (let sx of [-1, 1]) addLantern(t, x + sx * 1.2, 0.86 + h1 + 0.62, z, 1.25, sx > 0);
+  // 角上各挂一盏：原来挂在 ±1.2（大厅内侧），整个灯笼被上层厅的抹灰墙吞掉???
+  // 第一???修好"是挂到阳台外???±3.55、绳接角柱柱???by+1.05 —???结果灯身???
+  // by+0.13…by+0.65，而阳台寻杖栏杆的中枋正好???by+0.42???*中枋从灯身中???
+  // 横穿过去**（用户截图里那盏被横杆穿了的灯就是它）。栏杆是一条连续构件，
+  // 灯挂在栏杆内侧的任何高度都会被穿。改成挂到腰檐底下、栏杆平面以外：
+  // 檐口???= (0.86+h1-0.84) + 1.27*0.55，灯身垂在檐下、墙外，四周只有空气???
+  let skirtEave = 0.86 + h1 - 0.84 + 1.27 * 0.55;
+  for (let sx of [-1, 1])
+    addLantern(t, x + sx * 3.9, 0, z, 1.25, sx > 0, { top: skirtEave, hang: 0.34 });
   colBox(t, x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
-// 闀垮粖: a roofed timber walk along the far bank, opening toward the water.
+// 长廊: a roofed timber walk along the far bank, opening toward the water.
 // ---------------------------------------------------------------------------
 function buildCorridor(t) {
-  for (let z0 = 8.6; z0 < 26; z0 += 4.0) {
-    let zc = z0 + 2.0,
-      F = localFrame(t, 32.4, 0, zc, 0);
-    for (let sx of [-1, 1]) F.box("timber_red", 0.24, 3.0, 0.24, sx * 1.5, 1.5, 0);
-    F.box("timber", 3.4, 0.18, 0.2, 0, 3.0, 0);
-    F.box("timber", 3.4, 0.18, 0.2, 0, 3.0, -2.0);
-    F.box("timber", 0.2, 0.18, 4.0, -1.5, 3.0, 0);
-    F.box("timber", 0.2, 0.18, 4.0, 1.5, 3.0, 0);
-    // bench between the columns
-    F.box("timber", 0.5, 0.12, 3.2, -1.15, 0.55, 0);
+  // one frame for the whole run: local +x is the length (world +z), local +z is
+  // the width (world +x), so every part shares the same axis as the roof
+  let LEN = 17.4,
+    WID = 3.2,
+    F = localFrame(t, 32.4, 0, 17.3, PI / 2),
+    bays = 5,
+    bayW = LEN / bays,
+    colH = 2.45,
+    hw = WID / 2;
+  let posts = [];
+  for (let i = 0; i <= bays; i++) posts.push(-LEN / 2 + i * bayW);
+  // ???+ 柱础
+  for (let px of posts)
+    for (let sz of [-1, 1]) {
+      F.box("stone_kerb", 0.36, 0.14, 0.36, px, 0.07, sz * (hw - 0.12), { bevel: 0.02 });
+      F.box("lacquer_red", 0.24, colH, 0.24, px, 0.14 + colH / 2, sz * (hw - 0.12));
+    }
+  // 彩画额枋 + 平板???along both long sides
+  for (let sz of [-1, 1]) {
+    caihuaBeam(F, { w: LEN + 0.3, h: 0.3, d: 0.18, z: sz * (hw - 0.12), y: colH - 0.15, along: "x" });
+    F.box("lacquer_red", LEN + 0.3, 0.11, 0.22, 0, colH + 0.05, sz * (hw - 0.12));
   }
-  // continuous tiled roof: ridge runs along Z, so build it in a rotated frame
-  let R = localFrame(t, 32.4, 0, 17.3, PI / 2);
-  addRoof(R, { w: 17.4, d: 3.2, y: 3.2, rise: 1.15, inset: 0.3, lift: 0.4, sag: 0.08, seed: 3 });
-  colBox(t, 32.4, 1.5, 17.3, 3.4, 3.0, 17.4, "concrete", { y0: 0 });
+  for (let sx of [-1, 1])
+    caihuaBeam(F, { w: WID, h: 0.3, d: 0.18, x: sx * (LEN / 2), y: colH - 0.15, along: "z" });
+  // 斗拱 row on both long sides, then 挑檐???
+  let nd = Math.round(LEN / 0.87);
+  for (let sz of [-1, 1])
+    for (let i = 0; i <= nd; i++)
+      dougong(F, { x: -LEN / 2 + (LEN * i) / nd, y: colH + 0.12, z: sz * (hw - 0.1), dir: sz, s: 0.92, d: 0.4 });
+  for (let sz of [-1, 1]) F.box("lacquer_red", LEN + 0.44, 0.14, 0.16, 0, colH + 0.66, sz * (hw + 0.14));
+  // 挂落 between the posts + 寻杖栏杆 along the water side only, so the street
+  // side stays open to walk through
+  for (let i = 0; i < bays; i++) {
+    let x0 = posts[i] + 0.14,
+      x1 = posts[i + 1] - 0.14;
+    hangLuo(F, { x0, x1, y: colH - 0.3, z: -(hw - 0.1), h: 0.38 });
+  }
+  xunZhangRail(F, { x0: -LEN / 2 + 0.1, x1: LEN / 2 - 0.1, z: -(hw - 0.1), y: 0, h: 0.86, post: bayW / 2 });
+  {
+    let rc3 = F.world(0, -(hw - 0.1));
+    colBox(t, rc3[0], 0.43, rc3[1], LEN - 0.2, 0.86, 0.30, "timber_red", { y0: 0 });
+  }
+  // bench facing the water
+  F.box("timber", LEN - 0.6, 0.12, 0.46, 0, 0.55, -(hw - 0.5));
+  for (let i = 0; i <= bays; i++) F.box("timber", 0.14, 0.5, 0.14, posts[i] * 0.92, 0.27, -(hw - 0.5), { cast: false });
+  // continuous tiled roof sitting on the bracket sets. No 望板 plate: the tile bed
+  // is double sided, so the ceiling is already closed ???and the old plank at
+  // colH+0.70 stood 0.4 m above the eave line and poked out past the tiles as a
+  // flat board, which is what made the arcade roof look like a plate on a stick.
+  // lift 归零：起翘在山面端头会把瓦面推成一个尖角，
+  // 廊下仰头看就是一片斜插的板。廊棚本来就该是平檐。
+  addRoof(F, { w: LEN + 0.5, d: WID + 0.5, y: colH + 0.78, rise: 1.85, inset: 0.3, lift: 0, sag: 0.08, seed: 3 });
+
+  // 碰撞：只给临水一侧的寻杖栏杆一根细条。这里原来是一整块实心
+  // `colBox(32.4, 1.5, 17.3, 3.4, 3.0, 17.4)` —???3.4 × 17.4 m 的地面到 3 m 高全???
+  // 实心，玩家从街市侧根本进不来；可里面的长凳、临水栏杆、连"街市侧留空给???
+  // 穿行"的注释都说明它该是能进去坐的。实心块和设计意图正好相反???
+  // local +z 是街市内侧（world +x），local -z 是临水侧（world x = 32.4 - 1.48）???
+  colBox(t, 30.95, 0.45, 17.3, 0.16, 0.9, 17.2, "lacquer_red", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
-// 鐭冲彴: the raised terrace at the east end of the bridge. Low enough to walk up,
+// 石台: the raised terrace at the east end of the bridge. Low enough to walk up,
 // ringed by a stone balustrade that frames the canal on the extraction side.
 // ---------------------------------------------------------------------------
 function buildTerrace(t) {
@@ -662,15 +1479,34 @@ function buildTerrace(t) {
     h = 0.34;
   t.slab("stone_paving", x0, 0, z0, x1, h, z1, { bevel: 0.04 });
   t.slab("stone_kerb", x0 - 0.12, 0, z0 - 0.12, x1 + 0.12, h + 0.02, z0, {});
-  // steps down to the bridge on the west side
-  for (let i = 0; i < 2; i++)
-    t.slab("stone_paving", x0 - 0.72 + i * 0.36, 0, z0 + 1.6, x0 + 0.1, h - i * 0.16, z1 - 1.6, {});
+  // steps down to the bridge on the west side: two treads, each set back and up.
+  // The old pair of slabs was nested the wrong way round, so the outer slab was
+  // buried inside the inner one and the stair read as one crude 0.34 m face.
+  let sdz = z1 - z0 - 3.2,
+    sdc = (z0 + z1) / 2;
+  for (let i = 0; i < 2; i++) {
+    let xa = x0 - 0.72 + i * 0.36,
+      yt = 0.16 + (i + 1) * 0.09;
+    t.slab("stone_paving", xa, 0, z0 + 1.6, xa + 0.36, yt, z1 - 1.6, {});
+    // 滴水???nosing: a proud strip on the tread edge, so the riser catches a
+    // highlight instead of being a flat band with no material read
+    t.box("stone_kerb", 0.11, 0.055, sdz, xa + 0.035, yt + 0.005, sdc, { bevel: 0.01 });
+  }
   // balustrade: posts + rails along the canal edge and the far side
   for (let x = x0; x <= x1 + 0.01; x += 1.75) {
     t.box("stone_kerb", 0.3, 1.0, 0.3, x, h + 0.5, z0 + 0.15);
     t.box("stone_kerb", 0.26, 0.9, 0.26, x, h + 0.45, z1 - 0.15);
+    // 柱头 caps
+    t.box("stone_kerb", 0.4, 0.06, 0.4, x, h + 1.03, z0 + 0.15);
+    t.box("stone_kerb", 0.22, 0.06, 0.22, x, h + 1.09, z0 + 0.15);
+    t.box("stone_kerb", 0.36, 0.06, 0.36, x, h + 0.93, z1 - 0.15);
+    t.box("stone_kerb", 0.2, 0.06, 0.2, x, h + 0.99, z1 - 0.15);
   }
-  for (let z = z0 + 1.75; z < z1; z += 1.75) t.box("stone_kerb", 0.28, 0.95, 0.28, x1 - 0.15, h + 0.47, z);
+  for (let z = z0 + 1.75; z < z1; z += 1.75) {
+    t.box("stone_kerb", 0.28, 0.95, 0.28, x1 - 0.15, h + 0.47, z);
+    t.box("stone_kerb", 0.38, 0.06, 0.38, x1 - 0.15, h + 0.98, z);
+    t.box("stone_kerb", 0.2, 0.06, 0.2, x1 - 0.15, h + 1.04, z);
+  }
   for (let [y, thick] of [
     [h + 0.92, 0.16],
     [h + 0.52, 0.1],
@@ -679,13 +1515,19 @@ function buildTerrace(t) {
     t.box("stone_kerb", x1 - x0 + 0.3, thick, 0.16, (x0 + x1) / 2, y, z1 - 0.15);
     t.box("stone_kerb", 0.16, thick, z1 - z0, x1 - 0.15, y, (z0 + z1) / 2);
   }
-  // a pair of lantern posts at the bridge landing
-  for (let dz of [1.2, 6.0]) addLantern(t, x0 + 1.0, 2.5, z0 + dz, 1.4, dz < 2);
+  // a pair of lantern posts at the bridge landing. The comment promised posts but
+  // there were none ???the lanterns hung off nothing, so give them a real post with
+  // a short cross arm and hang the lantern under it.
+  for (let dz of [1.2, 6.0]) {
+    t.cyl("timber", 0.075, 2.9, x0 + 1.0, 1.45, z0 + dz, { seg: 7 });
+    t.box("timber", 0.86, 0.08, 0.08, x0 + 0.66, 2.9, z0 + dz, { cast: false });
+    addLantern(t, x0 + 0.36, 0, z0 + dz, 1.05, dz < 2, { top: 2.9 });
+  }
   colBox(t, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, x1 - x0 + 0.3, h, z1 - z0 + 0.3, "concrete", { y0: 0 });
 }
 
 
-// 椹ご澧? the stepped white gable that separates neighbouring shop houses. Rising
+// 马头? the stepped white gable that separates neighbouring shop houses. Rising
 // in three runs above the tile line, it is the silhouette that makes a Jiangnan
 // street read as one at a glance.
 function addHorseHeadGable(t, x, zc, d, hEave, rise, stained) {
@@ -816,6 +1658,14 @@ function craftTownProps(t) {
     t.cyl("timber", 0.075, 4.4, x, 2.2, z, { seg: 8 });
     t.box("timber", 0.07, 0.07, 0.86, x, 4.1, z + 0.43, { cast: true });
     t.box(alt ? "lacquer_red" : "paint_orange", 0.035, 1.55, 0.6, x, 3.24, z + 0.66, { cast: false });
+    // 布幡正面贴一张写字贴图：整条街的"信息量"全靠招牌。
+    let bm = createMesh(new PlaneGeometry(0.58, 1.5), bannerMaterial(t, BANNER_CHARS[i % BANNER_CHARS.length], alt), {
+      cast: false,
+      recv: false,
+    });
+    bm.position.set(x - 0.025, 3.24, z + 0.665);
+    bm.rotation.y = -Math.PI / 2;
+    t.staticRoot.add(bm);
     t.box("roof_ridge", 0.05, 0.06, 0.66, x, 4.05, z + 0.66, { cast: false });
     t.box("roof_ridge", 0.05, 0.5, 0.16, x, 2.28, z + 0.66, { cast: false });
     colBox(t, x, 1.1, z, 0.24, 2.2, 0.24, "concrete");
@@ -838,23 +1688,103 @@ function craftTownProps(t) {
     [8.4, 1.8],
     [13.0, 17.0],
   ];
-  for (let [x, z] of pots) {
+  for (let pi = 0; pi < pots.length; pi++) {
+    let [x, z] = pots[pi];
     t.box("stone_kerb", 1.05, 0.62, 1.05, x, 0.31, z, { cast: true });
-    t.box("paint_green", 0.86, 0.5, 0.86, x, 0.78, z, { cast: true });
-    t.box("paint_green", 0.6, 0.34, 0.6, x, 1.16, z, { cast: false });
+    // a soil pan inside the rim, then the shrub: two stacked green boxes read as
+    // a cube, so the clump is built from cones with leaf cards breaking the line
+    t.box("soil_bed", 0.92, 0.09, 0.92, x, 0.65, z, { cast: false });
+    plantClump(t, x, 0.68, z, 0.92, pi * 1.7);
     colBox(t, x, 0.5, z, 1.1, 1.0, 1.1, "concrete");
+  }
+  buildBankDressing(t);
+}
+
+// =============================================================================
+// planting dressing: shrubs in pots, earth heaps and weeds along the banks.
+// Everything is deterministic (angles derive from the position), so the level
+// builds the same way on every load.
+// =============================================================================
+function plantClump(t, x, y, z, w, spin) {
+  // a clipped box shrub: wide and squat, three tiers so the profile rolls over
+  // the rim instead of standing up as a cone, in two greens so the one cold key
+  // light still gives it volume
+  const layers = [
+    ["shrub_leaf_dark", 1.12, 0.2, 0.0],
+    ["shrub_leaf", 0.95, 0.2, 0.16],
+    ["shrub_leaf", 0.68, 0.19, 0.31],
+  ];
+  for (const [m, k, hh, off] of layers) {
+    const r = (w / 2) * k;
+    t.cyl(m, r, hh, x, y + off + hh / 2, z, { seg: 10, rTop: r * 0.8 });
+  }
+  // leaf cards around the shoulder, angled down, so the top edge is broken up
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + spin,
+      r = w * 0.34;
+    t.box(
+      "shrub_leaf",
+      0.26 + (i % 3) * 0.05,
+      0.05,
+      0.13,
+      x + Math.cos(a) * r,
+      y + 0.28 + (i % 2) * 0.06,
+      z + Math.sin(a) * r,
+      { r: [0.26 + (i % 3) * 0.07, a, 0], cast: false },
+    );
+  }
+}
+
+function buildBankDressing(t) {
+  // earth heaps where the paving meets the banks: soil shoved up against the
+  // plinth over the years, with weeds holding it together.
+  const heaps = [
+    [14.85, -8.6, 0.92],
+    [14.7, 12.6, 0.72],
+    [-21.5, -5.72, 0.8],
+    [-33.2, 15.4, 0.62],
+    [31.3, -13.2, 0.78],
+    [33.9, 18.9, 0.66],
+    [-11.4, -5.5, 0.7],
+    [3.2, 15.2, 0.64],
+  ];
+  for (const [x, z, r] of heaps) {
+    t.cyl("soil_bed", r, 0.24, x, 0.12, z, { seg: 11, rTop: r * 0.54 });
+    t.cyl("soil_bed", r * 0.62, 0.15, x + r * 0.22, 0.26, z - r * 0.16, {
+      seg: 9,
+      rTop: r * 0.28,
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + x * 0.31 + z * 0.17,
+        rr = r * 0.34;
+      t.box(
+        "shrub_leaf_dark",
+        0.16,
+        0.26 + (i % 3) * 0.08,
+        0.05,
+        x + Math.cos(a) * rr,
+        0.32,
+        z + Math.sin(a) * rr,
+        { r: [0.18, a, 0.1 * (i % 2 ? 1 : -1)], cast: false },
+      );
+    }
   }
 }
 
 
 // =============================================================================
-// 鏈辨紗鏈ㄦ爮鏉?鈥?the long red rails along the water in every Jiangnan canal photo.
+// 朱漆木栏?the long red rails along the water in every Jiangnan canal photo.
 // Runs along the near quay edge, with stone kerbs and lantern posts breaking it
 // every few bays.
 // =============================================================================
 function buildRedRailing(t) {
+  // 岸沿朱漆栏杆：水榭连廊在 z=-13.2 上岸，这一段必须断开???
+  // 原来 bays 是连续的两段，第一???[-26.5,-6.2] 正好横过连廊落点，而它???
+  // colBox ???1.2 m 高的整条???—???玩家走上斜面就被这道"看得见的栏杆???
+  // 看不见的???顶回来，这就???根本没连接好、进不去"???
   const bays = [
-    [-26.5, -6.2],
+    [-26.5, -14.45],
+    [-11.95, -6.2],
     [10.4, 26.4],
   ];
   for (const [z0, z1] of bays) {
@@ -880,9 +1810,15 @@ function buildRedRailing(t) {
       let z = z0 + (i * len) / n;
       t.box("stone_kerb", 0.26, 0.22, 0.26, x, 0.11, z, { cast: false });
       t.box("lacquer_red", 0.14, 1.06, 0.14, x, 0.62, z, { cast: false });
-      t.box("roof_ridge", 0.18, 0.07, 0.18, x, 1.19, z, { cast: false });
+      // ?ͷ: a stepped cap. It used to be one flat 7 cm slab, which vanished at
+      // any distance and left the posts looking cut off.
+      t.box("roof_ridge", 0.22, 0.05, 0.22, x, 1.17, z, { cast: false });
+      t.box("roof_ridge", 0.15, 0.05, 0.15, x, 1.22, z, { cast: false });
+      t.box("roof_ridge", 0.08, 0.05, 0.08, x, 1.27, z, { cast: false });
     }
-    colBox(t, x, 0.6, (z0 + z1) / 2, 0.24, 1.2, len);
+    // 栏杆碰撞：整条 bay 用一条薄壁（0.30 m 厚）。0.24 时 moveCapsule 每步 0.1 m
+    // 能擦着过去，实测玩家直接穿过朱漆栏杆掉进运河。
+    colBox(t, x, 0.90, (z0 + z1) / 2, 0.30, 1.80, len, 'lacquer_red', { y0: 0 });
   }
 }
 
@@ -900,22 +1836,50 @@ function buildCanalEnds(t) {
     for (let k = 0; k < 3; k++) {
       t.box("stone_kerb", 4.2, 0.2, 0.7, 20.2, 2.9 - k * 0.22, zEnd - dir * (1.6 + k * 0.62), { cast: false, recv: true });
     }
-    // ferry lanterns
+    // ferry lanterns: the cross arm has to cantilever off the post, otherwise the
+    // lantern hangs straight through the post it was meant to hang from
     for (const lx of [17.6, 29.2]) {
       t.box("timber", 0.16, 2.6, 0.16, lx, 4.5, zEnd - dir * 1.2, { cast: true });
-      t.box("lacquer_red", 0.5, 0.07, 0.07, lx, 5.75, zEnd - dir * 1.2, { cast: false });
-      addLantern(t, lx, 5.4, zEnd - dir * 1.2, 0.85, true);
+      t.box("lacquer_red", 0.56, 0.07, 0.07, lx + 0.28, 5.72, zEnd - dir * 1.2, { cast: false });
+      addLantern(t, lx + 0.46, 0, zEnd - dir * 1.2, 0.85, true, { top: 5.75 });
     }
     t.box("timber", 14.6, 0.5, 2.9, 23.4, 3.35, zEnd, { cast: false });
-    // a low village silhouette behind the bank
+    // 木板缝：整块 15 m 的木甲板在远处是一块橙色平板，加一排板缝才读得出是木铺装
+    for (let g = 0; g < 26; g++) {
+      t.box("interior_dark", 0.028, 0.02, 2.9, 16.34 + g * 0.56, 3.605, zEnd, { cast: false });
+    }
+    // 码头正面的壁柱：5 m 高的素混凝土墙是整片空白，加几道竖线才有尺度。
+    // 注意朝向——墙面朝镇子一侧（zEnd - dir*1.3），写在 +dir 侧会贴到背面去。
+    for (const px of [15.6, 19.2, 22.8, 26.4, 30.0]) {
+      t.box("stone_kerb", 0.34, 3.04, 0.12, px, 1.62, zEnd - dir * 1.30, { cast: false });
+    }
+    // 水线：贴水面一圈深色，墙体才不会像插在水里的板子
+    t.box("interior_dark", 15.4, 0.34, 0.08, 23.4, 0.28, zEnd - dir * 1.32, { cast: false });
+    // 远景小屋：原来是一块 3.5×3.2 的平瓦片扣在盒子上，从水面看就是一块浮板。
+    // 改成台基 + 真坡顶（addRoof），屋脊压在墙顶，出檐也按小镇尺度收窄。
     for (let i = 0; i < 5; i++) {
       const bx = 17.5 + i * 3.1,
         bh = 3.4 + ((i * 37) % 11) * 0.28,
         bz = zEnd + dir * (3.4 + (i % 2) * 1.2);
-      t.box("plaster_stained", 3.0, bh, 2.8, bx, bh / 2, bz, { cast: false });
-      t.box("roof_tile", 3.5, 0.26, 3.2, bx, bh + 0.13, bz, { cast: false });
+      t.box("stone_kerb", 3.2, 0.3, 3.0, bx, 0.15, bz, { cast: false });
+      t.box("plaster_stained", 3.0, bh, 2.8, bx, 0.3 + bh / 2, bz, { cast: false });
+      const vf = localFrame(t, bx, 0, bz, 0);
+      addRoof(vf, {
+        w: 3.0,
+        d: 2.8,
+        y: 0.3 + bh,
+        rise: 0.95,
+        inset: 0.22,
+        lift: 0.22,
+        sag: 0.04,
+        seed: i * 1.7,
+        eaveX: 0.34,
+        eaveZ: 0.34,
+      });
     }
-    colBox(t, 23.4, 1.6, zEnd, 15.4, 3.2, 2.6);
+    // 码头面碰撞必须和木板面齐平：木板???`t.box(..., 0.5, ..., y=3.35)`，即
+    // 3.1???.6；原???colBox 顶面只到 3.2，玩家站上去会陷进板???40 cm???
+    colBox(t, 23.4, 3.35, zEnd, 15.4, 0.5, 2.9, "timber", { y0: 3.1 });
   }
 }
 
@@ -934,6 +1898,7 @@ export function craftTown(t) {
   buildGate(t);
   buildFarTown(t);
   buildWaterPavilion(t);
+  buildPavilionWalk(t);
   buildTower(t);
   buildCorridor(t);
   buildTerrace(t);
@@ -994,6 +1959,61 @@ function buildStreet(t) {
   for (let z of [-6.3, 16.3]) t.slab("stone_kerb", -40, 0, z - 0.16, 16, 0.14, z + 0.16, { bevel: 0.02 });
   // a shallow step along one side, for the rain to catch
   t.slab("stone_wall", -40, 0, 16.6, 16, 0.1, 17.2, { bevel: 0.01 });
+
+  // ---- quay parapets ---------------------------------------------------
+  // The canal was walk-in: step off either bank and the capsule settles on the
+  // water plane at seaY and wades the whole cut (probe: 31.2 -> 16.8 at y=-1.6).
+  // The east quay carried only a 0.14 m kerb (inside the 0.42 step tolerance)
+  // and the west railing stopped either side of the bridge, so both sides were
+  // open at the water. Low stone parapets close the gaps and give the quay the
+  // edge it was missing visually.
+  let qy = 0.56,
+    qw = 0.42;
+  for (let [z0, z1] of [
+    [-30, -2.9],
+    [4.7, 30],
+  ]) {
+    let zc = (z0 + z1) / 2,
+      zd = z1 - z0;
+    t.box("stone_wall", qw, qy, zd, 30.05, 0.22 + qy / 2, zc, { bevel: 0.01 });
+    t.box("stone_paving", qw + 0.18, 0.13, zd, 30.05, 0.22 + qy + 0.065, zc, { bevel: 0.02 });
+    colBox(t, 30.05, 0.22 + qy / 2, zc, qw, qy, zd, "stone_wall", { y0: 0.22 });
+  }
+  for (let [z0, z1] of [
+    [-6.2, -2.9],
+    [4.7, 10.4],
+  ]) {
+    let zc = (z0 + z1) / 2,
+      zd = z1 - z0;
+    t.box("stone_wall", qw, qy, zd, 16.0, qy / 2, zc, { bevel: 0.01 });
+    t.box("stone_paving", qw + 0.18, 0.13, zd, 16.0, qy + 0.065, zc, { bevel: 0.02 });
+    colBox(t, 16.0, qy / 2, zc, qw, qy, zd, "stone_wall", { y0: 0 });
+  }
+
+  // ---- lane terminus ---------------------------------------------------
+  // The lane used to run west to the world bound (x=-40) with nothing there:
+  // the capsule walked 54 m past the spawn and off the paving into the void,
+  // because the boundary existed only as a number in WORLD_BOUNDS. The street
+  // now ends in a courtyard wall with a tiled coping and a blind gate, so the
+  // limit is something you can see and lean on.
+  let ex = -39.6,
+    ez0 = -14.4,
+    ez1 = 19.0,
+    ezc = (ez0 + ez1) / 2,
+    ezd = ez1 - ez0;
+  t.box("stone_wall", 0.6, 3.0, ezd, ex, 1.5, ezc, { bevel: 0.01 });
+  t.box("stone_paving", 0.94, 0.16, ezd, ex, 3.08, ezc, { bevel: 0.02 });
+  t.box("roof_tile", 1.14, 0.12, ezd + 0.2, ex, 3.22, ezc, { bevel: 0.01 });
+  // blind gate: a timber door recessed into the street face, clear of the
+  // freestanding paifang at x=-37.2 (buildGate), whose opening spans z 0.9..9.5
+  t.box("timber", 0.1, 2.3, 1.7, ex + 0.33, 1.15, -2.2, { bevel: 0.01 });
+  t.box("lacquer_red", 0.06, 0.12, 1.9, ex + 0.38, 2.42, -2.2, { bevel: 0.01 });
+  for (let sz of [-1, 1])
+    t.box("stone_paving", 0.5, 0.34, 0.34, ex + 0.55, 0.17, -2.2 + sz * 1.05, { bevel: 0.02 });
+  // stone bench and a planter, so the terminus reads as a lived-in corner
+  t.box("stone_paving", 0.7, 0.36, 2.4, ex + 0.9, 0.18, -5.0, { bevel: 0.02 });
+  t.cyl("stone_kerb", 0.46, 0.62, ex + 1.2, 0.31, 13.4, { seg: 12, rTop: 0.38 });
+  colBox(t, ex, 1.5, ezc, 0.6, 3.0, ezd, "stone_wall", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -1046,14 +2066,14 @@ function buildMarketHall(t) {
   }
   // the roof itself: two long slopes
   let F = localFrame(t, cx, 0, cz, 0);
-  addRoof(F, { w: w + 1.6, d: d + 1.6, y: eave, rise: ridge - eave, inset: 0.7, lift: 0.55, sag: 0.14, seed: 3.3, eaveX: 0.8, eaveZ: 0.95 });
+  addRoof(F, { w: w + 1.6, d: d + 1.6, y: eave, rise: ridge - eave, inset: 0.7, lift: 0, sag: 0.14, seed: 3.3, eaveX: 0.8, eaveZ: 0.95 });
   // ridge finials
   for (let s of [-1, 1]) F.box("roof_ridge", 0.5, 0.9, 0.5, s * (w / 2 + 0.8), ridge + 0.6, 0);
   // hanging lanterns down the centre line
   for (let i = 0; i < 5; i++) {
     let z = z0 + 2.2 + (i / 4) * (d - 4.4);
     t.box("timber", 0.03, 0.9, 0.03, cx, eave - 1.25, z, { cast: false });
-    addLantern(t, cx, eave - 1.9, z, 1.25, true);
+    addLantern(t, cx, eave - 1.9, z, 1.25, true, { top: eave - 0.8 });
     addSpill(t, cx, z, 3.4, 0.30);
   }
   // market stalls: low tables with baskets, adding cover inside
@@ -1075,7 +2095,11 @@ function buildMarketHall(t) {
   for (let side of [-1, 1]) {
     let zz = side > 0 ? z1 - 1.6 : z0 + 1.6;
     t.cyl("timber_red", 0.11, 2.6, cx + side * 1.2, 1.3, zz, { seg: 8 });
-    addLantern(t, cx + side * 1.2, 2.5, zz + side * 0.5, 1.1, true);
+    // 灯笼原来就挂在柱子正上方（同一???x/z），柱顶从灯身收口处戳出来一截，
+    // 看上去就???灯笼上插了根小木???。改成柱子挑一条横臂，灯笼挂在臂端???
+    // 离柱???0.6 m，柱顶留在臂后面???
+    t.box("timber_red", 0.74, 0.07, 0.07, cx + side * 1.2 + 0.28, 2.55, zz, { cast: false });
+    addLantern(t, cx + side * 1.2 + 0.6, 0, zz, 1.1, true, { top: 2.55, hang: 0.26 });
   }
 }
 
@@ -1089,158 +2113,302 @@ function buildCanal(t) {
   t.slab("stone_kerb", 15.2, 0.18, -30, 16.8, 0.42, 30, { bevel: 0.02 });
   t.slab("stone_wall", 29.2, -3.6, -30, 30.4, 0.22, 30, { bevel: 0.02 });
   t.slab("stone_paving", 30.2, 0, -30, 40, 0.16, 30, { bevel: 0.02 });
+  // the paving is 0.16 above the base plane, so without this the capsule walks
+  // 16 cm sunk into it and every step off the bridge is a 20 cm snap; TOWN_PLAN
+  // already places relay_c at y=0.16, i.e. the bank was always meant to be here
+  t.col(30.2, 0, -30, 40, 0.16, 30, "stone_paving_dry");
   t.slab("stone_kerb", 30.0, 0.16, -30, 30.6, 0.3, 30, { bevel: 0.02 });
+  // east edge of the bank: the paving stops at x=40 and so did the physics,
+  // which meant the far edge was an invisible plane. A parapet makes it real.
+  t.box("stone_wall", 0.5, 0.92, 60, 39.6, 0.62, 0, { bevel: 0.01 });
+  t.box("stone_paving", 0.82, 0.14, 60, 39.6, 1.15, 0, { bevel: 0.02 });
+  colBox(t, 39.6, 0.62, 0, 0.5, 0.92, 60, "stone_wall", { y0: 0.16 });
   for (let z = -27; z <= 27; z += 6) {
-    t.box("stone_kerb", 0.32, 0.8, 0.32, 16.0, 0.62, z, { bevel: 0.04 });
-    t.cyl("stone_kerb", 0.17, 0.55, 30.1, 0.44, z, { seg: 8 });
+    // clear of the bridge head: a stone post right at the arch springing read as
+    // a lump standing in the water, so the two by the bridge are left out
+    if (Math.abs(z - BR.cz) < 6) continue;
+    // 系船???rather than a bolted post: a low stone with a hole, the way a canal
+    // bank is actually rigged. Tall square posts read as harbour furniture.
+    t.box("stone_kerb", 0.36, 0.3, 0.5, 16.0, 0.62, z, { bevel: 0.05 });
+    t.box("stone_kerb", 0.16, 0.34, 0.16, 16.0, 0.86, z, { r: [0, 0, 0.12], bevel: 0.03 });
+    t.cyl("stone_kerb", 0.14, 0.3, 30.1, 0.3, z, { seg: 8, rTop: 0.11 });
   }
-  // a moored sampan on the far side
-  let bx = 24.5,
-    bz = -6;
-  t.box("timber", 4.6, 0.42, 1.5, bx, -0.25, bz, { bevel: 0.06 });
-  t.box("timber", 3.4, 0.1, 1.1, bx, 0.02, bz);
-  t.box("timber", 0.9, 0.06, 1.2, bx + 1.4, 0.06, bz);
-  t.cyl("timber", 0.06, 4.2, bx, 0.85, bz, { axis: "x", seg: 6 });
-  t.box("tarp", 2.2, 0.9, 1.2, bx - 0.6, 0.42, bz, { r: [0, 0, 0.04] });
+  // nothing is moored in the reach under the bridge: a boat sitting in the
+  // waterline either hangs in the air (if it is placed on y=0) or hides the
+  // arch, so the water is left empty for now.
 
   // lantern posts along the near quay: the warm line that makes the water read
   for (let z = -25; z <= 25; z += 8.4) {
-    if (Math.abs(z - 4) < 5) continue; // leave the bridge landing clear
+    if (Math.abs(z - BR.cz) < 5.5) continue; // leave the bridge landing clear
+    if (Math.abs(z + 13.2) < 5.4) continue; // 水榭连廊（z=-13.2）两侧各 5 m 清空灯柱
     t.cyl("timber", 0.07, 2.5, 15.9, 1.25, z, { seg: 7 });
-    t.box("timber", 0.9, 0.07, 0.07, 15.5, 2.5, z, { cast: false });
-    addLantern(t, 15.15, 2.32, z, 1.05, true);
+    // 横臂要伸得比灯身半径更长，否则臂端压在灯帽上、灯柱紧贴灯身轮廓，
+    // 看上去就???灯笼被灯柱穿???。臂 1.15 m???4.80..15.95），灯挂 14.90???
+    // 灯身外缘 14.69，离柱轴 1.0 m???
+    t.box("timber", 1.15, 0.07, 0.07, 15.375, 2.5, z, { cast: false });
+    addLantern(t, 14.9, 2.32, z, 1.05, true, { top: 2.5 });
   }
 }
 
 // ---------------------------------------------------------------------------
-// arched stone bridge: the landmark, and the way to objective C
+// stone arch bridge
+//
+// The first pass was a 0.22 m slab on 26 boxes, one per deck segment: the arch
+// was a painted band on a solid wall, so from the bank the bridge read as a
+// weir, and every box top was a 0.22 m riser, so walking up it was jumping.
+// Both faults come from the same decision, so both are fixed here:
+//
+//   * the masonry body is ONE extruded profile and the 12 m / 3.2 m arch is a
+//     notch cut through it: real void, real intrados, you can see the far bank
+//     and the sampan through the opening;
+//   * the walkable surface is a ramp collider (physics.addRamp) sampled every
+//     0.5 m, so the capsule sees one continuous height instead of 46 risers.
+//
+// ?12 m, ʸ? 3.2 m; deck 0.20 at both feet, 2.30 over the crown.
 // ---------------------------------------------------------------------------
+const BR = {
+  cx: 23.25, // canal centre: the arch is symmetric about it
+  cz: 0.9, // deck centre line, north of the terrace so the two never touch
+  halfW: 3.6, // 7.2 m wide deck
+  x0: 11.85, // west foot, on the lane
+  x1: 34.65, // east foot, over the quay paving
+  archHalf: 6.0, // ?12 m
+  springY: -1.55, // the arch springs just above the waterline
+  rise: 3.2, // ʸ?: the soffit crown sits at 1.65
+  bedY: -3.9, // abutments run down past the canal bed
+  endY: 0.2, // deck height at both feet
+  crownY: 2.3, // deck height at the crown
+};
+
+// deck profile: sin^1.25 keeps the crown round while the approaches stay under
+// ~15 degrees, the grade a capsule climbs without snapping to a step.
+function bridgeDeckY(x) {
+  let u = (x - BR.x0) / (BR.x1 - BR.x0);
+  if (!(u > 0)) return BR.endY;
+  if (u >= 1) return BR.endY;
+  return BR.endY + (BR.crownY - BR.endY) * Math.pow(Math.sin(PI * u), 1.25);
+}
+
 function buildBridge(t) {
-  let x0 = 12.0,
-    x1 = 33.6,
-    z = 4.0,
-    width = 7.6,
+  let cx = BR.cx,
+    cz = BR.cz,
+    hw = BR.halfW,
+    x0 = BR.x0,
+    x1 = BR.x1,
+    ah = BR.archHalf,
+    sy = BR.springY,
+    rise = BR.rise,
+    bedY = BR.bedY,
     span = x1 - x0,
-    deck = 0.22,
-    rise = 2.15,
-    N = 26,
-    M = 6,
-    shape = (s) => deck + Math.sin(s * PI) * rise;
-  // deck
-  let pos = [],
+    SEG = 46, // 0.5 m: deck samples, kerbs and the collider all share this
+    deck = bridgeDeckY;
+
+  // ---- masonry body ------------------------------------------------------
+  // outline: up the deck curve, down the east end, back along the bed, up and
+  // over the arch, back along the bed, up the west end. The arch is a notch in
+  // the outline (not a hole) so the soffit and the abutment faces come out of
+  // the same extrusion and the opening is genuinely open underneath.
+  let prof = new Shape();
+  prof.moveTo(x0, deck(x0));
+  for (let i = 1; i <= SEG; i++) {
+    let x = x0 + (span * i) / SEG;
+    prof.lineTo(x, deck(x));
+  }
+  prof.lineTo(x1, bedY);
+  prof.lineTo(cx + ah, bedY);
+  for (let i = 0; i <= 30; i++) {
+    let a = (PI * i) / 30;
+    prof.lineTo(cx + ah * Math.cos(a), sy + rise * Math.sin(a));
+  }
+  prof.lineTo(cx - ah, bedY);
+  prof.lineTo(x0, bedY);
+  prof.closePath();
+  t.add(
+    new ExtrudeGeometry(prof, {
+      depth: hw * 2,
+      bevelEnabled: false,
+      steps: 1,
+      curveSegments: 1,
+    }),
+    "stone_wall",
+    { p: [0, 0, cz - hw] },
+  );
+
+  // ---- deck paving -------------------------------------------------------
+  // rides the same curve as the collider, 5 mm proud of the masonry, with a
+  // slight camber so the moon lays a highlight down the middle of the deck
+  // instead of a flat grey ribbon.
+  let paveHalf = hw - 0.48,
+    COLS = 4,
+    pos = [],
     uv = [],
     idx = [];
-  for (let i = 0; i <= N; i++) {
-    let s = i / N,
-      x = x0 + span * s,
-      y = shape(s);
-    for (let j = 0; j <= M; j++) {
-      let v = (j / M - 0.5) * width;
-      pos.push(x, y, z + v);
-      uv.push(x, z + v);
+  for (let i = 0; i <= SEG; i++) {
+    let x = x0 + (span * i) / SEG,
+      y = deck(x) + 0.005;
+    for (let j = 0; j <= COLS; j++) {
+      let v = (j / COLS - 0.5) * 2 * paveHalf,
+        camber = 0.05 * (1 - (v / paveHalf) ** 2);
+      pos.push(x, y + camber, cz + v);
+      uv.push(x, cz + v);
     }
   }
-  for (let i = 0; i < N; i++)
-    for (let j = 0; j < M; j++) {
-      let a = i * (M + 1) + j,
-        b = a + 1,
-        c = a + M + 1,
-        d = c + 1;
-      idx.push(a, b, c, b, d, c);
+  for (let i = 0; i < SEG; i++)
+    for (let j = 0; j < COLS; j++) {
+      let a = i * (COLS + 1) + j;
+      idx.push(a, a + 1, a + COLS + 1, a + 1, a + COLS + 2, a + COLS + 1);
     }
-  let g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
-  g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  t.add(g, "stone_paving");
-  // Spandrel = the band between the deck curve and the arch line only. Fill it
-  // all the way down to the water and the bridge reads as a weir with a curved
-  // top, which is exactly how it looked from the bank.
-  const springY = -0.9,
-    crownY = shape(0.5) - 0.55,
-    archLine = (s) => springY + (crownY - springY) * Math.pow(Math.sin(Math.PI * s), 1.35);
+  let pgeo = new BufferGeometry();
+  pgeo.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
+  pgeo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  pgeo.setIndex(idx);
+  pgeo.computeVertexNormals();
+  t.add(pgeo, "stone_bridge");
+
+  // ---- ѹ? + ʯ? + ? ------------------------------------------------
+  // both sides, every piece rotated to the deck slope, so the parapet follows
+  // the hump instead of leaving a staircase of horizontal boxes.
   for (let side of [-1, 1]) {
-    let zc = z + side * (width / 2);
-    for (let i = 0; i < N; i++) {
-      let s0 = i / N,
-        s1 = (i + 1) / N,
-        xA = x0 + span * s0,
-        xB = x0 + span * s1,
-        yA = shape(s0),
-        yB = shape(s1),
-        aA = archLine(s0),
-        aB = archLine(s1),
-        q = new BufferGeometry();
-      q.setAttribute("position", new BufferAttribute(new Float32Array([xA, yA, zc, xB, yB, zc, xB, aB, zc, xA, aA, zc]), 3));
-      q.setAttribute("uv", new BufferAttribute(new Float32Array([xA, yA, xB, yB, xB, aB, xA, aA]), 2));
-      q.setIndex(side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
-      q.computeVertexNormals();
-      t.add(q, "stone_wall", { cast: false });
-      // archivolt: a proud ring of voussoirs chasing the arch line
-      let mx = (xA + xB) * 0.5,
-        ma = (aA + aB) * 0.5,
-        len = Math.hypot(xB - xA, aB - aA),
-        ang = Math.atan2(aB - aA, xB - xA);
-      t.box("stone_kerb", len + 0.03, 0.26, 0.36, mx, ma - 0.03, zc + side * 0.02, {
+    let zk = cz + side * (hw - 0.23),
+      zr = cz + side * 3.37,
+      zs = cz + side * (hw + 0.1);
+    for (let i = 0; i < SEG; i++) {
+      let xa = x0 + (span * i) / SEG,
+        xb = x0 + (span * (i + 1)) / SEG,
+        ya = deck(xa),
+        yb = deck(xb),
+        ang = Math.atan2(yb - ya, xb - xa),
+        dy = Math.hypot(xb - xa, yb - ya),
+        xm = (xa + xb) / 2,
+        ym = (ya + yb) / 2;
+      // kerb: caps the spandrel wall and carries the parapet
+      t.box("stone_kerb", dy + 0.02, 0.4, 0.54, xm, ym + 0.1, zk, {
         r: [0, 0, ang],
         bevel: 0.02,
+      });
+      // string course, a hand below the kerb: breaks up 3.6 m of bare wall
+      t.box("stone_kerb", dy + 0.02, 0.16, 0.2, xm, ym - 0.34, zs, {
+        r: [0, 0, ang],
+        cast: false,
+      });
+      // balustrade panel: solid stone, not an open fence
+      t.box("stone_kerb", xb - xa + 0.01, 0.82, 0.17, xm, ym + 0.73, zr, {
+        r: [0, 0, ang],
+        cast: false,
+      });
+      // capping rail
+      t.box("stone_kerb", dy + 0.02, 0.14, 0.3, xm, ym + 1.21, zr, {
+        r: [0, 0, ang],
         cast: false,
       });
     }
   }
-  // curb stones along both deck edges: without them the 0.22 m deck reads as a
-  // bare concrete slab laid over a ditch.
+
+  // ---- ?: newel posts every ~1.58 m, plus the four at the feet ---------
+  // 1.58 m 一根望柱 + 0.4 m 宽的柱帽，从岸上看是一排"城垛"。收到 2.2 m 一根、
+  // 柱帽 0.36×0.40，柱间的栏板才读得出来。
+  let nPost = Math.max(2, Math.round((span - 0.84) / 2.2)),
+    step = (span - 0.84) / nPost;
   for (let side of [-1, 1]) {
-    let zc = z + side * (width / 2 - 0.09);
-    for (let i = 0; i < N; i++) {
-      let s = i / N,
-        s2 = (i + 1) / N,
-        xm = x0 + span * (s + s2) * 0.5,
-        ym = shape((s + s2) * 0.5) - 0.15,
-        ang = Math.atan2(shape(s2) - shape(s), span / N);
-      t.box("stone_kerb", span / N + 0.04, 0.2, 0.19, xm, ym, zc, { r: [0, 0, ang], bevel: 0.02 });
+    let zr = cz + side * 3.37;
+    for (let i = 0; i <= nPost; i++) {
+      let x = x0 + 0.42 + step * i,
+        y = deck(x) + 0.3;
+      t.box("stone_kerb", 0.3, 1.06, 0.36, x, y + 0.53, zr, { bevel: 0.02 });
+      t.box("stone_kerb", 0.36, 0.09, 0.4, x, y + 1.1, zr, { bevel: 0.02 });
+      t.cyl("stone_kerb", 0.13, 0.14, x, y + 1.2, zr, { seg: 8 });
     }
   }
-  // balustrade
+
+  // ?ȯ?ȯ?ʯ?Ȧ͹?ʯש?κνǶȿ?Ų?һ?ש????
+  // ?ļ?Ѿ?Ĺ?ɾ?ʯ?
+
+  // ---- ?ͷ: lantern posts on the two west newels ------------------------
   for (let side of [-1, 1]) {
-    let zc = z + side * (width / 2 - 0.2);
-    for (let i = 0; i < N; i++) {
-      let s = i / N,
-        s2 = (i + 1) / N,
-        x = x0 + span * s,
-        y = shape(s);
-      if (i % 2 === 0) {
-        t.box("stone_wall", 0.2, 1.0, 0.2, x, y + 0.5, zc, { bevel: 0.02 });
-        t.box("stone_wall", 0.14, 0.42, 0.14, x, y + 1.2, zc, { bevel: 0.015 });
-      }
-      let xm = x0 + span * (s + s2) * 0.5,
-        ym = shape((s + s2) * 0.5) + 1.05,
-        ang = Math.atan2(shape(s2) - shape(s), span / N);
-      t.box("stone_kerb", span / N + 0.02, 0.13, 0.26, xm, ym, zc, { r: [0, 0, ang], bevel: 0.02 });
-    }
-    // end posts
-    for (let s of [0, 1]) {
-      let x = x0 + span * s;
-      t.box("stone_kerb", 0.42, 1.7, 0.42, x, shape(s) + 0.85, zc, { bevel: 0.04 });
+    let zr = cz + side * 3.37,
+      y = deck(x0 + 0.42) + 0.3; // newel cap height
+    // post, cantilever arm, and a short hanger: the lantern has to hang from
+    // something, otherwise it is one more thing floating in mid air
+    t.box("timber", 0.1, 1.55, 0.1, x0 + 0.42, y + 1.84, zr);
+    t.box("timber_red", 0.94, 0.1, 0.12, x0 + 0.44, y + 2.6, zr);
+    t.box("timber", 0.06, 0.3, 0.06, x0 + 0.74, y + 2.45, zr, { cast: false });
+    addLantern(t, x0 + 0.74, y + 2.18, zr, 0.85, false, { top: y + 2.6 });
+  }
+
+  // ---- collision ---------------------------------------------------------
+  // walkable: one ramp per 0.5 m, continuous across every join. Nothing here
+  // produces a riser, so the capsule never enters the step-climb branch, which
+  // is what the old per-segment boxes were doing 46 times on the way up.
+  let zIn = 3.18;
+  for (let i = 0; i < SEG; i++) {
+    let xa = x0 + (span * i) / SEG,
+      xb = x0 + (span * (i + 1)) / SEG;
+    t.G.physics.addRamp(
+      xa,
+      xb,
+      cz - zIn,
+      cz + zIn,
+      deck(xa),
+      deck(xb),
+      "stone_paving",
+    );
+  }
+  // west apron: the lane sits at y=0 and the deck foot at 0.20
+  t.G.physics.addRamp(x0 - 1.1, x0, cz - zIn, cz + zIn, 0.02, deck(x0), "stone_paving");
+  t.box("stone_paving", 1.12, 0.16, zIn * 2, x0 - 0.55, 0.1, cz, {
+    r: [0, 0, Math.atan2(0.18, 1.1)],
+  });
+  // The two abutments are solid masonry from the bed up to the springing. The
+  // deck ramps only describe the walking surface, so without these the capsule
+  // walks straight through the stone mass when it comes at the bridge from the
+  // water. Tops stop just under the lowest deck point so they never lift a step.
+  for (let [ax0, ax1] of [
+    [x0, cx - ah],
+    [cx + ah, x1],
+  ]) {
+    let aw = ax1 - ax0;
+    if (aw < 0.4) continue;
+    colBox(t, (ax0 + ax1) / 2, -1.88, cz, aw, 4.04, zIn * 2, "stone_wall", { y0: -3.9 });
+  }
+
+  // balustrade: a wall you lean on, not a fence you walk through
+  for (let side of [-1, 1]) {
+    let zc = cz + side * 3.37;
+    for (let i = 0; i < SEG; i++) {
+      let xa = x0 + (span * i) / SEG,
+        xb = x0 + (span * (i + 1)) / SEG;
+      colBox(
+        t,
+        (xa + xb) / 2,
+        (deck(xa) + deck(xb)) / 2 + 0.9,
+        zc,
+        xb - xa + 0.02,
+        1.8,
+        0.34,
+        "stone_kerb",
+        { noNav: true },
+      );
     }
   }
-  // walkable collider ramp approximated by segments
-  // 26 short boxes instead of 8: a 2.15 m rise over 8 steps left ~0.8 m risers,
-  // which is why the bridge had to be jumped onto.
-  for (let i = 0; i < 26; i++) {
-    let s = i / 26,
-      x = x0 + span * (s + 0.5 / 26),
-      y = shape(s + 0.5 / 26);
-    colBox(t, x, y - 0.3, z, span / 26 + 0.06, 0.6, width - 0.2, "stone_paving");
-  }
-  // landing stones so the first riser reads as a step, not a wall
-  colBox(t, x0 - 0.5, 0.11, z, 1.2, 0.22, width - 0.2, "stone_paving");
-  colBox(t, x1 + 0.5, 0.11, z, 1.2, 0.22, width - 0.2, "stone_paving");
+  // The AI navmesh keeps treating the deck the way the box colliders did: this
+  // bridge is a player route, and every prop and enemy spawn is placed at y=0
+  // from the nav grid, so opening the cells would drop crates into the water.
+  // Air walls are the next item on the list; the deck opens up then.
+  t.col(
+    x0 + 0.5,
+    0.5,
+    cz - hw,
+    x1 - 0.2,
+    1.5,
+    cz + hw,
+    "stone_paving",
+    { navOnly: true },
+  );
 }
 
+
 // ---------------------------------------------------------------------------
-// gate: 鐭崇墝鍧?at the west end, behind the player's spawn
+// gate: 石牌?at the west end, behind the player's spawn
 // ---------------------------------------------------------------------------
 function buildGate(t) {
   let cx = -37.2,
@@ -1255,7 +2423,7 @@ function buildGate(t) {
   }
   t.box("stone_wall", 1.0, 0.75, w - 0.4, cx, h - 0.9, cz, { bevel: 0.04 });
   t.box("timber_red", 0.8, 0.4, w - 1.0, cx, h - 1.45, cz, { bevel: 0.02 });
-  // 鍖鹃
+  // ???
   t.box("lacquer_red", 0.12, 0.72, 2.4, cx + 0.52, h - 1.0, cz, { bevel: 0.01 });
   // the roof is a ridge along Z here, so build it in a rotated frame
   let F = localFrame(t, cx, 0, cz, PI / 2);
@@ -1271,11 +2439,17 @@ function buildFarTown(t) {
     let x = -44 + rnd() * 58,
       z = 27 + rnd() * 26,
       w = 3 + rnd() * 4.5,
-      h = 3.5 + rnd() * 4.5;
+      h = 3.5 + rnd() * 4.5,
+      dep = 3 + rnd() * 3.5;
     if (x > 36 || x < -40) continue;
-    t.box("plaster_stained", w, h, 3 + rnd() * 3.5, x, h / 2, z, { cast: false });
+    t.box("plaster_stained", w, h, dep, x, h / 2, z, { cast: false });
     let F = localFrame(t, x, 0, z, 0);
-    addRoof(F, { w, d: 3.5, y: h, rise: 1.1 + rnd() * 0.5, inset: 0.3, lift: 0.3, sag: 0.05, seed: rnd() * 9 });
+    // far town silhouette: at 17 degrees of pitch these read as flat lids with a
+    // bar on top, so the pitch is pushed to something a roof can be seen through.
+    // The roof depth has to be the BOX's depth: a fixed d:3.5 on a 3..6.5 m deep
+    // wall left the wall's top face sticking out past the eaves on both sides, and
+    // from above the whole village read as slabs hovering over white boxes.
+    addRoof(F, { w, d: dep, y: h, rise: 1.55 + rnd() * 0.5, inset: 0.3, lift: 0.3, sag: 0.05, seed: rnd() * 9 });
   }
   // far bank houses across the canal: proper shop houses turned to face the water
   for (let i = 0; i < 9; i++) {
@@ -1295,7 +2469,18 @@ function buildFarTown(t) {
       seed: 700 + i * 13,
       stained: i % 3 === 1,
     });
-    addLantern(t, 30.6, 3.4, z - 2.0, 0.9, false);
+    // the two nearest the bridge landing now hang over the new deck: skip them
+    // rather than leave them floating in the middle of the shot
+    let lz = z - 2.0;
+    if (lz < BR.cz - BR.halfW - 1 || lz > BR.cz + BR.halfW + 1) {
+      // these used to hang at x=30.6 with nothing above them: the shop houses
+      // they belong to stand 15 m further east, so over the canal they read as
+      // lanterns floating in mid air. Each gets a post on the near quay.
+      t.cyl("timber", 0.08, 3.44, 30.95, 1.88, lz, { seg: 8 });
+      t.box("timber", 0.92, 0.09, 0.09, 30.55, 3.62, lz, { cast: false });
+      t.box("timber", 0.05, 0.3, 0.05, 30.6, 3.44, lz, { cast: false });
+      addLantern(t, 30.6, 3.14, lz, 0.9, false, { top: 3.59 });
+    }
   }
   // no pagoda: at this distance a stacked-box silhouette only reads as noise.
   // The far bank is carried by the bamboo grove and the village roofline instead.
@@ -1309,7 +2494,7 @@ function buildLamps(t) {
     [-33.0, 12.6], [-27.0, 1.4], [-20.4, 11.8], [-14.0, 2.2],
     [-7.4, 12.4], [-1.0, 1.0], [7.8, 15.8], [11.4, 2.8],
     [3.0, -15.0], [10.0, -23.0], [3.0, -27.0],
-    [17.2, 10.4], [30.6, -2.0], [30.6, 12.0],
+    [17.2, 10.4], [30.6, -8.4], [30.6, 12.0],
   ];
   for (let i = 0; i < spots.length; i++) {
     let [x, z] = spots[i];
@@ -1321,7 +2506,7 @@ function buildLamps(t) {
     t.box("timber", 0.09, 1.0, 0.09, x + 0.4, 3.28, z, { r: [0, 0, -0.72], cast: false });
     t.box("timber_red", 1.0, 0.1, 0.12, x + 0.46, 3.62, z);
     t.box("timber", 0.1, 0.34, 0.1, x + 0.86, 3.46, z, { cast: false });
-    addLantern(t, x + 0.86, 3.3, z, 1.0, i % 2 === 0);
+    addLantern(t, x + 0.86, 3.3, z, 1.0, i % 2 === 0, { top: 3.63 });
   }
 }
 

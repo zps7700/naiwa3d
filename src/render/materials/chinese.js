@@ -1,4 +1,4 @@
-﻿// Water-town surface library (YUANDENG): grey flagstone paving and glazed pantile
+// Water-town surface library (YUANDENG): grey flagstone paving and glazed pantile
 // roofs. These are additions to the procedural texture compiler in
 // surface-shaders.js 鈥?same `surf(uv)` + `emit()` contract, so they are baked on
 // the GPU into the shared tiling atlases exactly like every other material.
@@ -105,23 +105,31 @@ void surf(vec2 uv){
   float wav = (fbm(uv * vec2(3.0, 5.0), vec2(8.0), 3, 23.0) - 0.5) * 0.10;
   float sh = (tid.x - 0.5) * 0.24;
   float grime = fbm(uv * vec2(2.0, 4.0), vec2(5.0), 5, 24.0);
-  float fine = fbm(uv, vec2(200.0, 260.0), 3, 25.0);
+  // grain stays coarse on purpose: at 200..260 cycles per repeat the fine octave
+  // aliased into a salt-and-pepper crust on every roof seen at a shallow angle
+  float fine = fbm(uv, vec2(64.0, 72.0), 3, 25.0);
   float streak = fbm(uv * vec2(9.0, 1.6), vec2(24.0, 3.0), 4, 26.0);
 
-  vec3 base = L(0.135, 0.145, 0.155);                 // 闈掔摝 grey-blue black
-  vec3 c = base * (0.72 + 0.5 * prof) * (0.85 + 0.28 * tid.y + sh);
-  c *= 1.0 - valley * 0.5 - under * 0.24;
+  // 青瓦 reads as a mid grey-blue under a wet sky. The old 0.285 base went almost
+  // black once the valley + under-course + AO multipliers stacked, and in wide
+  // shots every roof merged into one dark silhouette — which is most of why the
+  // pitched roof was impossible to read. Base raised, channel contrast kept.
+  vec3 base = L(0.375, 0.383, 0.395);                 // 青瓦: grey tile reads against the sky
+  vec3 c = base * (0.90 + 0.30 * prof) * (0.90 + 0.22 * tid.y + sh);
+  c *= 1.0 - valley * 0.42 - under * 0.17;
   c *= 1.0 + lip * 0.34;
   // rain streaks & lichen in the shaded channels
-  c *= 0.86 + 0.26 * streak;
+  c *= 0.88 + 0.22 * streak;
   float moss = smoothstep(0.52, 0.82, grime) * (0.35 + 0.65 * valley);
   c = mix(c, L(0.14, 0.17, 0.12), moss * 0.55);
   // pale dust / lime wash on the crown of a few tiles
   c = mix(c, L(0.34, 0.35, 0.34), smoothstep(0.86, 1.0, tid.z) * crown * 0.35);
-  c *= 0.94 + 0.12 * (fine - 0.5);
+  c *= 0.97 + 0.06 * (fine - 0.5);
 
   float h = 0.34 + prof * 0.46 - under * 0.10 + lip * 0.06 + wav;
-  float rgh = 0.34 - crown * 0.10 + (fine - 0.5) * 0.10 + valley * 0.10 + moss * 0.2;
+  // glazed grey tile is matte: keep the crown sheen weak, otherwise the slope
+  // breaks into specular streaks that read as crumpled foil at grazing angles
+  float rgh = 0.5 - crown * 0.06 + (fine - 0.5) * 0.09 + valley * 0.10 + moss * 0.2;
   float ao = mix(0.55, 1.0, prof) * (1.0 - under * 0.18);
   emit(c, 1.0, h, ao, clamp(rgh, 0.12, 0.8), 0.0);
 }`;
@@ -132,26 +140,47 @@ void surf(vec2 uv){
 // ---------------------------------------------------------------------------
 Tn.limewash = `
 void surf(vec2 uv){
-  float broad = fbm(uv, vec2(2.2, 1.8), 5, 31.0);
-  float mid = fbm(uv, vec2(9.0, 7.0), 4, 32.0);
-  float fine = fbm(uv, vec2(90.0, 80.0), 3, 33.0);
-  // vertical rain wash: stretched noise, stronger low on the wall
-  float wash = fbm(vec2(uv.x * 14.0, uv.y * 0.9), vec2(22.0, 2.0), 4, 34.0);
-  float band = smoothstep(0.15, 0.70, wash) * smoothstep(1.0, 0.35, uv.y * 0.55 + 0.45);
-  // rising damp along the plinth
-  float rise = smoothstep(0.35, 0.0, uv.y) * smoothstep(0.35, 0.75, fbm(uv * vec2(6.0, 9.0), vec2(9.0), 4, 35.0));
+  // 抹灰重建版（原来那支 wash 用 vec2(uv.x*14.0, uv.y*0.9) x f(22.0,2.0)：
+  // x 向频率 308、y 向 1.8，各向异性 170:1，再 mix 到 0.45，整面墙就成了
+  // 竖条拖把痕）。新版按真实纸筋灰的层次拆开：大面厚薄差、抹刀压光带、
+  // 砂粒、稀疏雨痕、墙脚返潮；所有低频项压在 +-4% 内，形态交给中高频。
+  vec2 p = uv;
 
-  vec3 lime = L(0.80, 0.795, 0.76);
-  lime *= 0.90 + 0.13 * broad + 0.05 * (fine - 0.5);
-  lime = mix(lime, L(0.64, 0.65, 0.63), band * 0.45);      // rain streaks
-  lime = mix(lime, L(0.42, 0.45, 0.40), rise * 0.55);      // damp + algae at the foot
-  float flake = smoothstep(0.62, 0.80, mid);
-  lime = mix(lime, L(0.58, 0.57, 0.53), flake * 0.30);     // patches where the wash has flaked
+  // 1) 大面：手工抹灰的厚薄差，只有明度漂移
+  float drift = fbm(p, vec2(2.4, 2.0), 4, 41.0);
 
-  float h = 0.55 + (mid - 0.5) * 0.12 - flake * 0.12;
-  float rgh = 0.86 - band * 0.12 + (fine - 0.5) * 0.08 - rise * 0.06;
-  float ao = 1.0 - rise * 0.25 - band * 0.08;
-  emit(lime, 1.0, h, ao, clamp(rgh, 0.55, 0.95), 0.0);
+  // 2) 抹刀压光：坐标先被低频扭曲，再取中频 -> 弧形断续的压光带（不锁方向）
+  vec2 q = p + (vec2(fbm(p, vec2(2.2, 1.7), 3, 42.0),
+                     fbm(p.yx, vec2(1.9, 2.4), 3, 43.0)) - 0.5) * 0.42;
+  float trowel = fbm(vec2(q.x * 2.6 + q.y * 0.8, q.y * 3.4), vec2(3.0, 2.4), 3, 44.0);
+
+  // 3) 砂粒：0.4 mm 石英砂 + 抹刀颗粒，高频低幅
+  float grain = fbm(p, vec2(118.0, 106.0), 3, 45.0);
+  float grit  = fbm(p, vec2(37.0, 33.0), 2, 46.0);
+
+  // 4) 雨痕：纵向拉长（9:3）但被第二层断点切碎，两端让开墙脚/墙顶硬边
+  float runF = fbm(vec2(p.x * 7.0, p.y * 1.3), vec2(9.0, 3.0), 3, 47.0);
+  float runB = fbm(vec2(p.x * 9.0, p.y * 0.8), vec2(6.0, 2.0), 3, 48.0);
+  float run = smoothstep(0.60, 0.80, runF) * smoothstep(0.30, 0.62, runB)
+            * smoothstep(0.0, 0.10, p.y) * smoothstep(1.0, 0.86, p.y);
+
+  // 5) 墙脚返潮
+  float damp = smoothstep(0.16, 0.0, p.y) * smoothstep(0.34, 0.66, fbm(p, vec2(7.0, 12.0), 3, 49.0));
+
+  // 暖米白（线性）。旧版 B 通道只比 R 低 5%，在青色天光下直接读成冷白；
+  // 但 B 压太低又会跑到土黄（实测 R-B 差 32，风格基准只要 18）。
+  // 这里取 R:B = 0.845:0.792，留一点暖，剩下的交给材质底色。
+  vec3 lime = L(0.845, 0.818, 0.792);
+  lime *= 1.0 + (drift - 0.5) * 0.075;
+  lime *= 1.0 + (trowel - 0.5) * 0.055;
+  lime *= 1.0 + (grit - 0.5) * 0.070 + (grain - 0.5) * 0.045;
+  lime = mix(lime, L(0.70, 0.695, 0.665), run * 0.20);      // 雨痕压成暖灰
+  lime = mix(lime, L(0.52, 0.545, 0.50), damp * 0.30);      // 返潮灰绿
+
+  float h = 0.50 + (trowel - 0.5) * 0.10 + (grain - 0.5) * 0.05 - run * 0.03;
+  float rgh = 0.90 + (trowel - 0.5) * 0.06 - run * 0.05 - damp * 0.04;
+  float ao = 1.0 - damp * 0.12 - run * 0.04;
+  emit(lime, 1.0, h, clamp(ao, 0.6, 1.0), clamp(rgh, 0.60, 0.98), 0.0);
 }`;
 
 export const WATER_TOWN_SURFACES = ["flagstone", "pantile", "limewash"];

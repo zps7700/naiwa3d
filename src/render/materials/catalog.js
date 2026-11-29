@@ -1,4 +1,4 @@
-﻿import { ShaderChunk } from "../../vendor/three-r180.js";
+import { ShaderChunk } from "../../vendor/three-r180.js";
 
 var c3 = {
   asphalt: {
@@ -189,7 +189,10 @@ var c3 = {
     fn: "flagstone",
     size: 0.5,
     tile: 4,
-    bump: 7,
+    // 7 gave the stone a normal strong enough that a 0.15 m window surround only
+    // ever sampled one joint, and the joint read as a woven cloth ripple on every
+    // frame. 4 still holds the slab edges without embossing them.
+    bump: 4,
   },
   pantile: {
     fn: "pantile",
@@ -273,7 +276,18 @@ var l1 = {
   }),
   paint_red: Xa(8200729),
   paint_blue: Xa(2047846),
-  paint_green: Xa(2906692),
+  paint_green: Nt("paint", {
+    tint: 1,
+    color: 4094542,
+    wet: [0.06, 0.82, 0.68, 0.45],
+    macro: [0.12, 0.12, 0.5, 0.4],
+    // 斗拱/挂落朝下，逆光只剩环境光，纯底色会糊成黑块；给一点极弱暖自发光托底
+    emissive: 1711632,
+  }),
+  // clipped shrub green: a stop lighter than paint_green, so planting keeps a
+  // readable silhouette under the single cold key light instead of going black
+  shrub_leaf: Xa(7372872),
+  shrub_leaf_dark: Xa(5260593),
   paint_yellow: Xa(12159516),
   paint_orange: Xa(11751962),
   paint_white: Xa(12172214),
@@ -339,7 +353,10 @@ var l1 = {
     wet: [0, 0.75, 0.6, 0.5],
     macro: [0.08, 0.06, 6, 0],
   }),
-  anodized_black: Nt("anodized", {
+  // set 名必须能在 surface-shaders.js 的 Tn 表里找到，否则材质生成时会把
+  // "undefined" 直接拼进着色器源码，编译失败后网格变全黑——而且不报错到画面上。
+  // 这里原本写的是 "anodized"，Tn 里没有这个 surface，只有 Tn.metal。
+  anodized_black: Nt("metal", {
     tint: 1,
     color: 1184790,
     rough: 0.72,
@@ -439,7 +456,9 @@ var l1 = {
     wet: s1,
     macro: a1,
   }),
-  glass_dirty: Nt("glass_dirty", {
+  // 同上：Tn 里没有 glass_dirty 这个 surface，脏玻璃只是把 Tn.glass 再染脏一点
+  // （tint 3 会把 diffuse 乘上去）。buildings.js:1271 真的在用这个材质。
+  glass_dirty: Nt("glass", {
     tint: 3,
     transparent: !0,
     wet: s1,
@@ -477,6 +496,41 @@ var l1 = {
     metal: 0.1,
     macro: [0.2, 0.1, 0.5, 0.3],
   }),
+  // 台明/亭台顶面. stone_paving is the rainy street: wet[1]=0.22 is a roughness
+  // MULTIPLIER, i.e. a near mirror, which is fine for a whole street where the
+  // joints break it up — but on a bare 5x5 m deck it turned the platform into a
+  // second sheet of water. Keep the damp sheen (0.62), drop the metal, and raise
+  // `scale` so uSlUv.z = 2.4/4 brings the slab joints down to ~1.7 m and the deck
+  // reads as three or four stones instead of one plate.
+  // 台明石材：整块地面在阳光下一片惨白，原因是 tint:1 走的是 `rgb + diffuse*alpha`
+  // 的加法混合，等于在本来就不暗的 flagstone 烘焙图上再加一层颜色；加上 0.06 的
+  // metal 与 wet[1]=0.62 的镜面，地面就成了抛过光的白瓷。改成乘算(tint:0)并压暗、
+  // 去金属、拉高粗糙度，wet 只留一点点水汽。
+  stone_deck: Nt("flagstone", {
+    tint: 0,
+    color: 4871744,
+    rough: 1.34,
+    metal: 0,
+    wet: [0.2, 0.5, 0.32, 0.03],
+    macro: [0.16, 0.1, 0.6, 0.28],
+    scale: 2.4,
+    nrm: 0.35,
+  }),
+  // 桥面石：石板铺装，中灰、哑光。stone_paving 反光太强（桥面成了一条黑亮的带子），
+  // stone_deck 又太暗（那支是给台明压过曝用的），所以单开一支。
+  // wet[1] 是"粗糙度乘子"：原来给 0.46，等于把 rough 1.12 压到 0.5，
+  // 桥面在掠射角就成了一面镜子（一片黑壳 + 一团白高光）。桥面基本是干的，
+  // 这里把乘子设成 1.0，只留 0.08 的轻微压暗。
+  stone_bridge: Nt("flagstone", {
+    tint: 0,
+    color: 10263700,
+    rough: 1.18,
+    metal: 0,
+    wet: [0.08, 1.0, 0.18, 0.0],
+    macro: [0.14, 0.09, 0.55, 0.25],
+    scale: 1.8,
+    nrm: 0.5,
+  }),
   stone_wall: Nt("flagstone", {
     tint: 1,
     color: 9935252,
@@ -486,52 +540,107 @@ var l1 = {
   // 鐏忓繘娼氶悺?roof: cold, slightly glazed, so the moon gives the barrels a rim
   roof_tile: Nt("pantile", {
     tint: 0,
-    color: 10658456,
-    rough: 0.82,
-    wet: [0.1, 0.72, 0.62, 0.5],
-    macro: [0.26, 0.16, 0.25, 0.6],
+    // the tile bed is a single-surface shell, so it must be double-sided: its
+    // underside is the dark 望板 ceiling you see under an eave, and a
+    // single-sided bed lets the sky show straight through the roof
+    side: 2,
+    color: 11842734,
+    rough: 0.92,
+    wet: [0.06, 0.8, 0.45, 0.15],
+    // grime down: a tiled roof should go dark in the rain, not sink to a black
+    // silhouette against the sky
+    macro: [0.24, 0.16, 0.32, 0.34],
   }),
   roof_ridge: Nt("pantile", {
     tint: 0,
-    color: 7237491,
+    side: 2,
+    color: 9079683,
     rough: 1.3,
     wet: [0.05, 0.8, 0.7, 0.4],
-    macro: [0.3, 0.2, 0.2, 0.7],
+    // a ridge is a rolled tile sitting proud of the slope: keep it a step lighter
+    // than the field tiles so its silhouette never reads as a black bar
+    macro: [0.22, 0.16, 0.26, 0.42],
+  }),
+  // 彩画: the painted architrave of a 官式 building. 石青 blue and 藤黄 gold laid
+  // on flat ground — the pattern itself is built from geometry in classical.js,
+  // these are only the two pigments.
+  caihua_blue: Nt("limewash", {
+    tint: 0,
+    color: 3034758,
+    rough: 1.05,
+    wet: [0.02, 0.86, 0.8, 0.3],
+    macro: [0.12, 0.06, 0.1, 0.4],
+  }),
+  // 灯笼五金（宝盖、金口、腰箍、穗结）。用 caihua_gold 会读成橄榄绿，
+  // 用 brass 这类金属在没有环境反射的小件上又会塌成黑块；这里走 paint 的
+  // 加法混合 + 暖自发光，保证白天是亮黄铜、夜里是一盏铜件。
+  lamp_gold: Nt("paint", {
+    tint: 1,
+    color: 15248474,
+    rough: 0.52,
+    metal: 0,
+    emissive: 7033618,
+    emissiveIntensity: 0.55,
+  }),
+  caihua_gold: Nt("limewash", {
+    tint: 0,
+    color: 11771712,
+    rough: 0.72,
+    wet: [0.06, 0.7, 0.66, 0.5],
+    macro: [0.1, 0.05, 0.08, 0.3],
   }),
   // 閻ц棄顣?lime plaster: leaves the wash streaks readable, never a flat white card
+  // 白墙（外墙抹灰）。surf 已按纸筋灰重建，这里只调三件事：
+  //   * color 从 #DDEED1（偏绿的冷白）换成 #E8DFCC（暖米白）——tint 0 是乘算，
+  //     底色不暖，灯光再怎么打都是冷白；
+  //   * wet[2] 竖向水渍权重 0.55 -> 0.22、wet[3] 水面珠 0.34 -> 0.10：那两条竖纹
+  //     在世界坐标里只有 11 cm 周期，正是"墙上有竖条"的另一半来源；
+  //   * macro 污渍量 0.30 -> 0.18（任务清单第 3 节），频率 4.2 -> 5.0（斑块收到
+  //     20 cm），对比 0.05 -> 0.03，别让噪声在 3 m 视距上长成墨渍。
   plaster: Nt("limewash", {
     tint: 0,
-    color: 14540497,
-    rough: 1.15,
-    wet: [0.16, 0.62, 0.6, 0.5],
-    macro: [0.26, 0.20, 0.34, 0.72],
+    color: 15327954,
+    rough: 1.12,
+    wet: [0.09, 0.66, 0.22, 0.1],
+    macro: [0.03, 0.08, 5.0, 0.18],
+    // 抹灰是"平"的：砂粒只在颜色上，不该在法线上。nrm=1 时 118 频的 grain 会在
+    // 2 m 视距上读成斜纹布，0.6 刚好留下手抹的起伏而不留编织感。
+    nrm: 0.6,
   }),
+  // 烟熏 + 雨淋过的墙：改用 tint 0（乘算）而不是 tint 2（luma 重着色）——
+  // tint 2 会把 96% 的灰泥纹理直接替换成"材质色 x 亮度"，那面墙在近处是平的。
+  // 底色 #D3C6AE 只比白墙低一档明度、低一档彩度，脏但不发绿。
   plaster_stained: Nt("limewash", {
-    tint: 2,
-    color: 10395533,
-    rough: 1.25,
-    wet: [0.2, 0.7, 0.65, 0.5],
-    macro: [0.22, 0.2, 0.25, 0.8],
+    tint: 0,
+    color: 14076854,
+    rough: 1.22,
+    wet: [0.16, 0.72, 0.26, 0.12],
+    macro: [0.035, 0.09, 4.4, 0.26],
+    nrm: 0.65,
   }),
   // 閼颁焦娼愰張?weathered fir: greyer than a fresh plank, for posts, beams and
   // balustrades. wood_dark stays for furniture and signs.
   timber: Nt("wood", {
     tint: 1,
-    color: 7894344,
+    // darker tint so the surf's grain carries the colour instead of being washed
+    // out by the additive term (tint 1 adds the material colour on top).
+    // 057 5B 48 was a grey-green that read as weathered concrete on every beam;
+    // 0x7D6144 keeps the grain readable but warms the wooden members.
+    color: 8212804,
     rough: 1.18,
     wet: [0.12, 0.78, 0.65, 0.5],
-    macro: [0.2, 0.16, 0.3, 0.55],
+    macro: [0.24, 0.18, 0.3, 0.55],
   }),
   timber_red: Nt("wood", {
     tint: 1,
-    color: 5964588,
+    color: 9058850,
     rough: 1.0,
     wet: [0.1, 0.8, 0.7, 0.6],
     macro: [0.14, 0.1, 0.25, 0.6],
   }),
   lacquer_red: Nt("paint", {
     tint: 1,
-    color: 7413776,
+    color: 10369830,
     rough: 1.1,
     wet: [0.06, 0.85, 0.7, 0.4],
     macro: [0.1, 0.08, 0.2, 0.55],
@@ -554,17 +663,68 @@ var l1 = {
   }),
   // 绐楃焊 / 鐏绾? emissive standard materials so the glow still takes fog,
   // tone mapping and the bloom pass instead of being a flat unlit card.
+  // 商户窗纸：白天不能像灯泡。同一支材质，自发光降到 1/3、底色压暗一档，
+  // 否则临街两扇窗会烧成两块饱和橙，跟整面墙不是一个调子。
+  // 糊窗纸（未点灯）。原来是 0xC89FD2 的紫粉自发光、强度默认 1.0，白天整扇窗
+  // 就是一块发光的淡紫板。改成暖米白 + 0.22，白天靠天光，只在夜里透一点暖底。
+  window_paper_dim: Nt("limewash", {
+    tint: 0,
+    color: 13486264,
+    rough: 1.45,
+    wet: [0.02, 0.95, 0.7, 0.12],
+    macro: [0.04, 0.035, 0.22, 0.16],
+    emissive: 14933784,
+    emissiveIntensity: 0.22,
+  }),
+  // 点灯的窗纸：color 原来是 0x968A5C（橄榄黄），叠上 limewash 的底色后
+  // 整扇窗读成黄绿；换成暖米白，暖色交给 emissive。
   window_paper: Nt("limewash", {
     tint: 0,
-    color: 9865820,
+    color: 15260344,
     rough: 1.4,
     wet: [0.05, 0.9, 0.7, 0.2],
     macro: [0.05, 0.04, 0.2, 0.15],
-    emissive: 16754848,
-    emissiveIntensity: 4.2,
+    // 4.2 会把窗纸烧成一整块白，看不出纸纹；1.4 白天又太像灯箱。
+    // 0.85 是折中：白天读作暖纸、夜里仍是明显点着的一扇窗。
+    emissive: 16758819,
+    emissiveIntensity: 0.85,
   }),
-  lantern_paper: Nt("limewash", {
+  // 室内抹灰：与外墙同一套，但斑块频率高一倍、对比只有三分之一。
+  // 外墙的 1.15 频率在 3 m 视距上会放大成大片墨渍，屋里根本不能看。
+  // 室内净抹灰：paint 系（不是 limewash）但把宏观斑压到几乎为零。
+  // 之前用 Xa() 别名，它默认 macro [0.2,0.16,0.4,0.45] —— 2.5 m 周期、±20% 对比，
+  // 在 6 m 长的整墙上正好读成竖条状灰斑，这才是"墙上有横栏竖纹"的真凶。
+  plaster_clean: Nt("paint", {
+    // tint 必须保持 1：改成 0 会让底色失去 diffuse*alpha 的提亮，整面墙直接压黑。
+    tint: 1,
+    color: 14273706,
+    // wet[2] 是"竖条水渍"的权重：室内墙没有雨水冲刷，0.7 会在墙上刷出一片
+    // 像抓痕的深色竖线（从店里往外看最明显）。压到 0.12，只留一点不均匀。
+    wet: [0.02, 0.9, 0.12, 0.06],
+    macro: [0.035, 0.06, 3.2, 0.12],
+    // 室内墙只吃环境光（天空 IBL 是冷的），离灯远的那面会整片发蓝。
+    // 加一层很淡的暖自发光当作"木地板与木作的反弹光"——只影响室内墙，
+    // 这个材质只在店铺内墙用（town.js 的 innerMat）。
+    emissive: 6964518,
+    emissiveIntensity: 1.7,
+  }),
+  plaster_inner: Nt("limewash", {
+    tint: 1,
+    color: 13213027,
+    rough: 1.28,
+    wet: [0.01, 0.9, 0.55, 0.18],
+    macro: [0.02, 0.06, 9.0, 0.22],
+  }),
+  // 红灯笼纸：朱红纸面 + 暖红自发光（原来那支偏粉橙，夜里读成奶油色）
+  lantern_red: Nt("limewash", {
     tint: 0,
+    color: 12595236,
+    rough: 1.2,
+    wet: [0.02, 0.95, 0.8, 0.1],
+    macro: [0.05, 0.04, 0.2, 0.1],
+    emissive: 14773272,
+  }),
+  lantern_paper: Nt("limewash", {    tint: 0,
     color: 11890084,
     rough: 1.3,
     wet: [0.02, 0.95, 0.8, 0.1],
@@ -656,19 +816,31 @@ var gA = `
     vec3 slMp = vSlPos * uSlMacro.z;
     slMac = slN3(slMp); slMac2 = slN3(slMp * 3.7 + 11.3);
     float slM = slMac * 0.65 + slMac2 * 0.35 - 0.5;
-    sampledDiffuseColor.rgb *= 1.0 + uSlMacro.x * slM * 2.0;
+    // 近距衰减：抹灰的大块斑在 3 m 内被放大成墨渍，室内根本不能看。
+    // 按到相机的距离把宏观斑压掉，1 m 处只剩 18%，5 m 外恢复原样。
+    float slNear = smoothstep(1.0, 5.0, distance(vSlPos, cameraPosition));
+    sampledDiffuseColor.rgb *= 1.0 + uSlMacro.x * slM * 2.0 * mix(0.18, 1.0, slNear);
     float slGr = smoothstep(0.5, 0.85, slMac * 0.6 + slMac2 * 0.4 + (1.0 - slORM.r) * 0.3) * uSlMacro.w;
     sampledDiffuseColor.rgb *= 1.0 - slGr * 0.35;
     #if SL_TINT == 1
       sampledDiffuseColor.a *= 1.0 - slGr * 0.2;
     #endif
+    // 接缝 AO: a cheap contact shadow. Vertical faces darken toward the ground the
+    // way an unoccluded corner would, so walls, posts and steps stop looking like
+    // decals floating on the paving. Up-facing surfaces are left alone.
+    {
+      float slVAO = 1.0 - smoothstep(0.15, 0.85, slWN.y);          // 1 on verticals
+      float slHAO = mix(0.42, 1.0, smoothstep(0.0, 1.25, vSlPos.y));
+      float slCAO = mix(0.72, 1.0, smoothstep(0.55, 2.6, vSlPos.y)); // broad ambient falloff
+      sampledDiffuseColor.rgb *= mix(1.0, slHAO * slCAO, slVAO * 0.9);
+    }
     // rain wetness: strongest on up-facing faces, streaky on verticals, none underneath
     slUp = smoothstep(0.15, 0.85, slWN.y);
     float slExpo = smoothstep(-0.4, -0.05, slWN.y);
     float slStreak = 0.0;
     #ifndef SL_TRIPLANAR
       float slSc = vSlPos.x + vSlPos.z;
-      slStreak = slN3(vec3(slSc * 9.0, vSlPos.y * 0.55, slSc * 0.7 + 3.0)) * slN3(vec3(slSc * 29.0, vSlPos.y * 1.1, 7.0));
+      slStreak = slN3(vec3(slSc * 9.0, vSlPos.y * 0.55 + slSc * 5.0, slSc * 0.7 + 3.0)) * slN3(vec3(slSc * 29.0, vSlPos.y * 1.1 + slSc * 2.2, 7.0));
       slStreak = smoothstep(0.12, 0.42, slStreak) * smoothstep(0.3, 0.7, slN3(vec3(slSc * 1.1, vSlPos.y * 0.25, 1.7)));
     #endif
     float slW = uSlWet * uSlX.x * slExpo;

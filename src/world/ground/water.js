@@ -81,38 +81,85 @@ var DR = `
 {
   vec2 sxz = vGWorld.xz;
   float sd = length(cameraPosition - vGWorld); gSDist = sd;
-  vec2 slopeA = vec2(0.0), slopeB = vec2(0.0);
-${PR}
-${IR}
+  // ---- 河道: the canal runs x 16.35..30.15, centre 23.25, half width 6.9.
+  // Open-channel flow: fastest on the centre line, near zero against the walls.
+  float mid = 23.25, halfW = 6.9;
+  float uu = clamp((sxz.x - mid) / halfW, -1.0, 1.0);
+  float speed = 0.28 + 0.72 * (1.0 - uu * uu);
+  float dz = -sxz.y;                                  // downstream coordinate (-z)
+  float ft = uTime * (0.85 + 1.45 * speed);
+  // the arch throat squeezes the section, so the current picks up under the bridge
+  float underArch = (1.0 - smoothstep(5.4, 7.3, abs(sxz.x - mid))) * (1.0 - smoothstep(3.0, 5.4, abs(sxz.y)));
+  ft += underArch * uTime * 1.35;
   float nearB = 1.0 - smoothstep(25.0, 110.0, sd);
-  vec2 t1 = texture2D(uDetailN, sxz * 0.113 + uTime * vec2(-0.021, 0.009)).ba - 0.5;
-  vec2 t2 = texture2D(uDetailN, sxz * 0.031 + uTime * vec2(-0.007, -0.004)).ba - 0.5;
-  vec2 t3 = texture2D(uDetailN, sxz.yx * 0.39 + uTime * vec2(0.031, -0.027)).ba - 0.5;
-  gNxz = slopeA * vSAmp + slopeB * nearB + t1 * 0.2 + t2 * 0.24 + t3 * 0.1 * nearB;
-  // foam / scum along the quay wall (x = 30) and around the moored hull x[33,49] z[-60,-9]
-  float dq = sxz.x - 30.2;
-  vec2 hq = abs(sxz - vec2(41.0, -34.5)) - vec2(4.0, 21.5);
-  float dh = length(max(hq, 0.0)) + min(max(hq.x, hq.y), 0.0) - 4.0;
-  float de = min(dq, dh);
-  vec4 fn = texture2D(uDetail, sxz * 0.41 + uTime * vec2(-0.012, 0.007));
-  vec4 fn2 = texture2D(uDetail, sxz * 0.093 + uTime * vec2(0.004, 0.003));
-  float band = 1.0 - smoothstep(0.0, 0.2 + fn2.g * fn2.g * 2.2, de);
-  float foam = clamp(band * smoothstep(0.5, 0.68, fn.a * 0.55 + fn.r * 0.25 + fn2.g * 0.3 + band * 0.2), 0.0, 1.0) * step(-0.3, de);
-  float scum = (1.0 - smoothstep(0.0, 5.0, de)) * smoothstep(0.4, 0.7, fn2.g);
+  // three scrolling layers, stretched along the flow: slow broad swell, mid
+  // chop, and a fast fine layer that only shows near the camera
+  // 三个尺度互不整除，且尽量接近各向同性 —— 原来是 0.40/0.185、0.145/0.072、
+  // 1.35/0.66，全部 2:1 拉伸又互为整数比，叠起来在 15 m 内就能看出"贴图铺了几遍"，
+  // 中景读成一圈圈同心环（像瓦楞纸）。现在 1.21 / 0.87 / 1.17，反向各一档。
+  vec2 uvA = vec2(sxz.x * 0.26, dz * 0.215) + vec2(0.0, -ft * 0.40);
+  vec2 uvB = vec2(sxz.x * 0.115, dz * 0.132) + vec2(0.0, -ft * 0.22);
+  vec2 uvC = vec2(sxz.x * 1.90, dz * 1.62) + vec2(0.0, -ft * 0.92);
+  vec2 nA = texture2D(uDetailN, uvA).ba - 0.5;
+  vec2 nB = texture2D(uDetailN, uvB).ba - 0.5;
+  vec2 nC = texture2D(uDetailN, uvC).ba - 0.5;
+  // 同一张法线图再取一次、整体转 31°，两层的环纹朝向不同，叠起来就被打散成湍流；
+  // 不转的话中景永远是一圈圈同心环 —— 那张程序化法线本身带环形特征，改 UV 比例治不了。
+  mat2 ROT31 = mat2(0.857, 0.515, -0.515, 0.857);
+  vec2 nB2 = texture2D(uDetailN, ROT31 * uvB).ba - 0.5;
+  // Tangent slopes, not displacements. They were 0.15 / 0.42+0.30 / 0.10 / 0.24,
+  // i.e. up to ~26 degrees of ripple, which against a 0.035-roughness mirror turned
+  // every grazing view of the canal into hard red-black bands — it read as
+  // corrugated iron, not water. Real ripples at this scale are a few degrees.
+  // nA 这张程序化法线本身带环形特征（uRain=0 时环纹依旧），大尺度上它就是一圈圈同心弧。
+  // 把它的权重压到很低，靠 B 的两层旋转采样 + 下面的谐波涌浪撑住水面。
+  // 大尺度交给解析谐波（真方向浪、无平铺），法线贴图只留一点点细碎。
+  vec2 slopeA = vec2(nA.x * 0.015, nA.y * 0.02 + (nB.y + nB2.y) * 0.02) * (0.5 + 0.8 * speed);
+  slopeA += vec2(
+    0.020 * cos(dz * 0.9 + sxz.x * 0.23 + uTime * 1.3),
+    0.026 * cos(sxz.x * 0.62 - dz * 0.17 + uTime * 1.7)
+  );
+  slopeA += vec2(
+    0.010 * cos(dz * 1.7 - sxz.x * 0.41 + uTime * 2.3),
+    0.012 * cos(sxz.x * 1.15 + dz * 0.33 + uTime * 2.9)
+  ) * nearB;
+  vec2 slopeB = vec2(nC.x * 0.03, nC.y * 0.08) * nearB;
+  gNxz = slopeA + slopeB;
+  // a swell that travels downstream, so the surface reads as moving water even
+  // when the camera is still
+  // nB 是那张带环形特征的程序化法线；把它乘 4.0 塞进 sin 的相位，等于让涌浪每跨过
+  // 一道环就整周期翻转一次 —— swell 再驱动 sheen / gOcc / gRough / gSpark，
+  // 最终在水面上画出一圈圈同心等高线。这就是"同心环"的真凶。
+  float swell = sin(dz * 0.62 + uTime * (1.1 + 1.6 * speed) + nB.y * 0.35) * 0.5 + 0.5;
+  gNxz.y += (swell - 0.5) * 0.02;
+  // ---- foam: bank line, pier wakes, and streaks in the throat
+  vec4 fn = texture2D(uDetail, vec2(sxz.x * 0.17, dz * 0.075) + vec2(0.0, -ft * 0.30));
+  vec4 fn2 = texture2D(uDetail, vec2(sxz.x * 0.052, dz * 0.016) + vec2(0.0, -ft * 0.10));
+  float dEdge = min(sxz.x - 16.35, 30.15 - sxz.x);
+  float bankW = 0.24 + fn2.g * 0.62;
+  float bank = 1.0 - smoothstep(0.0, bankW, dEdge);
+  float pierD = min(length(sxz - vec2(17.7, 0.9)), length(sxz - vec2(28.8, 0.9)));
+  float wake = (1.0 - smoothstep(0.0, 2.8, pierD)) * smoothstep(0.32, 0.72, fn.g);
+  float streak = smoothstep(0.5, 0.84, fn2.g * 0.55 + fn.r * 0.6) * underArch;
+  // 泡沫只允许出现在离岸 2.5 m 以内 —— 之前只要 uDetail 里那道环形纹理恰好过阈值，
+  // 河心也会被抹上一层"泡沫"，而 alb 把它调亮，掠射角下就是一圈圈同心亮带。
+  float foam = clamp(
+    bank * smoothstep(0.28, 0.72, fn.r * 0.6 + fn2.g * 0.5 + bank * 0.3) + wake * 0.9 + streak * 0.85,
+    0.0, 1.0) * smoothstep(2.5, 0.2, dEdge);
+  float scum = (1.0 - smoothstep(0.0, 3.6, dEdge)) * smoothstep(0.42, 0.72, fn2.g) * smoothstep(3.8, 1.0, dEdge);
   vec3 alb = vec3(0.0045, 0.013, 0.017);
-  alb = mix(alb, vec3(0.03, 0.04, 0.034), scum * 0.6);
-  alb = mix(alb, vec3(0.3, 0.32, 0.3), foam * 0.7);
+  alb = mix(alb, vec3(0.028, 0.038, 0.032), scum * 0.6);
+  alb = mix(alb, vec3(0.52, 0.55, 0.54), foam * 0.9);
   diffuseColor.rgb *= alb;
-  // wind structure: broad cat's-paw patches (ruffled, darker, duller) between calmer slicks, plus long swell shading
-  vec4 fn3 = texture2D(uDetail, sxz * 0.0123 + uTime * vec2(0.0016, 0.0011));
-  float gust = smoothstep(0.38, 0.62, fn2.g * 0.45 + fn3.g * 0.75 - 0.1);
-  float swell = sin(dot(sxz, vec2(-0.118, 0.05)) - uTime * 0.55 + fn3.a * 5.0) * 0.5 + 0.5;
-  gNxz = gNxz * mix(0.4, 1.35, gust) + vec2(-0.92, 0.39) * (swell - 0.5) * 0.07;
-  gSpark = mix(0.55, 1.0, swell) * mix(1.0, 0.6, gust);
-  diffuseColor.rgb *= mix(1.0, 0.6, gust);
-  gRough = mix(mix(0.1, 0.32, smoothstep(12.0, 380.0, sd)) * mix(0.62, 1.5, gust), 0.65, max(foam, scum * 0.3));
-  gNxz *= 1.0 - foam * 0.6;
-  gOcc = mix(0.3, 1.0, smoothstep(0.0, 8.0, de)) * mix(0.8, 1.05, swell);
+  // current sheen: the throat and the centre line catch a little more sky
+  // 不能乘 (1-foam)：foam 的 smoothstep 吃的是 uDetail 这张带环纹的程序化贴图，
+  // 乘进 sheen 等于把水面的明暗交给环纹，掠射角下就是一整片同心亮带。
+  float sheen = (0.5 + 0.5 * swell) * (0.35 + 0.65 * speed);
+  diffuseColor.rgb *= 1.0 + sheen * 0.9 + underArch * 0.35;
+  gRough = mix(mix(0.085, 0.115, smoothstep(12.0, 380.0, sd)), 0.55, max(foam, scum * 0.3));
+  gNxz *= 1.0 - foam * 0.55;
+  gOcc = mix(0.34, 1.0, smoothstep(0.0, 7.0, dEdge)) * mix(0.86, 1.04, swell);
+  gSpark = mix(0.6, 1.15, swell) * mix(1.0, 0.75, foam);
 }
 `;
 
@@ -145,13 +192,13 @@ function clampZ(arr) {
 function kb(i, e) {
   const ZFAR = 47;
   let t = WORLD_BOUNDS.seaY,
-    n = gv(16.35, 880, 0.75, 1.075, 120),
+    n = gv(16.35, 880, 0.75, 1.045, 240), // 240 段、更慢的生长：掠射角插值条带（"同心环"）就是网格太粗
     s = gv(48, 880, 0.9, 1.085, 120),
     r = clampZ(
       s
         .map((M) => -M)
         .reverse()
-        .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.9), s.slice(0)),
+        .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.22), s.slice(0)),
     ),
     a = n.length,
     l = r.length,
@@ -259,7 +306,9 @@ ${CR}
   { // sun glitter: strongest along the sun's azimuth, calmer to the sides; broken by swell and cat's paws
     vec3 sv = normalize(vGWorld - cameraPosition);
     float az = max(dot(normalize(sv.xz + vec2(1e-5)), normalize(uSunDirW.xz)), 0.0);
-    reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(40.0)) * gSpark * mix(0.3, 1.0, az * az * az);
+    // 高光上限 40.0 太狠：法线上几度起伏就会被放大成一圈圈同心的亮带（就是那道
+  // "同心环"）。压到 4.0，水面高光变成一片柔和的亮，而不是等高线。
+  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(4.0)) * gSpark * mix(0.3, 1.0, az * az * az);
   }`,
           )
           .replace(

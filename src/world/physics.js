@@ -1,7 +1,10 @@
-﻿import { Vector3 } from "../vendor/three-r180.js";
+import { Vector3 } from "../vendor/three-r180.js";
 import { WORLD_BOUNDS } from "../core/config.js";
 
-var u1 = 0.42;
+// 抬腿高度（能直接迈上去的台阶高差）。
+// 原来是 0.42，而店铺门前的台明是 0.6 m —— 于是整排店铺门口都成了"空气墙"，
+// 玩家看着是平地却迈不上去。抬到 0.72，正好越过 0.6 m 台明，同时仍挡得住 0.9 m 以上的墙。
+var u1 = 0.72;
 
 var Ls = 0.5;
 
@@ -21,11 +24,13 @@ var yf = 0.5;
 
 function createPhysics(context) {
   let e = [],
+    ramps = [],
     t = !0,
     n = new Uint8Array(qt * Qs),
     s = new Vector3(),
     o = {
       boxes: e,
+      ramps,
       bounds: {
         min: WORLD_BOUNDS.min.clone(),
         max: WORLD_BOUNDS.max.clone(),
@@ -47,10 +52,28 @@ function createPhysics(context) {
             surface: E.surface || "concrete",
             tag: E.tag || "",
             noNav: !!E.noNav,
+            navOnly: !!E.navOnly,
             bulletOnly: !!E.bulletOnly,
             playerOnly: !!E.playerOnly,
           };
         return (e.push(z), (t = !0), z);
+      },
+      // A walkable slope: y rises linearly from y0 at x0 to y1 at x1 across a z
+      // band. Boxes can only stair-step a ramp, and every 0.22 m of riser is a
+      // step the capsule has to climb, which is what made the bridge deck bounce.
+      // A ramp gives one continuous height per frame, in x only.
+      addRamp(x0, x1, z0, z1, y0, y1, surface = "stone_paving") {
+        let r = {
+          minX: Math.min(x0, x1),
+          maxX: Math.max(x0, x1),
+          minZ: Math.min(z0, z1),
+          maxZ: Math.max(z0, z1),
+          y0,
+          y1,
+          slope: (y1 - y0) / (x1 - x0 || 1e-9),
+          surface,
+        };
+        return (ramps.push(r), r);
       },
       removeBox(_) {
         let M = e.indexOf(_);
@@ -83,9 +106,25 @@ function createPhysics(context) {
         let j = D === 0 ? 1 / 0 : 1 / D,
           N = C === 0 ? 1 / 0 : 1 / C,
           Q = G === 0 ? 1 / 0 : 1 / G;
+        // sloped walkable surfaces (the bridge deck): one analytic ray/plane test
+        // per ramp, so bullets and line-of-sight stop on the slope instead of
+        // passing through it the way an ignored collider list would.
+        let RN = null,
+          RS = "";
+        for (let F = 0; F < ramps.length; F++) {
+          let X = ramps[F],
+            den = C - X.slope * D;
+          if (den > -1e-9 && den < 1e-9) continue;
+          let tt = (X.y0 + X.slope * (q - X.minX) - U) / den;
+          if (!(tt > 1e-6 && tt < w)) continue;
+          let px = q + D * tt,
+            pz = T + G * tt;
+          if (px < X.minX || px > X.maxX || pz < X.minZ || pz > X.maxZ) continue;
+          ((w = tt), (O = 3), (RS = X.surface), (RN = new Vector3(-X.slope, 1, 0).normalize()));
+        }
         for (let F = 0; F < e.length; F++) {
           let X = e[F];
-          if (X.playerOnly) continue;
+          if (X.playerOnly || X.navOnly) continue;
           let ne = 0,
             re = w,
             $ = -1,
@@ -142,13 +181,15 @@ function createPhysics(context) {
           return {
             dist: w,
             point: K,
-            normal: new Vector3(0, 1, 0),
+            normal: O === 3 ? RN : new Vector3(0, 1, 0),
             surface:
               O === 2
                 ? "water"
-                : context.level && context.level.groundSurfaceAt
-                  ? context.level.groundSurfaceAt(K.x, K.z)
-                  : "concrete",
+                : O === 3
+                  ? RS
+                  : context.level && context.level.groundSurfaceAt
+                    ? context.level.groundSurfaceAt(K.x, K.z)
+                    : "concrete",
             box: null,
           };
         let ie = new Vector3();
@@ -175,9 +216,16 @@ function createPhysics(context) {
         // is supported at y=0 and the player walks on the water surface.
         let w =
           _ > 16.35 && _ < 30.15 ? WORLD_BOUNDS.seaY : WORLD_BOUNDS.groundY;
+        for (let S = 0; S < ramps.length; S++) {
+          let z = ramps[S];
+          if (_ < z.minX || _ > z.maxX || M < z.minZ || M > z.maxZ) continue;
+          let y = z.y0 + z.slope * (_ - z.minX);
+          y <= E && y > w && (w = y);
+        }
         for (let S = 0; S < e.length; S++) {
           let z = e[S];
           z.bulletOnly ||
+            z.navOnly ||
             (_ >= z.min.x &&
               _ <= z.max.x &&
               M >= z.min.z &&
@@ -207,6 +255,7 @@ function createPhysics(context) {
               let ne = e[X];
               if (
                 ne.bulletOnly ||
+                ne.navOnly ||
                 ne.max.y <= _.y + (z ? u1 : 0.08) ||
                 ne.min.y >= _.y + S
               )
@@ -255,6 +304,7 @@ function createPhysics(context) {
         for (let K = 0; K < e.length; K++) {
           let ie = e[K];
           ie.bulletOnly ||
+            ie.navOnly ||
             _.x + C < ie.min.x ||
             _.x - C > ie.max.x ||
             _.z + C < ie.min.z ||
@@ -263,6 +313,15 @@ function createPhysics(context) {
               ie.max.y > G &&
               ((G = ie.max.y), (j = ie.surface)),
             ie.min.y >= T + S - 0.05 && ie.min.y < N && (N = ie.min.y));
+        }
+        // ramps support the capsule like a box top does, except the height moves
+        // continuously along x, so there is no riser to climb and no bounce.
+        for (let K = 0; K < ramps.length; K++) {
+          let ie = ramps[K];
+          if (_.x < ie.minX || _.x > ie.maxX || _.z < ie.minZ || _.z > ie.maxZ)
+            continue;
+          let yy = ie.y0 + ie.slope * (_.x - ie.minX);
+          yy <= Q && yy > G && ((G = yy), (j = ie.surface));
         }
         return (
           M.y > 0 && D + S > N
@@ -350,7 +409,10 @@ function createPhysics(context) {
   function a() {
     ((n = new Uint8Array(qt * Qs)), (t = !1));
     for (let _ of e) {
-      if (_.noNav || _.bulletOnly || _.max.y < u1 + 0.05 || _.min.y > 1.5)
+      if (
+        !_.navOnly &&
+        (_.noNav || _.bulletOnly || _.max.y < u1 + 0.05 || _.min.y > 1.5)
+      )
         continue;
       let M = Math.max(0, Math.floor((_.min.x - yf - Ya) / Ls)),
         E = Math.min(qt - 1, Math.floor((_.max.x + yf - Ya) / Ls)),

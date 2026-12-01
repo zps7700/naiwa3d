@@ -23,9 +23,10 @@ function r_(i, e = 0, t) {
     r = n.gen(s, ao(Kb(i) + o * 7919), o);
   if (s_(r)) {
     let a;
+    let guard = 0;
     do a = r.next();
-    while (!a.done);
-    r = a.value;
+    while (!a.done && ++guard < 200000);
+    r = a && a.value !== undefined ? a.value : r;
   }
   return o_(n, r, s);
 }

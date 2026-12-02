@@ -268,6 +268,14 @@ function buildBambooGrove(context, runs, seed) {
           lean2 = (rnd() - 0.5) * 0.16;
         // the cylinder pivot is at its centre, so shift by half the height
         culms.add(culmGeo, mat(x + ox + lean * hh * 0.5, hh / 2, z + oz + lean2 * hh * 0.5, lean2, 0, -lean, rr * 2, hh, rr * 2));
+        // 竹节：同一根竹竿上每隔 0.13h 套一圈微鼓的短环（同一 batch、同一材质，
+        // 只靠加粗和明暗读出来）。没有节，整丛就是一把绿色圆棍。
+        for (let nd = 0.18; nd < 0.94; nd += 0.13) {
+          let ny = hh * nd,
+            nx = x + ox + lean * ny,
+            nz = z + oz + lean2 * ny;
+          culms.add(culmGeo, mat(nx, ny, nz, lean2, 0, -lean, rr * 2.7, hh * 0.014, rr * 2.7));
+        }
         // leaf sprays along the top half of each culm
         let sprays = 10 + ((rnd() * 5) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
@@ -344,7 +352,7 @@ function buildVillage(context, opts) {
     for (let s of [-1, 1])
       roofs.add(
         unit,
-        mat(x, h + rise / 2, z + (s * d) / 4, s > 0 ? -ang : ang, ry, 0, w + 1.3, 0.26, slopeLen),
+        mat(x, h + rise / 2, z + (s * d) / 4, s > 0 ? ang : -ang, ry, 0, w + 1.3, 0.26, slopeLen),
       );
     roofs.add(unit, mat(x, h + rise + 0.06, z, 0, ry, 0, w + 1.3, 0.22, 0.4));
     // eave line: a dark beam along the canal-facing side
@@ -454,6 +462,20 @@ function buildLanterns(context, root, spots) {
       g.add(pl);
     }
   });
+  // 灯笼之间拉一根细钢索：原来每盏只有一根 1 m 的短绳吊在半空，上方什么都没有，
+  // 夜里看就是一排悬在空中的发光方块（用户截图里的"空中漂浮的灯笼"）。
+  for (let i = 1; i < spots.length; i++) {
+    let [x0, y0, z0] = spots[i - 1],
+      [x1, y1, z1] = spots[i],
+      dx = x1 - x0,
+      dz = z1 - z0,
+      len = Math.hypot(dx, dz);
+    if (len < 0.2 || len > 14) continue;
+    let wire = createMesh(new BoxGeometry(0.035, 0.035, len + 0.1), capped, { cast: false, recv: false });
+    wire.position.set((x0 + x1) / 2, (y0 + y1) / 2 + 1.2, (z0 + z1) / 2);
+    wire.rotation.y = Math.atan2(dx, dz);
+    g.add(wire);
+  }
   root.add(g);
   return g;
 }
@@ -601,7 +623,12 @@ export function createTownscapeBackdrop(context) {
       { x0: 38, x1: 51.5, z0: -46, z1: -22, count: 0, h0: 6.2, h1: 8.6 }, { x0: 38, x1: 51.5, z0: -2, z1: 46, count: 0, h0: 6.2, h1: 8.6 },
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
-      // the near quay: leans over the water on both sides of the bridge,
+      // the near quay: a low grove right behind the west bank railing, so the
+      // canal edge is not a bare strip of stone. Kept short (4.2~6.0 m) on
+      // purpose: tall bamboo here would wall off the water from the street.
+      { x0: 14.4, x1: 15.8, z0: -25.5, z1: -15.5, count: 4, h0: 3.4, h1: 4.6 },
+      { x0: 14.4, x1: 15.8, z0: -8.5, z1: -1.5, count: 3, h0: 3.4, h1: 4.4 },
+      { x0: 14.4, x1: 15.8, z0: 5.5, z1: 14.5, count: 4, h0: 3.4, h1: 4.6 },
     ],
     7,
   );

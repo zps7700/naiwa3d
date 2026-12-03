@@ -6,6 +6,11 @@ import { createRandom } from "../core/random.js";
 import { FALLBACKS } from "../core/fallbacks.js";
 import { createMesh } from "../core/geometry.js";
 import { createRenderer } from "../render/renderer.js";
+import { createDayCycle } from "../render/daycycle.js";
+import { createDoorControls } from "../render/doors.js";
+import { createRain } from "../effects/rain.js";
+import { createLanternPool } from "../render/lanternpool.js";
+import { createPerfHud } from "../ui/perfhud.js";
 import { createMaterials } from "../render/materials/materials.js";
 import { createPhysics } from "../world/physics.js";
 import { createProps } from "../world/props/props.js";
@@ -98,6 +103,11 @@ async function startGame() {
     (context.scene = context.render.scene),
     (context.camera = context.render.camera),
     (context.viewCamera = context.render.viewCamera),
+    (context.daycycle = createDayCycle(context)),
+    (context.doorControls = createDoorControls(context)),
+  (context.rain = createRain(context)),
+    (context.lanternPool = createLanternPool(context)),
+    (context.perfHud = createPerfHud(context)),
     await setBootProgress("调配涂料、锈迹与雨水", 0.12),
     await initializeSystem("mats", "materials", () => createMaterials(context)),
     (context.physics = createPhysics(context)),
@@ -237,6 +247,44 @@ async function startGame() {
       "[boot] render.onLevelReady failed: " + ((h && h.stack) || h),
     );
   }
+  await setBootProgress("预热着色器", 0.95);
+  // 一次性把场景里所有材质编译掉。
+  // 之前没做这一步：敌人/远景区块是在玩家走过去时才第一次出现的，那一帧要现场编译
+  // 着色器，在集显上就是一次 2~3 秒的停顿 —— 实测 maxGap 2889 ms，也就是"跑得好好的
+  // 突然卡死一下"。放到加载条里做，进游戏后就不会再编译。
+  try {
+    const R = context.renderer;
+    if (R && R.compile) {
+      R.compile(context.scene, context.camera);
+      const eg = context.enemies && (context.enemies.group || context.enemies.root);
+      if (eg) R.compile(eg, context.camera);
+    }
+  } catch (h) {
+    // 预编译失败不影响游玩，静默跳过
+  }
+  // 关掉小物件的投影：半径 < 0.6 m 的装饰件（钉、瓦当、椽头、栏杆小节）在 2048 的阴影图里
+  // 投出来的影子只有一两像素，却要在每帧的阴影通道里被完整光栅化一遍。
+  // 只改 castShadow 标记，几何与画面主体不受影响。
+  try {
+    let off = 0;
+    context.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow || !o.geometry) return;
+      const g = o.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const r = g.boundingSphere ? g.boundingSphere.radius : 0;
+      const s = Math.max(o.scale.x, o.scale.y, o.scale.z) || 1;
+      // 阈值 1.0 m：瓦当、椽头、门钉、栏杆小节、灯笼五金都在这个尺度以下，
+      // 它们的影子在 2048 的阴影图里只有 1~2 像素，画面上看不出来。
+      if (r > 0 && r * s < 1.0) {
+        o.castShadow = false;
+        off++;
+      }
+    });
+    console.log("[perf] 关闭小物件投影：" + off + " 个网格");
+  } catch (h) {
+    // 失败就保持原样
+  }
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   let averageFrameSeconds = 0;
   if (
     ((window.__stats = () => ({
@@ -321,8 +369,10 @@ async function startGame() {
         d &&
           (updateSystem("player", p),
           updateSystem("weapon", p),
-          updateSystem("enemies", p),
-          updateSystem("allies", p),
+          // 二分开关：?noai=1 时停掉敌人与友军（AI/寻路/骨骼动画）的更新，
+          // 其它一切照常。用于判断"站到某处就卡死"是否由 AI 触发。
+          (params.noai ? 0 : updateSystem("enemies", p)),
+          (params.noai ? 0 : updateSystem("allies", p)),
           updateSystem("score", p));
       if (
         context.weapon &&
@@ -350,7 +400,12 @@ async function startGame() {
         updateSystem("ground", p),
         updateSystem("level", p),
         updateSystem("backdrop", p),
-        updateSystem("mats", p)),
+        updateSystem("mats", p),
+        updateSystem("daycycle", p)),
+        (params.nodoor ? 0 : context.doorControls && context.doorControls.update(p)),
+  context.rain && context.rain.update(p),
+        context.lanternPool && context.lanternPool.update(context.camera.position),
+        context.perfHud && context.perfHud.update(p),
         updateSystem("audio", p),
         updateSystem("hud", p),
         cameraOverride &&

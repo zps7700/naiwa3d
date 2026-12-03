@@ -55,5 +55,59 @@
       </div>
     </div>
     <script type="module" src="./src/game.js"></script>
-  </body>
+  <script>
+  // 卡死取证器：只有带 ?trace=1 时才挂上去，不参与正常游玩。
+  // 关键设计：帧计数走 rAF，文字刷新走 setInterval —— 两条独立的时间线。
+  //   * 卡住后文字还在跳、帧数不动  → 渲染循环停了，主线程没死（多半是丢锁定/暂停）
+  //   * 文字也不跳、帧数也不动      → 主线程真死了（死循环/同步阻塞）
+  // 数字冻结在屏幕上的那一组，就是卡死瞬间的现场。
+  if (location.search.includes("trace=1")) {
+    var __b = document.createElement("div");
+    __b.style.cssText =
+      "position:fixed;left:8px;bottom:8px;z-index:99999;font:12px/1.45 ui-monospace,monospace;" +
+      "color:#eaffea;background:rgba(0,0,0,.72);padding:8px 10px;border:1px solid #4a4;white-space:pre";
+    document.body.appendChild(__b);
+    var __f = 0,
+      __last = performance.now(),
+      __maxGap = 0,
+      __gaps = [],
+      __t0 = performance.now();
+    (function tick() {
+      __f++;
+      var n = performance.now(),
+        g = n - __last;
+      __last = n;
+      // 只记 >200ms 的长帧，并带上发生时刻与当时的游戏状态：
+      // 这样才能分清"加载期的一次性卡"和"玩到一半的卡死"。
+      if (g > 200) {
+        __gaps.push(
+          ((n - __t0) / 1000).toFixed(1) +
+            "s " +
+            g.toFixed(0) +
+            "ms " +
+            (((window.__G || {}).game || {}).state || "-"),
+        );
+        if (__gaps.length > 3) __gaps.shift();
+      }
+      if (g > __maxGap) __maxGap = g;
+      requestAnimationFrame(tick);
+    })();
+    setInterval(function () {
+      var G = window.__G || {},
+        el = document.pointerLockElement,
+        au = G.audio && G.audio.ctx ? G.audio.ctx.state : "-";
+      __b.textContent =
+        "t " + ((performance.now() - __t0) / 1000).toFixed(1) + "s\n" +
+        "frames " + __f + "\n" +
+        "since frame " + (performance.now() - __last).toFixed(0) + " ms\n" +
+        "maxGap " + __maxGap.toFixed(0) + " ms\n" +
+        "长帧 " + (__gaps.length ? __gaps.join(" | ") : "无") + "\n" +
+        "lock " + (el ? "ON" : "off") + "\n" +
+        "game " + ((G.game && G.game.state) || "-") + "\n" +
+        "audio " + au + "\n" +
+        "boot " + ((G.bootProgress != null ? G.bootProgress : "-"));
+    }, 350);
+  }
+</script>
+</body>
 </html>

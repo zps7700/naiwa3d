@@ -71,7 +71,7 @@ var H6 = `
 // YUANDENG_SKY
 precision highp float;
 varying vec3 vDir;
-uniform float uTime, uEnv, uFlash;
+uniform float uTime, uEnv, uFlash, uMoon;
 uniform vec3 uFlashDir;
 ${SKY_NOISE_GLSL}
 ${SKY_COLOR_GLSL}
@@ -133,11 +133,13 @@ void main(){
   col = mix(col, hc * 1.04 + vec3(0.030, 0.026, 0.020), mist * 0.55);
 
   // ---- the moon itself, veiled by the sheets ----
+  // uMoon scales the disc + aureole so the day cycle can take the moon out of
+  // the sky at dawn and put it back at dusk.
   float veil = 1.0 - cov * 0.72;
   float disc = smoothstep(0.99988, 0.999955, mu);
   vec3 moonV = vec3(1.0, 0.972, 0.90);
-  col += moonV * disc * 9.0 * veil * (1.0 - uEnv);
-  col += moonV * pow(s, 5200.0) * 2.2 * veil * (1.0 - uEnv);
+  col += moonV * disc * 9.0 * veil * uMoon * (1.0 - uEnv);
+  col += moonV * pow(s, 5200.0) * 2.2 * veil * uMoon * (1.0 - uEnv);
 
   // ---- below the horizon: fog over water, lit from the town ----
   if (d.y < 0.0) {
@@ -186,6 +188,9 @@ function W6(i) {
     },
     uSunCol: {
       value: SUN_LIGHT.color.clone(),
+    },
+    uMoon: {
+      value: 1,
     },
   };
 }

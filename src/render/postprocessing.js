@@ -1,4 +1,4 @@
-﻿// Original postprocessing shaders and render pipeline.
+// Original postprocessing shaders and render pipeline.
 import {
   AlwaysDepth,
   BufferAttribute,
@@ -314,7 +314,9 @@ void main(){
     acc += disc * mix(0.15, 0.7, hash12(vec2(fi, 6.1)));
   }
   float smudge = fbm5(vUv * vec2(5.0, 9.0) + 3.0) * fbm3(vUv * 2.3 + 9.0);
-  float streaks = pow(n2(vec2(vUv.x * 90.0, vUv.y * 2.0)), 4.0) * 0.25;
+  // 这条竖向条纹是"脏镜头"叠加，铺满全屏、不受遮挡，在画面上很像雨丝被墙切断。
+  // 场景里其实没有降雨系统，把它压到很低，只留一点镜头质感。
+  float streaks = pow(n2(vec2(vUv.x * 90.0, vUv.y * 2.0)), 4.0) * 0.07;
   float v = acc * 0.55 + smudge * 0.9 + streaks;
   v *= 0.45 + 0.9 * smoothstep(0.15, 0.75, length(vUv - 0.5));
   gl_FragColor = vec4(vec3(v) * vec3(1.0, 0.96, 0.9), 1.0);
@@ -409,9 +411,9 @@ void main(){
   vec3 sh = vec3(0.80, 1.01, 1.13), hi = vec3(1.07, 1.0, 0.90);
   col *= mix(sh, hi, smoothstep(0.03, 0.55, l));
   // gentle S-curve
-  col = mix(col, col * col * (3.0 - 2.0 * col), 0.22);
+  col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
   // lifted, slightly teal blacks
-  col = col * 0.988 + vec3(0.006, 0.0085, 0.011);
+  col = col * 0.988 + vec3(0.004, 0.006, 0.008);
   // saturation (gameplay driven)
   float sat = uSaturation * (1.0 - 0.65 * uLowHealth) * (1.0 - 0.5 * uDamage);
   l = luma(col);
@@ -549,7 +551,7 @@ ${fe}`,
       adaptTau: 1.5,
       agxMix: 0.35,
       ca: 0.0013,
-      vignette: 0.4,
+      vignette: 0.33,
       grain: 0.02,
       sharpen: 0.3,
       lookPower: 1.38,

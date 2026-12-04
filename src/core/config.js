@@ -15,7 +15,9 @@ var WORLD_BOUNDS = {
 // The moon sits low over the canal mouth, ahead and a little to the right of
 // the spawn view, so wet paving and the canal carry its reflection.
 var SUN_LIGHT = {
-  dir: new Vector3(0.72, 0.335, 0.60).normalize(),
+  // 32° over the canal. At the old 19° every roof slope was edge-on to the key
+  // light and read as a flat black plane with a bright ridge line.
+  dir: new Vector3(0.60, 0.62, 0.50).normalize(),
   color: new Color(0.66, 0.77, 1.0),
   intensity: 3.3,
 };

@@ -77,7 +77,11 @@ const COVER_SPOTS = [
   [-29.0, 4.0], [-20.0, 7.4], [-9.0, 6.0], [4.0, 6.2], [12.0, 6.6],
   [0.6, -12.6], [6.4, -13.4], [10.4, -17.0], [2.6, -18.6], [8.0, -21.6],
   [4.4, -26.0], [10.0, -27.4], [-1.6, -22.0], [11.0, -12.0],
-  [14.6, 4.0], [19.4, 4.0], [24.0, 4.0], [28.6, 4.0], [32.2, 4.0],
+  // these five used to sit at z=4.0, x 14.6..32.2 — the deck line of the old
+  // bridge. With the arch bridge rebuilt across the canal they stood on the new
+  // deck (a mooring bollard and a water jar on a bridge deck, seen from the
+  // water as posts poking through the parapet). Moved back onto the lane.
+  [-8.0, -4.2], [2.4, 4.6], [8.6, 8.4], [-4.6, 4.8], [-14.6, 8.6],
   [33.0, 8.0], [35.0, -4.0], [34.0, 14.0], [31.0, -10.0], [35.6, 20.0],
 ];
 
@@ -153,8 +157,23 @@ async function createLevel(context) {
       }
   });
   for (let o of moveToDyn) t.dynRoot.attach(o);
+  // 动态树里的"整扇"构件（门扇、窗扇、灯笼）内部零件是静止的，
+  // 只有外层 Group 会转；把它们按材质烘成一个网格，能省掉大量 draw call。
+  bakeDynamicGroups(t);
   await reportStage("", 0.3);
+  let cnt = (o) => {
+    let n = 0;
+    o.traverse((c) => {
+      if (c.isMesh) n++;
+    });
+    return n;
+  };
+  let beforeN = cnt(t.staticRoot),
+    beforeD = cnt(t.dynRoot);
   let merged = batchStaticMeshes(t.staticRoot);
+  console.log(
+    "[merge] before " + beforeN + " -> after " + cnt(merged) + " | dyn " + beforeD,
+  );
   ((merged.name = "level-merged"), root.add(merged), root.add(t.dynRoot));
   for (let node of [relayA, relayB, relayC]) {
     for (let i = node.children.length - 1; i >= 0; i--) node.remove(node.children[i]);
@@ -222,44 +241,161 @@ async function createLevel(context) {
 // street furniture that doubles as cover: grain sacks, crates, water jars,
 // stacked roof tiles and a stone bollard. Hand-built rather than registry props
 // so the town's own material palette applies.
+// 把 dynRoot 下每个 Group 的直接网格子节点按材质烘成单个网格。
+// 只处理"整扇构件内部静止"的情况（门扇/窗扇/灯笼），外层 Group 仍可整体旋转。
+function bakeDynamicGroups(t) {
+  const T = t.THREE;
+  const bake = (list) => {
+    const geos = list.map((m) => {
+      m.updateMatrix();
+      const g = m.geometry.clone();
+      g.applyMatrix4(m.matrix);
+      return g;
+    });
+    const parts = geos.map((g) => ({
+      p: g.getAttribute("position"),
+      n: g.getAttribute("normal"),
+      u: g.getAttribute("uv"),
+      i: g.getIndex(),
+    }));
+    if (parts.some((q) => !q.p || !q.n || !q.i)) return null;
+    const vc = parts.reduce((a, b) => a + b.p.count, 0),
+      ic = parts.reduce((a, b) => a + b.i.count, 0);
+    const pos = new Float32Array(vc * 3),
+      nor = new Float32Array(vc * 3),
+      uvs = new Float32Array(vc * 2),
+      idx = new Uint32Array(ic);
+    let vo = 0,
+      io = 0;
+    for (const q of parts) {
+      pos.set(q.p.array, vo * 3);
+      nor.set(q.n.array, vo * 3);
+      if (q.u) uvs.set(q.u.array, vo * 2);
+      for (let n = 0; n < q.i.count; n++) idx[io + n] = q.i.array[n] + vo;
+      vo += q.p.count;
+      io += q.i.count;
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new T.BufferAttribute(nor, 3));
+    geo.setAttribute("uv", new T.BufferAttribute(uvs, 2));
+    geo.setIndex(new T.BufferAttribute(idx, 1));
+    return geo;
+  };
+  t.dynRoot.traverse((grp) => {
+    if (!grp.isGroup || grp.children.length < 2) return;
+    const kids = grp.children.filter((c) => c.isMesh && !c.userData.keep);
+    if (kids.length < 2) return;
+    const byMat = new Map();
+    for (const k of kids) {
+      const key = k.material.uuid;
+      if (!byMat.has(key)) byMat.set(key, []);
+      byMat.get(key).push(k);
+    }
+    for (const [, list] of byMat) {
+      if (list.length < 2) continue;
+      const geo = bake(list);
+      if (!geo) continue;
+      const mesh = new T.Mesh(geo, list[0].material);
+      mesh.castShadow = list[0].castShadow;
+      mesh.receiveShadow = list[0].receiveShadow;
+      grp.add(mesh);
+      for (const k of list) grp.remove(k);
+    }
+  });
+}
+
 function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
   return t.col(x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, surface, opts);
 }
 
+// A clump of leaves rather than a cone: three squat layers with the shoulders
+// cut by flat cards, so the silhouette breaks up against a wall.
+function leafClump(t, x, y, z, r, seed) {
+  let rnd = mulberry(seed || 1);
+  for (let k = 0; k < 3; k++) {
+    let rr = r * (1 - k * 0.22),
+      yy = y + 0.06 + k * 0.26 * r * 1.6;
+    t.cyl(k === 0 ? "shrub_leaf_dark" : "shrub_leaf", rr, 0.3 * r, x, yy, z, { seg: 7, rTop: rr * 0.74 });
+  }
+  for (let k = 0; k < 10; k++) {
+    let a = rnd() * Math.PI * 2,
+      d = r * (0.3 + rnd() * 0.55),
+      len = r * (0.42 + rnd() * 0.3);
+    t.box("shrub_leaf", len, 0.02, 0.1, x + Math.cos(a) * d, y + 0.16 + rnd() * 0.3, z + Math.sin(a) * d, {
+      r: [0.18 + rnd() * 0.22, -a, 0],
+      cast: false,
+    });
+  }
+}
+
+function mulberry(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// street furniture that doubles as cover. The old set (crates, grain sacks,
+// stacked tiles, a mooring bollard) read as a harbour yard; this one is the
+// stone kit of a canal town: 石灯笼, 井栏, 花池, a stele and a stone table.
 function streetCover(t, x, z, i) {
   let kind = i % 5;
   if (kind === 0) {
-    // stacked timber crates
-    for (let k = 0; k < 2; k++) {
-      let s = 0.9 - k * 0.12,
-        y = k * 0.62;
-      t.box("timber", s, 0.6, s, x, y + 0.3, z, { r: [0, 0.12 * k, 0], bevel: 0.01 });
-      t.box("wood_dark", s * 0.94, 0.03, s * 0.94, x, y + 0.62, z, { cast: false });
+    // 石灯笼: base, plinth, shaft, light box, swept cap and a finial. Boxes only
+    // on purpose: a rotated cylinder cap under this light read as a black flag.
+    t.box("stone_kerb", 0.52, 0.12, 0.52, x, 0.06, z, { bevel: 0.02 });
+    t.box("stone_kerb", 0.4, 0.1, 0.4, x, 0.17, z, { bevel: 0.02 });
+    t.box("stone_kerb", 0.17, 0.66, 0.17, x, 0.55, z, { bevel: 0.015 });
+    t.box("stone_kerb", 0.32, 0.07, 0.32, x, 0.91, z, { bevel: 0.015 });
+    for (let k = 0; k < 4; k++) {
+      let sx = k < 2 ? -1 : 1,
+        sz = k % 2 ? -1 : 1;
+      t.box("stone_kerb", 0.07, 0.32, 0.07, x + sx * 0.145, 1.1, z + sz * 0.145, { cast: false, bevel: 0.01 });
     }
-    colBox(t, x, 0.5, z, 0.95, 1.2, 0.95, "concrete", { y0: 0 });
+    t.box("window_paper", 0.26, 0.26, 0.26, x, 1.1, z, { cast: false });
+    t.box("stone_kerb", 0.44, 0.06, 0.44, x, 1.28, z, { bevel: 0.02 });
+    t.box("stone_kerb", 0.34, 0.08, 0.34, x, 1.34, z, { bevel: 0.02 });
+    t.box("roof_ridge", 0.2, 0.09, 0.2, x, 1.42, z, { bevel: 0.02 });
+    t.box("brass", 0.08, 0.14, 0.08, x, 1.53, z, { bevel: 0.01 });
+    colBox(t, x, 0.85, z, 0.54, 1.7, 0.54, "concrete", { y0: 0 });
   } else if (kind === 1) {
-    // a water jar and a low stool
-    t.cyl("stone_kerb", 0.34, 0.62, x, 0.31, z, { seg: 12, rTop: 0.26 });
-    t.cyl("timber", 0.3, 0.06, x, 0.66, z, { seg: 12 });
-    colBox(t, x, 0.4, z, 0.7, 0.8, 0.7, "concrete", { y0: 0 });
-  } else if (kind === 2) {
-    // grain sacks: three slumped bundles
-    for (let k = 0; k < 3; k++) {
-      let a = (k / 3) * Math.PI * 2;
-      t.box("tarp", 0.72, 0.4, 0.5, x + Math.cos(a) * 0.3, 0.2 + (k === 2 ? 0.4 : 0), z + Math.sin(a) * 0.3, {
-        r: [0, a, 0.05],
+    // 井栏: an octagonal stone well head with a rope post
+    for (let k = 0; k < 8; k++) {
+      let a = (k / 8) * Math.PI * 2;
+      t.box("stone_kerb", 0.46, 0.4, 0.14, x + Math.cos(a) * 0.52, 0.2, z + Math.sin(a) * 0.52, {
+        r: [0, -a, 0],
+        bevel: 0.01,
       });
     }
-    colBox(t, x, 0.4, z, 1.2, 0.9, 1.2, "concrete", { y0: 0 });
+    t.cyl("wood_dark", 0.5, 0.02, x, 0.03, z, { seg: 12 });
+    t.box("timber", 0.12, 0.62, 0.12, x + 0.72, 0.31, z + 0.1, { bevel: 0.01 });
+    t.box("timber", 0.5, 0.09, 0.09, x + 0.5, 0.6, z + 0.1);
+    colBox(t, x, 0.25, z, 1.2, 0.5, 1.2, "concrete", { y0: 0 });
+  } else if (kind === 2) {
+    // 花池: a low stone kerb with soil and a clump of leaves
+    t.box("stone_kerb", 1.5, 0.34, 1.06, x, 0.17, z, { bevel: 0.02 });
+    t.box("soil_bed", 1.34, 0.06, 0.9, x, 0.35, z, { cast: false });
+    leafClump(t, x, 0.36, z, 0.5, i * 1.31);
+    colBox(t, x, 0.3, z, 1.5, 0.6, 1.06, "concrete", { y0: 0 });
   } else if (kind === 3) {
-    // stack of roof tiles
-    for (let k = 0; k < 4; k++) t.box("roof_tile", 0.62, 0.07, 0.4, x, 0.04 + k * 0.07, z + (k % 2) * 0.02, { r: [0, 0.05 * k, 0] });
-    colBox(t, x, 0.2, z, 0.7, 0.4, 0.5, "concrete", { y0: 0 });
+    // 石碑: plinth, stele body and a cap, the way a lane end is marked
+    t.box("stone_kerb", 0.94, 0.22, 0.62, x, 0.11, z, { bevel: 0.02 });
+    t.box("stone_wall", 0.56, 1.34, 0.2, x, 0.89, z, { bevel: 0.02 });
+    t.box("stone_kerb", 0.7, 0.12, 0.28, x, 1.62, z, { bevel: 0.02 });
+    colBox(t, x, 0.85, z, 0.72, 1.7, 0.5, "concrete", { y0: 0 });
   } else {
-    // stone bollard + a coiled mooring rope
-    t.cyl("stone_kerb", 0.24, 0.92, x, 0.46, z, { seg: 10, rTop: 0.2 });
-    t.cyl("stone_kerb", 0.34, 0.1, x, 0.94, z, { seg: 10 });
-    colBox(t, x, 0.5, z, 0.5, 1.0, 0.5, "concrete", { y0: 0 });
+    // 石案 and two drum stools
+    for (let sx of [-1, 1]) t.box("stone_kerb", 0.18, 0.6, 0.5, x + sx * 0.42, 0.3, z, { bevel: 0.01 });
+    t.box("stone_paving", 1.24, 0.12, 0.66, x, 0.66, z, { bevel: 0.02 });
+    for (let sx of [-1, 1]) {
+      t.cyl("stone_kerb", 0.21, 0.4, x + sx * 0.95, 0.2, z + 0.1, { seg: 10, rTop: 0.22 });
+      t.cyl("stone_kerb", 0.23, 0.05, x + sx * 0.95, 0.42, z + 0.1, { seg: 10 });
+    }
+    colBox(t, x, 0.36, z, 1.3, 0.72, 0.7, "concrete", { y0: 0 });
   }
 }
 

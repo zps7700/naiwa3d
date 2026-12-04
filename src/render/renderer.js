@@ -1,4 +1,5 @@
 // Scene, cameras, renderer lifecycle and render passes.
+import { RoomEnvironment } from "../vendor/RoomEnvironment.js";
 import {
   ACESFilmicToneMapping,
   BoxGeometry,
@@ -136,6 +137,20 @@ async function createRenderer(context) {
     (h.shadow.radius = 1),
     (h.shadow.autoUpdate = !0),
     r.add(h, h.target));
+  // Sky fill: a second, shadowless key from the opposite quarter. With a single
+  // low moon every surface facing away from it collapsed to one flat value, so
+  // roofs read as black cut-outs no matter how light the tile albedo was. A dim
+  // cool fill costs one light and gives every plane a gradient again.
+  // 补光本来就是"天光"，原色 0x8FCADC 是很蓝的冷蓝。它不投影，会穿墙
+  // 照进室内 —— 夜里店内的墙因此整片冷蓝。改成中性灰蓝并略降强度：
+  // 室内不再发蓝，室外的夜间冷调交给天空与雾去给。
+  let fill = new DirectionalLight(12766414, 0.72);
+  (fill.name = "skyfill"),
+    (fill.castShadow = !1),
+    fill.position.set(-32, 26, -28),
+    fill.target.position.set(0, 0, 0),
+    r.add(fill, fill.target);
+  context.skyFill = fill;
   let d = !1;
   try {
     d = installSoftShadows(f, {
@@ -352,9 +367,10 @@ async function createRenderer(context) {
     (n.toneMapping !== ACESFilmicToneMapping &&
       (n.toneMapping = ACESFilmicToneMapping),
       (n.toneMappingExposure =
-        0.6 * N.exposure * (1 - Math.min(1, Math.max(0, N.post.fade)))),
+        0.64 * N.exposure * (1 - Math.min(1, Math.max(0, N.post.fade)))),
       n.setRenderTarget(null),
       n.clear(),
+      // 恢复每帧刷新：降到 1/6 帧后阴影会滞后、走动时画面发飘，体感更差。
       (n.shadowMap.needsUpdate = !0),
       n.render(r, a),
       n.clearDepth(),
@@ -646,6 +662,17 @@ async function createRenderer(context) {
     (Q.out && Q.out.dispose(),
       (Q.out = Q.pmrem.fromCubemap(Q.cubeRT.texture)),
       (N.interiorEnv = Q.out.texture));
+    // 室内 IBL 换成 three.js 官方 RoomEnvironment：拿夜空天空盒当室内环境会把
+    // 店里所有墙面染成冷蓝，换成中性影棚才正常。失败则保留原来的天空盒结果。
+    try {
+      let __room = new RoomEnvironment();
+      let __rt = Q.pmrem.fromScene(__room, 0.04);
+      __room.dispose();
+      N.interiorEnvRoom = __rt.texture;
+      N.interiorEnv = __rt.texture;
+    } catch (__e) {
+      console.warn("[env] RoomEnvironment failed, keep sky env", __e);
+    }
     let ue = 0,
       me = new Set();
     (r.traverse((ee) => {

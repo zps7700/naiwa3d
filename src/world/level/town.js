@@ -755,9 +755,11 @@ function shopHouse(t, lot) {
   // 雨棚: a tiled canopy over the shopfront. It narrows the lane visually,
   // casts the eave shadow that makes a facade read, and keeps the rain off.
   {
-    let cw = w - 0.15,
+    // 雨棚原来比立面窄 0.15 m、脊端只压进墙 0.02 m，转角处漏出细缝，
+    // 从下往上看是一条亮线。这里两侧各外扩 0.1 m、脊端压进墙里 0.12 m。
+    let cw = w + 0.2,
       zE = zf + facing * 1.5,
-      zR = zf + facing * 0.02;
+      zR = zf - facing * 0.12;
     F.geo(
       "roof_tile",
       roofSlope({

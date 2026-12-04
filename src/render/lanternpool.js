@@ -14,11 +14,13 @@ const CULL = 18; // metres: further lanterns contribute nothing the eye reads
 const FALLOFF = 0.38; // brightness curve over that radius
 
 export function createLanternPool(context, options = {}) {
-  const count = options.count || 8;
+  const count = options.count || 6;
   // 26 instead of 42: at decay 2 a lamp hanging a metre off a plaster wall burned
   // a hard orange disc into it (the "溢光糊斑"). Two thirds of the intensity keeps
   // the pool of light on the wet ground and turns the wall hit into a wash.
-  const base = options.intensity ?? 26;
+  // 8→6 盏：场景里有 14 盏点光，减两盏比减三角形省得多；单盏加到 32 补回亮度，
+  // 灯下那一圈反而更"点"（近处亮、远处暗），夜景不再是均匀的一片灰亮。
+  const base = options.intensity ?? 32;
   const scene = context.render.scene;
   const lights = [];
 

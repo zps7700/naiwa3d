@@ -33,25 +33,27 @@ function materialFor(t, tex) {
 export function plaqueMaterial(t, chars) {
   const key = "p:" + chars;
   if (CACHE.has(key)) return CACHE.get(key);
-  const W = 640,
-    H = 160;
+  // 640×160 在 1 m 内读得出锯齿，字缘是硬的。放大到 1024×256（仍是 4:1，
+  // 贴图只多这几 KB，但近景匾额的笔画从"糊"变"清"）。
+  const W = 1024,
+    H = 256;
   const [c, x] = canvas2d(W, H);
   x.fillStyle = "#241a14";
   x.fillRect(0, 0, W, H);
   // 木纹
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 96; i++) {
     x.fillStyle = i % 3 ? "rgba(120,90,60,0.05)" : "rgba(0,0,0,0.12)";
     x.fillRect(0, Math.random() * H, W, 1 + Math.random() * 2);
   }
   x.strokeStyle = "#c8a253";
-  x.lineWidth = 8;
-  x.strokeRect(5, 5, W - 10, H - 10);
+  x.lineWidth = 13;
+  x.strokeRect(8, 8, W - 16, H - 16);
   x.strokeStyle = "rgba(200,162,83,0.45)";
-  x.lineWidth = 2;
-  x.strokeRect(18, 18, W - 36, H - 36);
-  // 匾额现在是 3~4 字的雅号，字号要跟着字数收，否则会顶到边框。
+  x.lineWidth = 3;
+  x.strokeRect(28, 28, W - 56, H - 56);
+  // 匾额是 3~4 字的雅号，字号跟着字数收，否则会顶到边框。
   // 画布留边：整串字最多占 76% 宽度，任何字数都不会顶到金边。
-  const fs = Math.min(112, Math.floor((W * 0.76) / chars.length));
+  const fs = Math.min(196, Math.floor((W * 0.76) / chars.length));
   x.fillStyle = "#f7d98f";
   x.font = FONT(fs);
   x.textAlign = "center";

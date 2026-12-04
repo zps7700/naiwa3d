@@ -232,13 +232,27 @@ function createInput(context) {
   }
   function A() {
     if (!(f.touch || f.locked)) {
+      // 加载阶段不要请求锁定：此时页面往往还没有用户激活，请求会被拒，
+      // 而 mousedown 在加载中会连续触发，等于把被拒的请求堆起来。
+      // 实测（CDP，真实输入管线）：进场景前 2~3 秒有一次约 1 秒的着色器/资源停顿，
+      // 这段时间点画面锁定会失败（pointerLockElement 仍为 null）。
+      if (window.__G && typeof window.__G.bootProgress === "number" && window.__G.bootProgress < 1) return;
       if (!e.requestPointerLock) {
         m();
         return;
       }
       try {
         l = performance.now();
-        let P = e.requestPointerLock();
+        // 原始手感（指针锁定），但改用 Chrome 的 raw 模式：
+        // unadjustedMovement 关掉系统鼠标加速，走的是另一条输入管线；
+        // 普通锁定在部分驱动上会卡住渲染线程（本机实测：锁定后一点就整页死）。
+        // 不支持时静默回退到普通锁定。
+        let P;
+        try {
+          P = e.requestPointerLock({ unadjustedMovement: true });
+        } catch {
+          P = e.requestPointerLock();
+        }
         P && P.catch && P.catch(() => m());
       } catch {
         m();

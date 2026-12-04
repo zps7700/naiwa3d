@@ -1480,7 +1480,9 @@ function buildCorridor(t) {
   // flat board, which is what made the arcade roof look like a plate on a stick.
   // lift 归零：起翘在山面端头会把瓦面推成一个尖角，
   // 廊下仰头看就是一片斜插的板。廊棚本来就该是平檐。
-  addRoof(F, { w: LEN + 0.5, d: WID + 0.5, y: colH + 0.78, rise: 1.85, inset: 0.3, lift: 0, sag: 0.08, seed: 3 });
+  // 廊棚两端的山面原来用 plaster_stained，从廊下仰视是一块发白的三角板；
+  // 换 timber，读作木板封山。
+  addRoof(F, { w: LEN + 0.5, d: WID + 0.5, y: colH + 0.78, rise: 1.85, inset: 0.3, lift: 0, sag: 0.08, seed: 3, gableMat: 'timber' });
 
   // 碰撞：只给临水一侧的寻杖栏杆一根细条。这里原来是一整块实心
   // `colBox(32.4, 1.5, 17.3, 3.4, 3.0, 17.4)` —???3.4 × 17.4 m 的地面到 3 m 高全???

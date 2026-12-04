@@ -67,6 +67,13 @@ function rngFrom(seed) {
 // A proxy that authors children in a local frame and bakes them into the world
 // immediately: add() transforms the geometry once, then parents it to the
 // static root. Keeps house code readable without nested groups to merge later.
+// 自动补碰撞的材质白名单：只有承重/墙体/栏杆/石作这些"人撞上去该被挡住"的东西。
+const COL_MATS = {
+  plaster: 1, plaster_stained: 1, plaster_clean: 1, plaster_inner: 1,
+  stone_wall: 1, stone_kerb: 1, stone_deck: 1, stone_paving: 1, stone_bridge: 1,
+  timber: 1, timber_red: 1, lacquer_red: 1, bamboo_culm: 1,
+};
+
 function localFrame(t, ox, oy, oz, ry) {
   let c = Math.cos(ry),
     s = Math.sin(ry),
@@ -96,10 +103,26 @@ function localFrame(t, ox, oy, oz, ry) {
       });
       m.position.set(x, y, z);
       if (o.r) m.rotation.set(o.r[0] || 0, o.r[1] || 0, o.r[2] || 0);
-      // 结构件自动生成碰撞体：原来全场只有 530 个手写 colBox，绝大多数墙面、
-      // 栏杆、柱脚都没有碰撞，玩家能直接穿过去。这里只给"墙/石/漆木"这几类
-      // 结构材质补，瓦面、纸灯、彩画、五金一律不加（否则屋檐会变成天花板）。
-      // o.col === false 可以关掉；o.r 有旋转的（斜撑）先跳过，AABB 会不准。
+      // 结构件自动补碰撞体：全场原来只有 530 个手写 colBox，绝大多数墙面、栏杆、
+      // 柱脚都没有碰撞。只给"墙/石/漆木"这几类结构材质补，瓦面、纸灯、彩画、
+      // 五金一律不加（否则屋檐会变成天花板）。o.col === false 可关掉。
+      // 注意：addBox 的两个端点必须是 Vector3，传数组会被静默忽略。
+      if (o.col !== false && COL_MATS[mat] && t.G && t.G.physics) {
+        const cw = Math.abs(w * 0.5 * c) + Math.abs(d * 0.5 * s);
+        const cd = Math.abs(w * 0.5 * s) + Math.abs(d * 0.5 * c);
+        const wx = ox + x * c + z * s;
+        const wz = oz - x * s + z * c;
+        const y0 = oy + y - h * 0.5;
+        const y1 = oy + y + h * 0.5;
+        // 只收"落地的结构件"：窗台、腰枋这类高处薄板不加，否则会把空间封死。
+        if (Math.abs(o.r ? 0 : 1) && y0 <= 0.40 && h >= 0.8 && y1 <= oy + 6.5) {
+          t.G.physics.addBox(
+            new (t.THREE.Vector3)(wx - cw, Math.max(0, y0), wz - cd),
+            new (t.THREE.Vector3)(wx + cw, y1, wz + cd),
+            { surface: mat, tag: "auto" },
+          );
+        }
+      }
       return put(m);
     },
     geo(mat, g, x, y, z, o = {}) {

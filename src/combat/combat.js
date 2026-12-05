@@ -175,12 +175,12 @@ function createCombat(context) {
   );
 }
 
-var nm = new Vector3();
+const nm = new Vector3();
 
-var zf = new Vector3();
+const zf = new Vector3();
 
-var mlV = new Vector3();
+const mlV = new Vector3();
 
-var mlV2 = new Vector3();
+const mlV2 = new Vector3();
 
 export { createCombat };

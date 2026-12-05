@@ -342,7 +342,7 @@ function tR(i, e) {
   });
 }
 
-var K3 = [
+const K3 = [
   "glove_fabric",
   {
     color: 9207134,

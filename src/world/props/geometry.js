@@ -166,7 +166,7 @@ function m3(i, e, t, n, s, o) {
       v * ((i[a + 1] + i[a + 4] + i[a + 7]) / 3 - s[1]) +
       g * ((i[a + 2] + i[a + 5] + i[a + 8]) / 3 - s[2]);
   }
-  if (r < 0 != !!o)
+  if ((r < 0) !== !!o)
     for (let a = t; a < n; a += 9) {
       for (let c = 0; c < 3; c++) {
         const u = i[a + 3 + c];

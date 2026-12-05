@@ -1421,7 +1421,7 @@ const q1 = class {
   }
 };
 
-var qR = [
+const qR = [
   "fx",
   "fy",
   "fz",

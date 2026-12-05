@@ -32,7 +32,7 @@ defineModuleExports(enemiesShowcaseModule, {
   showcase: () => showcaseEnemies,
 });
 
-var ENEMY_TUNING = {
+const ENEMY_TUNING = {
   gull: WALKER_TUNING,
   hound: DRONE_TUNING,
   sightRange: 45,

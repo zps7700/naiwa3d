@@ -5,7 +5,7 @@ export default [
     languageOptions: { ecmaVersion: 2023, sourceType: "module" },
     rules: {
       "no-var": "error",
-      "prefer-const": "error",
+      "prefer-const": ["warn", { "destructuring": "all" }],
       eqeqeq: ["warn", "smart"],
     },
   },

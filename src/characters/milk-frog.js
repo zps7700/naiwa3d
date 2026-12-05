@@ -12,6 +12,7 @@ import {
   Vector3,
 } from "../vendor/three-r180.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
+import { MeshoptDecoder } from "../vendor/meshopt_decoder.module.js";
 import { createPac9Prop } from "../weapons/pac9-prop.js";
 
 const FROG_URL = new URL("./assets/milkfrog.glb", import.meta.url).href;
@@ -48,7 +49,7 @@ function makeSolid(m) {
 
 function loadTemplate(attempt = 0) {
   if (!templatePromise) {
-    templatePromise = new GLTFLoader()
+    templatePromise = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
       .loadAsync(FROG_URL)
       .then((gltf) => {
         const root = gltf.scene,

@@ -192,13 +192,15 @@ function clampZ(arr) {
 function kb(i, e) {
   const ZFAR = 47;
   let t = WORLD_BOUNDS.seaY,
-    n = gv(16.35, 880, 0.75, 1.045, 240), // 240 段、更慢的生长：掠射角插值条带（"同心环"）就是网格太粗
+    // 240 段是为压制掠射角插值条带才加上去的；环纹真因是 uDetail 泡沫之后（见第 23 轮），
+    // 这里退回 150 段：省约 6 万三角形，且该密度下条带已不可辨。
+    n = gv(16.35, 880, 0.75, 1.045, 150),
     s = gv(48, 880, 0.9, 1.085, 120),
     r = clampZ(
       s
         .map((M) => -M)
         .reverse()
-        .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.22), s.slice(0)),
+        .concat(gv(-48 + 0.9, 48 - 0.9, 0.9, 1, 0.42), s.slice(0)),
     ),
     a = n.length,
     l = r.length,

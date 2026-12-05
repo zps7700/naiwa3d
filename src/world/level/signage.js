@@ -33,8 +33,8 @@ function materialFor(t, tex) {
 export function plaqueMaterial(t, chars) {
   const key = "p:" + chars;
   if (CACHE.has(key)) return CACHE.get(key);
-  const W = 512,
-    H = 144;
+  const W = 640,
+    H = 160;
   const [c, x] = canvas2d(W, H);
   x.fillStyle = "#241a14";
   x.fillRect(0, 0, W, H);
@@ -49,13 +49,16 @@ export function plaqueMaterial(t, chars) {
   x.strokeStyle = "rgba(200,162,83,0.45)";
   x.lineWidth = 2;
   x.strokeRect(18, 18, W - 36, H - 36);
+  // 匾额现在是 3~4 字的雅号，字号要跟着字数收，否则会顶到边框。
+  // 画布留边：整串字最多占 76% 宽度，任何字数都不会顶到金边。
+  const fs = Math.min(112, Math.floor((W * 0.76) / chars.length));
   x.fillStyle = "#f7d98f";
-  x.font = FONT(102);
+  x.font = FONT(fs);
   x.textAlign = "center";
   x.textBaseline = "middle";
   const n = chars.length;
-  const stepX = (W - 80) / n;
-  for (let i = 0; i < n; i++) x.fillText(chars[i], 40 + stepX * (i + 0.5), H * 0.54);
+  const stepX = (W * 0.88) / n;
+  for (let i = 0; i < n; i++) x.fillText(chars[i], W * 0.06 + stepX * (i + 0.5), H * 0.54);
   const mat = materialFor(t, toTexture(t, c));
   CACHE.set(key, mat);
   return mat;

@@ -175,6 +175,14 @@ async function createLevel(context) {
     "[merge] before " + beforeN + " -> after " + cnt(merged) + " | dyn " + beforeD,
   );
   ((merged.name = "level-merged"), root.add(merged), root.add(t.dynRoot));
+  // 静态树每帧仍在走 updateMatrixWorld（真机 CPU profile 里它是最大单项，29 ms/s）。
+  // 合成之后静态网格的矩阵永远不会再变：关掉自动更新，只算一次世界矩阵。
+  merged.traverse((o) => {
+    o.matrixAutoUpdate = false;
+    o.updateMatrix();
+  });
+  merged.updateMatrixWorld(true);
+  merged.matrixWorldAutoUpdate = false;
   for (let node of [relayA, relayB, relayC]) {
     for (let i = node.children.length - 1; i >= 0; i--) node.remove(node.children[i]);
     t.dynRoot.add(node);

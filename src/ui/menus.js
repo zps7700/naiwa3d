@@ -90,7 +90,7 @@ function createMenus(context, e) {
       <div class="m-title-main">
         <div class="m-eyebrow"><span class="m-tag">B4</span><span>奶蛙突击小队</span><span class="m-dim">盐线港区 · 05:42</span></div>
         <h1 class="m-word">奶蛙突击</h1>
-        <p class="m-premise">港区安防网络已经失控。切断它的三个上行链路，登上逃生船。</p>
+        <p class="m-premise">雨巷灯火将熄。点亮三座失落灯阵，打开月渡码头的闸门。</p>
         <div class="m-actions">
           <button class="btn primary" data-act="deploy">开始行动</button>
           <button class="btn" data-act="settings">设置</button>

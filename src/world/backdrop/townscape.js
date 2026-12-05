@@ -1,4 +1,4 @@
-﻿// =============================================================================
+// =============================================================================
 // 鏈堟浮 路 闆ㄥ贩 鈥?the world beyond the play space.
 //
 // A Jiangnan canal at blue hour: bamboo groves leaning over the water, a
@@ -247,7 +247,7 @@ function buildBambooGrove(context, runs, seed) {
     culms = new Batch(),
     leaves = new Batch(),
     quad = new PlaneGeometry(1, 1),
-    culmGeo = new CylinderGeometry(0.62, 1, 1, 5, 1, true),
+    culmGeo = new CylinderGeometry(0.62, 1, 1, 4, 1, true),
     beds = new Batch(),
     disc = new CircleGeometry(1, 16).rotateX(-Math.PI / 2),
     mound = new ConeGeometry(1, 1, 16, 1, true),
@@ -270,14 +270,14 @@ function buildBambooGrove(context, runs, seed) {
         culms.add(culmGeo, mat(x + ox + lean * hh * 0.5, hh / 2, z + oz + lean2 * hh * 0.5, lean2, 0, -lean, rr * 2, hh, rr * 2));
         // 竹节：同一根竹竿上每隔 0.13h 套一圈微鼓的短环（同一 batch、同一材质，
         // 只靠加粗和明暗读出来）。没有节，整丛就是一把绿色圆棍。
-        for (let nd = 0.18; nd < 0.94; nd += 0.13) {
+        for (let nd = 0.18; nd < 0.94; nd += 0.20) {
           let ny = hh * nd,
             nx = x + ox + lean * ny,
             nz = z + oz + lean2 * ny;
           culms.add(culmGeo, mat(nx, ny, nz, lean2, 0, -lean, rr * 2.7, hh * 0.014, rr * 2.7));
         }
         // leaf sprays along the top half of each culm
-        let sprays = 10 + ((rnd() * 5) | 0);
+        let sprays = 7 + ((rnd() * 3) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
           let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
             ly = hh * f,

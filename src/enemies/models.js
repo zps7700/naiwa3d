@@ -27,6 +27,7 @@ import {
 } from "../core/geometry.js";
 import { createPac9Prop } from "../weapons/pac9-prop.js";
 import { GLTFLoader } from "../vendor/GLTFLoader.js";
+import { MeshoptDecoder } from "../vendor/meshopt_decoder.module.js";
 
 
 var iu = class {
@@ -815,7 +816,7 @@ var luluLoad = null;
 
 function loadLuluTemplate(attempt = 0) {
   if (!luluLoad)
-    luluLoad = new GLTFLoader()
+    luluLoad = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
       .loadAsync(LULU_GLB_URL)
       .then((gltf) => {
         let root = gltf.scene,

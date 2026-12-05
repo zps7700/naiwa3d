@@ -320,6 +320,9 @@ async function createRenderer(context) {
         ultra: "high",
         high: "medium",
         medium: "low",
+        // 阶梯原来到底就停在 low，低配机永远卡在 20 fps 出头；
+        // 补上 low -> test（最低档：0.6 倍分辨率、无 bloom/AO/平面反射）。
+        low: "test",
       }[context.quality.name];
       if (S.floorHits >= 2 && ne && QUALITY_PRESETS[ne]) {
         ((S.floorHits = 0),

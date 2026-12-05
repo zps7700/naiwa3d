@@ -14,7 +14,7 @@ const CULL = 18; // metres: further lanterns contribute nothing the eye reads
 const FALLOFF = 0.38; // brightness curve over that radius
 
 export function createLanternPool(context, options = {}) {
-  const count = options.count || 10;
+  const count = options.count || 8;
   // 26 instead of 42: at decay 2 a lamp hanging a metre off a plaster wall burned
   // a hard orange disc into it (the "溢光糊斑"). Two thirds of the intensity keeps
   // the pool of light on the wet ground and turns the wall hit into a wash.

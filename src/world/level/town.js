@@ -53,8 +53,9 @@ const PI = Math.PI;
 // helpers
 // ---------------------------------------------------------------------------
 // 招牌用字：只挑单字，横匾与布幡共用
-const SHOP_CHARS = ["茶", "酒", "米", "布", "药", "香", "渡", "酱"];
-const BANNER_CHARS = ["茶", "酒", "米", "布", "药"];
+// 店铺雅号：单字行业名（茶/酒/酱…）摆在门楣上太丑，换成两三字的匾额名。
+const SHOP_CHARS = ["听风阁", "奶蛙学府", "月渡书斋", "雨巷茶寮", "临水酒家", "青瓦堂", "石桥坊", "半塘米行"];
+const BANNER_CHARS = ["茶寮", "酒家", "书斋", "米行", "布庄"];
 
 function rngFrom(seed) {
   let s = (seed >>> 0) || 1;
@@ -196,7 +197,10 @@ function roofSlopeTiled(p) {
   let pitch = p.pitch ?? 0.26,
     span = Math.max(p.x1 - p.x0, 0.001),
     n = p.n ?? Math.max(10, Math.ceil(p.pitch ? 10 : 12)),
-    m = Math.max(8, Math.round((span / pitch) * 4)),
+    // 列数原来按"每垄 4 个采样点"给（span/pitch*4），一块 5 m 的坡面就是 77 列 × 11 行，
+    // 瓦垄的起伏全靠这些顶点撑出来 —— 196 万三角形里屋面占大头就是这里。
+    // 收到每垄 1.6 个采样点，配合略大的 amp，垄沟还在，三角形掉到四成左右。
+    m = Math.max(6, Math.round((span / pitch) * 1.6)),
     amp = p.tileAmp ?? 0.016,
     pos = [],
     uv = [],
@@ -713,10 +717,11 @@ function shopHouse(t, lot) {
   // 匾额：每间铺子门楣正上方一块横匾，字由 canvas 贴图画，按 lot 挑一个行业字。
   // 原来这里只有 bays>2 的铺子才有、而且是偏在一侧的一块空白红板。
   {
-    let pb = doorH + 0.34;
-    F.box("lacquer_red", 1.46, 0.48, 0.07, 0, pb, zf + facing * 0.23);
-    let pw = F.world(0, zf + facing * 0.285);
-    let pm = createMesh(new PlaneGeometry(1.34, 0.4), plaqueMaterial(t, SHOP_CHARS[Math.floor(rnd() * SHOP_CHARS.length)]), {
+    // 匾额整体下移 0.14 m：原来 pb=doorH+0.34，匾顶被门头出檐压住，字上半截看不全。
+    let pb = doorH + 0.20;
+    F.box("lacquer_red", 1.72, 0.52, 0.07, 0, pb, zf + facing * 0.23);
+    let pw = F.world(0, zf + facing * 0.315);
+    let pm = createMesh(new PlaneGeometry(1.58, 0.42), plaqueMaterial(t, SHOP_CHARS[Math.floor(rnd() * SHOP_CHARS.length)]), {
       cast: false,
       recv: true,
     });
@@ -844,7 +849,9 @@ function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
     m.position.set(x, yy, z);
     if (scaleY) m.scale.y = scaleY;
     if (extra) extra(m);
-    (t.dynRoot || t.staticRoot).add(m);
+    // 灯笼零件没有动画（全场无摆动），挂静态根才能被 batchStaticMeshes 按材质并掉。
+  // 之前并失败是因为每盏灯各自 clone 了一份材质；材质共用之后这一步才有效。
+  t.staticRoot.add(m);
   };
   // 一盏宫灯的完整结构：吊绳 → 上宝盖 → 上金口 → 灯身 → 腰箍 → 下金口 → 穗座 → 六股穗
   // 吊绳：原来 0.011*s 粗、只有 4 个侧面的棱柱，在灯笼顶上就是一根木签。
@@ -873,13 +880,19 @@ function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
     new Vector2(0.0, -0.19),
   ].map((v) => new Vector2(v.x * s, v.y * s));
   put(new T.LatheGeometry(lampProf, 8), "lantern_red", y, (m) => {
-    m.material = m.material.clone();
-    m.material.side = DoubleSide;
-    m.material.flatShading = true;
-    // 2.6 会把 0xE16C18 的暖橘自发光推到过曝，灯身夜里发白、看不出是红灯笼???
-    // 1.2 保留橘红纸感，同时还???里面的烛火透出???的亮度???
-    m.material.emissiveIntensity = 0.9;
-    m.material.needsUpdate = true;
+    // 以前每盏灯都 clone 一份材质（只为设 side/flatShading/emissive），
+    // 结果 82 盏 = 82 个 material.uuid → batchStaticMeshes 分不出桶，一盏一次 draw。
+    // 参数其实完全一样，改成全场共用一份缓存材质，灯笼才能被并成 1 个网格。
+    let mat = t.__lanternBodyMat;
+    if (!mat) {
+      mat = m.material.clone();
+      mat.side = DoubleSide;
+      mat.flatShading = true;
+      mat.emissiveIntensity = 0.9;
+      mat.needsUpdate = true;
+      t.__lanternBodyMat = mat;
+    }
+    m.material = mat;
   }, 1);
   // 腰箍：一道细金环卡在最鼓处，棱面之间的接缝才有收束???
   put(new T.TorusGeometry(0.168 * s, 0.007 * s, 4, 16), "lamp_gold", y, (m) => {
@@ -1209,6 +1222,17 @@ function hipRidgeGeometry(o) {
 // rafter tails, ridge caps along the four hips and a gilt finial on top.
 function addPavilionRoof(F, o) {
   F.geo("roof_tile", hipRoofGeometry(o));
+  // 檐口环的内侧面是瓦材质的背面，夜里被灯笼照成一条橙色的发光带；
+  // 沿四边在檐下补一道深色压边板，从下往上看就是正常的暗檐底。
+  {
+    const hw2 = o.w / 2 + (o.eaveX ?? 0.6),
+      hd2 = o.d / 2 + (o.eaveZ ?? 0.6),
+      by2 = o.y - 0.10;
+    F.box("roof_ridge", hw2 * 2 - 0.10, 0.16, 0.10, 0, by2, -hd2 + 0.05, { cast: false });
+    F.box("roof_ridge", hw2 * 2 - 0.10, 0.16, 0.10, 0, by2, hd2 - 0.05, { cast: false });
+    F.box("roof_ridge", 0.10, 0.16, hd2 * 2 - 0.10, -hw2 + 0.05, by2, 0, { cast: false });
+    F.box("roof_ridge", 0.10, 0.16, hd2 * 2 - 0.10, hw2 - 0.05, by2, 0, { cast: false });
+  }
   // 垂脊 / 戗脊: the four hips get a real cap. A bare tile bed folds along a razor
   // line at each corner, which at any distance reads as origami, not as 攒尖.
   F.geo("roof_ridge", hipRidgeGeometry(o));
@@ -1930,7 +1954,9 @@ export function craftTown(t) {
   buildCorridor(t);
   buildTerrace(t);
   buildLamps(t);
-  buildStreetMist(t);
+  // 街心雾片撤掉：PlaneGeometry 默认立在 XY 平面，这七片是"竖着的白幕"，
+  // 玩家在巷子里看到的就是中间一根根空气白柱（用户 m06485 指出"太丑"）。
+  // 河面雾（backdrop 的 river-mist）仍在，远端层次靠它和天空 haze 给。
   craftTownProps(t);
 
   // anything the builders parented straight onto staticRoot stays there; the

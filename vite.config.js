@@ -13,6 +13,14 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/three")) return "three";
+          return undefined;
+        },
+      },
+    },
     assetsDir: "fps-assets",
     sourcemap: false,
   },

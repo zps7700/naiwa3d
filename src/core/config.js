@@ -45,27 +45,33 @@ var vf = 0;
 var zc = 1;
 
 var QUALITY_PRESETS = {
+  // "test" 改成低配机档：给集显/笔记本用的最低可玩配置。
+  // 关键是把渲染分辨率降到 0.6（填充率是这类机器的瓶颈），
+  // 再关掉 bloom / AO / 平面反射，雨量减半。
   test: {
     name: "test",
-    scale: 1,
+    scale: 0.6,
     msaa: 0,
     shadow: 1024,
     tex: 256,
-    volSteps: 10,
-    ao: !0,
-    planar: 0.5,
-    bloom: !0,
+    volSteps: 6,
+    ao: !1,
+    planar: 0,
+    bloom: !1,
     motionBlur: !1,
-    rain: 0.4,
+    rain: 0.25,
   },
   low: {
     name: "low",
-    scale: 0.7,
-    msaa: 0,
+    // 0.7 → 0.75：锯齿和远景糊主要来自这里，抬一点仍比 medium 省 30% 像素
+    scale: 0.75,
+    // 0 → 2：4× 太贵，2× 就能把屋檐、栏杆的阶梯边压掉，这是"和几猫看感差距"里最扎眼的一项
+    msaa: 2,
     shadow: 2048,
     tex: 512,
     volSteps: 12,
-    ao: !1,
+    // 接触阴影：墙根、柱脚、台阶根现在没有暗部，整片建筑像贴在地面上
+    ao: !0,
     planar: 0,
     bloom: !0,
     motionBlur: !1,

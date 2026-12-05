@@ -14,6 +14,7 @@ import {
   CanvasTexture,
   CircleGeometry,
   ConeGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   Euler,
@@ -246,6 +247,9 @@ function buildBambooGrove(context, runs, seed) {
   let rnd = rngFrom(seed),
     culms = new Batch(),
     leaves = new Batch(),
+    // 竹丛下部的叶按更暗的一档单独成一批：光从上面来，下半截本来就该压暗，
+    // 否则整丛是一块均匀的荧光绿，远看像塑料。
+    leavesLow = new Batch(),
     quad = new PlaneGeometry(1, 1),
     culmGeo = new CylinderGeometry(0.62, 1, 1, 4, 1, true),
     beds = new Batch(),
@@ -277,16 +281,20 @@ function buildBambooGrove(context, runs, seed) {
           culms.add(culmGeo, mat(nx, ny, nz, lean2, 0, -lean, rr * 2.7, hh * 0.014, rr * 2.7));
         }
         // leaf sprays along the top half of each culm
-        let sprays = 7 + ((rnd() * 3) | 0);
+        let sprays = 13 + ((rnd() * 5) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
           let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
             ly = hh * f,
             lx = x + ox + lean * ly,
             lz = z + oz + lean2 * ly,
-            sz = 0.62 + rnd() * 0.42,
+            sz = 0.30 + rnd() * 0.24,
             ra = rnd() * Math.PI;
-          leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra, 0, sz * 1.35, sz, 1));
-          leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra + Math.PI / 2, 0, sz * 1.35, sz, 1));
+          const bucket = f < 0.72 ? leavesLow : leaves;
+          // 每处叶簇三片交叉卡：两片正交的宽叶 + 一片略小、转 45° 的补片，
+          // 只两片时从侧后方看会变薄片，三片之后各个角度都有体积。
+          bucket.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra, (rnd() - 0.5) * 0.35, sz * 2.0, sz * 1.0, 1));
+          bucket.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra + Math.PI / 2, (rnd() - 0.5) * 0.35, sz * 2.0, sz * 1.0, 1));
+          bucket.add(quad, mat(lx, ly - sz * 0.08, lz, (rnd() - 0.5) * 0.4, ra + Math.PI / 4, (rnd() - 0.5) * 0.3, sz * 1.5, sz * 0.78, 1));
         }
       }
       let br = 1.7 + rnd() * 1.0;
@@ -319,10 +327,17 @@ function buildBambooGrove(context, runs, seed) {
   let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
   leafMesh.name = "bamboo_leaves";
 
+  let leafLowMat = leafMat.clone();
+  leafLowMat.color = new Color(0x4c6236);
+  leafLowMat.name = "bamboo_leaf_low";
+  let leafLowMesh = createMesh(leavesLow.geometry(), leafLowMat, { cast: false, recv: false });
+  leafLowMesh.name = "bamboo_leaves_low";
+
   let root = new Group();
   root.name = "bamboo-grove";
   root.add(culmMesh);
   root.add(leafMesh);
+  root.add(leafLowMesh);
   return root;
 }
 

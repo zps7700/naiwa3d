@@ -1,4 +1,4 @@
-var vt = Math.PI * 2;
+const vt = Math.PI * 2;
 
 function ao(i) {
   let e = i >>> 0;
@@ -19,14 +19,14 @@ function Kb(i) {
   return e >>> 0;
 }
 
-var St = (i, e) => new Float32Array(Math.max(1, Math.round(i * e)));
+const St = (i, e) => new Float32Array(Math.max(1, Math.round(i * e)));
 
-var Xt = (i, e, t) => e + (t - e) * i();
+const Xt = (i, e, t) => e + (t - e) * i();
 
-var Ns = (i) => 440 * Math.pow(2, (i - 69) / 12);
+const Ns = (i) => 440 * Math.pow(2, (i - 69) / 12);
 
 function Qn(i, e, t) {
-  let n = St(i, e);
+  const n = St(i, e);
   for (let s = 0; s < n.length; s++) n[s] = t() * 2 - 1;
   return n;
 }
@@ -57,7 +57,7 @@ function tn(i, e, t, n, s) {
     u = 0,
     h = 0;
   for (let f = 0; f < i.length; f++) {
-    let p = i[f],
+    const p = i[f],
       d = o * p + u;
     ((u = r * p - l * d + h), (h = a * p - c * d), (i[f] = d));
   }
@@ -65,17 +65,17 @@ function tn(i, e, t, n, s) {
 }
 
 function di(i, e, t, n, s, o = 1) {
-  let r = i.length;
+  const r = i.length;
   for (let a = 0; a < o; a++) {
     let l = 0,
       c = 0,
       u = null;
     a > 0 && ((l = di.z1), (c = di.z2));
-    let h = a === o - 1 ? i : null;
+    const h = a === o - 1 ? i : null;
     for (let f = 0; f < r; f++) {
       (f & 31) === 0 &&
         (u = Av(e, t(f / r), typeof n == "function" ? n(f / r) : n, s));
-      let p = i[f],
+      const p = i[f],
         d = u[0] * p + l;
       ((l = u[1] * p - u[3] * d + c),
         (c = u[2] * p - u[4] * d),
@@ -86,7 +86,7 @@ function di(i, e, t, n, s, o = 1) {
   return i;
 }
 
-var Vo =
+const Vo =
   (i, e, t = 1) =>
   (n) =>
     i * Math.pow(e / i, Math.pow(n, t));
@@ -96,13 +96,13 @@ function lo(i, e, t) {
   return i;
 }
 
-var co = (i, e = 0) =>
+const co = (i, e = 0) =>
   e > 0
     ? (t) => (1 - Math.exp(-t / e)) * Math.exp(-t / i)
     : (t) => Math.exp(-t / i);
 
 function Se(i, e, t, n, s) {
-  let o = Math.round(t * s),
+  const o = Math.round(t * s),
     r = Math.min(e.length, i.length - o);
   for (let a = Math.max(0, -o); a < r; a++) i[o + a] += e[a] * n;
   return i;
@@ -119,7 +119,7 @@ function Us(i, e, t, n, s) {
 function Qb(i) {
   let e = 0;
   for (let t = 0; t < i.length; t++) {
-    let n = Math.abs(i[t]);
+    const n = Math.abs(i[t]);
     n > e && (e = n);
   }
   return e;
@@ -131,29 +131,29 @@ function ml(i, e) {
 }
 
 function Wo(i, e) {
-  let t = 1 / Math.tanh(e);
+  const t = 1 / Math.tanh(e);
   for (let n = 0; n < i.length; n++) i[n] = Math.tanh(i[n] * e) * t;
   return i;
 }
 
 function em(i, e, t, n) {
-  let s = Math.min(i.length >> 1, Math.round(t * e)),
+  const s = Math.min(i.length >> 1, Math.round(t * e)),
     o = Math.min(i.length >> 1, Math.round(n * e));
   for (let r = 0; r < s; r++) i[r] *= r / s;
   for (let r = 0; r < o; r++) {
-    let a = r / o;
+    const a = r / o;
     i[i.length - 1 - r] *= a * a;
   }
   return i;
 }
 
 function at(i, e, t, n, s = {}) {
-  let o = Qn(i, t, e);
+  const o = Qn(i, t, e);
   (s.hp && tn(o, "hp", s.hp, 0.707, i),
     s.lp && tn(o, "lp", s.lp, 0.707, i),
     s.bp && tn(o, "bp", s.bp, s.q || 1, i),
     lo(o, i, co(n, s.att || 0)));
-  let r = Qb(o);
+  const r = Qb(o);
   return r > 0 ? ml(o, 1 / r) : o;
 }
 
@@ -161,7 +161,7 @@ function ei(i, e, t, n, s, o, r = 6e-4) {
   let a = St(i, e),
     l = 0;
   for (let c = 0; c < a.length; c++) {
-    let u = c / i;
+    const u = c / i;
     ((l += (vt * (n + (t - n) * Math.exp(-u / s))) / i),
       (a[c] = Math.sin(l) * Math.exp(-u / o) * (1 - Math.exp(-u / r))));
   }
@@ -173,7 +173,7 @@ function jc(i, e, t, n, s = !0) {
     r = 0,
     a = o.length;
   for (let l = 0; l < a; l++) {
-    let c = l / a;
+    const c = l / a;
     ((r += (vt * t * Math.pow(n / t, c)) / i),
       (o[l] = Math.sin(r) * (s ? Math.sin(Math.PI * c) : 1)));
   }
@@ -181,8 +181,8 @@ function jc(i, e, t, n, s = !0) {
 }
 
 function dn(i, e, t, n) {
-  let s = St(i, e);
-  for (let [r, a, l] of t) {
+  const s = St(i, e);
+  for (const [r, a, l] of t) {
     if (r > i * 0.46) continue;
     let c = (vt * r) / i,
       u = n ? n() * vt : 0,
@@ -195,17 +195,17 @@ function dn(i, e, t, n) {
       p++
     );
   }
-  let o = Math.min(s.length, Math.round(4e-4 * i));
+  const o = Math.min(s.length, Math.round(4e-4 * i));
   for (let r = 0; r < o; r++) s[r] *= r / o;
   return s;
 }
 
 function Jc(i, e, t, n, s = {}) {
-  let o = St(i, t),
+  const o = St(i, t),
     r = s.from || 0,
     a = s.fall || 1;
   for (let l = 0; l < n; l++) {
-    let c = r + (t - r - 0.02) * Math.pow(e(), a),
+    const c = r + (t - r - 0.02) * Math.pow(e(), a),
       u = Math.round(c * i),
       h = Math.round(Xt(e, s.minLen || 0.001, s.maxLen || 0.004) * i),
       f = Xt(e, 0.2, 1) * (s.ampFall ? Math.exp(-c / s.ampFall) : 1);
@@ -221,11 +221,11 @@ function Jc(i, e, t, n, s = {}) {
 }
 
 function Rv(i, e, t) {
-  let n = i.length - e,
+  const n = i.length - e,
     s = new Float32Array(e);
   s.set(i.subarray(0, e));
   for (let o = 0; o < n; o++) {
-    let r = (o + 0.5) / n,
+    const r = (o + 0.5) / n,
       a = t ? Math.sin((r * Math.PI) / 2) : r,
       l = t ? Math.cos((r * Math.PI) / 2) : 1 - r;
     s[o] = i[o] * a + i[e + o] * l;
@@ -234,19 +234,19 @@ function Rv(i, e, t) {
 }
 
 function Zc(i, e, t, n, s = 0.4) {
-  let o = Qn(i, e + s, t);
+  const o = Qn(i, e + s, t);
   return (n(o), Rv(o, Math.round(i * e), !0));
 }
 
 function Q1(i, ...e) {
-  let t = new Float32Array(i);
-  for (let [n, s] of e)
+  const t = new Float32Array(i);
+  for (const [n, s] of e)
     for (let o = 0; o < Math.min(i, n.length); o++) t[o] += n[o] * s;
   return t;
 }
 
 function KR(i, e, t) {
-  let n = [1, 0.955, 1.045, 0.985][t & 3],
+  const n = [1, 0.955, 1.045, 0.985][t & 3],
     s = [1, 1.12, 0.9, 1.05][t & 3],
     o = St(i, 0.32);
   (Se(
@@ -300,7 +300,7 @@ function KR(i, e, t) {
       0.34,
       i,
     ));
-  let r = 0.035 + (t - 1.5) * 0.0015;
+  const r = 0.035 + (t - 1.5) * 0.0015;
   return (
     Se(
       o,
@@ -375,8 +375,8 @@ function KR(i, e, t) {
 }
 
 function QR(i, e, t) {
-  let n = (o) => {
-      let r = ao(o),
+  const n = (o) => {
+      const r = ao(o),
         a = St(i, 1.55),
         l = t
           ? [
@@ -393,7 +393,7 @@ function QR(i, e, t) {
               [0.169, 0.22, 2e3],
               [0.231, 0.12, 1400],
             ];
-      for (let [h, f, p] of l)
+      for (const [h, f, p] of l)
         Se(
           a,
           at(i, r, 0.09, 0.016, {
@@ -404,11 +404,11 @@ function QR(i, e, t) {
           f * Xt(r, 0.8, 1.1),
           i,
         );
-      let c = Qn(i, 1.5, r);
+      const c = Qn(i, 1.5, r);
       (di(c, "lp", Vo(3400, 380, 0.6), 0.6, i),
         tn(c, "hp", 130, 0.7, i),
         Se(a, lo(c, i, co(0.3, 0.05)), 0.03, 0.55, i));
-      let u = Qn(i, 1.2, r);
+      const u = Qn(i, 1.2, r);
       return (
         tn(u, "lp", 150, 0.7, i),
         Se(a, lo(u, i, co(0.26, 0.03)), 0.02, 0.9, i),
@@ -420,25 +420,25 @@ function QR(i, e, t) {
 }
 
 function* e8(i, e, t) {
-  let n = function* (o) {
-      let r = ao(o),
+  const n = function* (o) {
+      const r = ao(o),
         a = St(i, 2.3),
         l = Qn(i, 2.25, r);
       (di(l, "lp", Vo(2400, 260, 0.5), 0.7, i),
         Se(a, lo(l, i, co(0.42, 0.012)), 0.008, 0.6, i));
-      for (let [u, h] of [
+      for (const [u, h] of [
         [54, 1],
         [81, 0.8],
         [117, 0.6],
         [163, 0.45],
         [228, 0.3],
       ]) {
-        let f = Qn(i, 2.2, r);
+        const f = Qn(i, 2.2, r);
         (tn(f, "bp", u * (t ? 1.06 : 1), 9, i),
           Se(a, lo(f, i, co(0.5, 0.02)), 0.01, h * 2.4, i),
           yield);
       }
-      let c = t ? 0.051 : 0.044;
+      const c = t ? 0.051 : 0.044;
       for (let u = 1; u < 9; u++)
         Se(
           a,
@@ -457,7 +457,7 @@ function* e8(i, e, t) {
 }
 
 function t8(i, e) {
-  let t = St(i, 0.13);
+  const t = St(i, 0.13);
   return (
     Se(
       t,
@@ -514,21 +514,21 @@ function t8(i, e) {
 }
 
 function e_(i, e, t, n, s, o) {
-  let r = Qn(i, t, e);
+  const r = Qn(i, t, e);
   di(r, "bp", Vo(n, s), 1.6, i);
   let a = 0.5,
     l = 0.5;
   for (let c = 0; c < r.length; c++) {
     (c % Math.round(i / o) === 0 && (l = 0.25 + e() * 0.75),
       (a += (l - a) * 0.02));
-    let u = c / r.length;
+    const u = c / r.length;
     r[c] *= a * Math.sin(Math.PI * Math.pow(u, 0.7));
   }
   return r;
 }
 
 function n8(i, e) {
-  let t = St(i, 0.46);
+  const t = St(i, 0.46);
   return (
     Se(
       t,
@@ -596,7 +596,7 @@ function n8(i, e) {
 }
 
 function i8(i, e) {
-  let t = St(i, 0.5);
+  const t = St(i, 0.5);
   return (
     Se(t, e_(i, e, 0.14, 1250, 2900, 240), 0, 0.55, i),
     Se(
@@ -670,7 +670,7 @@ function i8(i, e) {
 }
 
 function s8(i, e) {
-  let t = St(i, 0.38);
+  const t = St(i, 0.38);
   (Se(
     t,
     dn(
@@ -696,7 +696,7 @@ function s8(i, e) {
       0.25,
       i,
     ));
-  let n = 0.03;
+  const n = 0.03;
   return (
     Se(
       t,
@@ -752,7 +752,7 @@ function o8(i, e, t) {
     r = 1,
     a = 2 + (t !== 1 ? 1 : 0);
   for (let l = 0; l < a; l++) {
-    let c = s * Xt(e, 0.96, 1.05);
+    const c = s * Xt(e, 0.96, 1.05);
     (Se(
       n,
       dn(
@@ -787,7 +787,7 @@ function o8(i, e, t) {
 }
 
 function r8(i, e, t) {
-  let n = St(i, 0.3),
+  const n = St(i, 0.3),
     s = [1, 1.07, 0.94, 1.03][t & 3];
   (Se(n, ei(i, 0.06, 112 * s, 58 * s, 0.018, 0.02, 0.002), 0, 0.75, i),
     Se(
@@ -821,7 +821,7 @@ function r8(i, e, t) {
 }
 
 function t_(i, e, t, n) {
-  let s = St(i, t),
+  const s = St(i, t),
     o = Qn(i, t * 0.9, e);
   (di(o, "bp", Vo(1500, 520), 0.8, i),
     Se(s, lo(o, i, co(0.085 * n, 0.007)), 0, 0.9, i),
@@ -835,9 +835,9 @@ function t_(i, e, t, n) {
       0.25,
       i,
     ));
-  let r = Math.round(5 * n);
+  const r = Math.round(5 * n);
   for (let a = 0; a < r; a++) {
-    let l = Xt(e, 500, 1700);
+    const l = Xt(e, 500, 1700);
     Se(
       s,
       jc(i, Xt(e, 0.008, 0.02), l, l * Xt(e, 1.3, 1.9)),
@@ -850,12 +850,12 @@ function t_(i, e, t, n) {
 }
 
 function a8(i, e, t) {
-  let n = t_(i, e, 0.46, 1 + t * 0.08);
+  const n = t_(i, e, 0.46, 1 + t * 0.08);
   return (Se(n, ei(i, 0.06, 100, 55, 0.02, 0.02, 0.002), 0, 0.5, i), n);
 }
 
 function l8(i, e, t) {
-  let n = St(i, 0.38),
+  const n = St(i, 0.38),
     s = [1, 1.08, 0.92][t % 3];
   return (
     Se(n, ei(i, 0.06, 120, 62, 0.018, 0.02, 0.002), 0, 0.6, i),
@@ -903,7 +903,7 @@ function l8(i, e, t) {
 }
 
 function c8(i, e) {
-  let t = St(i, 0.45);
+  const t = St(i, 0.45);
   (Se(t, ei(i, 0.14, 124, 44, 0.03, 0.045, 0.002), 0, 1, i),
     Se(
       t,
@@ -925,7 +925,7 @@ function c8(i, e) {
       0.16,
       i,
     ));
-  for (let n of [0.022, 0.05, 0.088])
+  for (const n of [0.022, 0.05, 0.088])
     Se(
       t,
       at(i, e, 0.012, 0.003, {
@@ -952,7 +952,7 @@ function c8(i, e) {
 }
 
 function u8(i, e) {
-  let t = St(i, 0.26);
+  const t = St(i, 0.26);
   return (
     Se(
       t,
@@ -982,7 +982,7 @@ function u8(i, e) {
 }
 
 function h8(i, e) {
-  let t = St(i, 0.5);
+  const t = St(i, 0.5);
   return (
     Se(t, ei(i, 0.25, 92, 38, 0.04, 0.06, 0.0015), 0, 1.1, i),
     Se(
@@ -1019,9 +1019,9 @@ function h8(i, e) {
 }
 
 function f8(i) {
-  let e = St(i, 2.4);
+  const e = St(i, 2.4);
   for (let t = 0; t < e.length; t++) {
-    let n = t / i;
+    const n = t / i;
     e[t] =
       (Math.sin(vt * 3150 * n) +
         0.7 * Math.sin(vt * 4013 * n + 1) +
@@ -1033,7 +1033,7 @@ function f8(i) {
 }
 
 function d8(i, e, t) {
-  let n = St(i, 0.5),
+  const n = St(i, 0.5),
     s = [640, 880, 745][t % 3] * Xt(e, 0.97, 1.03);
   return (
     Se(
@@ -1075,7 +1075,7 @@ function d8(i, e, t) {
 }
 
 function p8(i, e, t) {
-  let n = St(i, 0.36),
+  const n = St(i, 0.36),
     s = [1, 1.1, 0.9][t % 3];
   return (
     Se(
@@ -1124,7 +1124,7 @@ function p8(i, e, t) {
 }
 
 function m8(i, e, t) {
-  let n = St(i, 0.26),
+  const n = St(i, 0.26),
     s = t ? 1.14 : 1;
   return (
     Se(
@@ -1179,12 +1179,12 @@ function m8(i, e, t) {
 }
 
 function g8(i, e, t) {
-  let n = t_(i, e, 0.5, 0.8 + t * 0.2);
+  const n = t_(i, e, 0.5, 0.8 + t * 0.2);
   return (Se(n, jc(i, 0.035, 420, 1150), 0, 0.5, i), n);
 }
 
 function v8(i, e, t) {
-  let n = St(i, 0.3),
+  const n = St(i, 0.3),
     s = [1, 1.12, 0.9][t % 3];
   (Se(
     n,
@@ -1222,10 +1222,10 @@ function v8(i, e, t) {
       0.9,
       i,
     ));
-  let o = Qn(i, 0.06, e);
+  const o = Qn(i, 0.06, e);
   tn(o, "bp", 2400, 1, i);
   for (let r = 0; r < o.length; r++) {
-    let a = r / i;
+    const a = r / i;
     o[r] *= (Math.sin(vt * 118 * a) > 0.2 ? 1 : 0.1) * Math.exp(-a / 0.02);
   }
   return (
@@ -1247,7 +1247,7 @@ function v8(i, e, t) {
 }
 
 function x8(i, e) {
-  let t = St(i, 0.45);
+  const t = St(i, 0.45);
   Se(
     t,
     at(i, e, 0.01, 0.002, {
@@ -1258,7 +1258,7 @@ function x8(i, e) {
     i,
   );
   for (let n = 0; n < 9; n++) {
-    let s = Xt(e, 3200, 9500);
+    const s = Xt(e, 3200, 9500);
     Se(
       t,
       dn(
@@ -1285,7 +1285,7 @@ function y8(i, e, t) {
     r = 0,
     a = Qn(i, 0.75, e);
   for (let l = 0; l < n.length; l++) {
-    let c = l / i,
+    const c = l / i,
       u = o + (s - o) * Math.exp(-c / 0.16),
       h = 1 + 0.035 * Math.sin(vt * (18 + 30 * c) * c);
     ((r += (vt * u * h) / i),
@@ -1311,13 +1311,13 @@ function y8(i, e, t) {
 }
 
 function b8(i, e, t) {
-  let n = St(i, 0.3),
+  const n = St(i, 0.3),
     s = Qn(i, 0.28, e),
     o = [5200, 4300, 6100][t % 3],
     r = [1300, 1e3, 1700][t % 3];
   di(s, "bp", Vo(o, r, 0.8), 3.5, i);
   for (let l = 0; l < s.length; l++) {
-    let c = (l / i - 0.05) / (l / i < 0.05 ? 0.018 : 0.05);
+    const c = (l / i - 0.05) / (l / i < 0.05 ? 0.018 : 0.05);
     s[l] *= Math.exp(-c * c);
   }
   (Se(n, s, 0, 1, i),
@@ -1330,14 +1330,14 @@ function b8(i, e, t) {
       0.25,
       i,
     ));
-  let a = jc(i, 0.2, o * 0.5, r * 0.6);
+  const a = jc(i, 0.2, o * 0.5, r * 0.6);
   return (Se(n, a, 0, 0.03, i), n);
 }
 
-var Tv = (i, e) => Math.round(i * e) / e;
+const Tv = (i, e) => Math.round(i * e) / e;
 
 function* _8(i, e) {
-  let n = i * 2,
+  const n = i * 2,
     s = new Float32Array(n),
     o = [
       [184, 2.5],
@@ -1345,13 +1345,13 @@ function* _8(i, e) {
       [233, 2],
       [258.5, 4.5],
     ];
-  for (let [l, c] of o) {
-    let u = Tv(l, 2),
+  for (const [l, c] of o) {
+    const u = Tv(l, 2),
       h = Tv(c, 2),
       f = e() * vt,
       p = e() * vt;
     for (let d = 0; d < n; d++) {
-      let v = d / i,
+      const v = d / i,
         g = vt * u * v + f;
       s[d] +=
         (Math.sin(g) +
@@ -1364,7 +1364,7 @@ function* _8(i, e) {
     }
     yield;
   }
-  let r = Zc(
+  const r = Zc(
       i,
       2,
       e,
@@ -1380,7 +1380,7 @@ function* _8(i, e) {
 }
 
 function M8(i, e) {
-  let n = i * 2,
+  const n = i * 2,
     s = new Float32Array(n);
   for (let r = 0; r < n; r++) {
     let a = r / i,
@@ -1402,7 +1402,7 @@ function M8(i, e) {
       0.28),
       (s[r] = h));
   }
-  let o = Zc(
+  const o = Zc(
     i,
     2,
     e,
@@ -1417,10 +1417,10 @@ function M8(i, e) {
 }
 
 function w8(i, e) {
-  let n = i * 2,
+  const n = i * 2,
     s = new Float32Array(n);
   for (let r = 0; r < n; r++) {
-    let a = r / i,
+    const a = r / i,
       l = vt * 50 * a;
     s[r] =
       (Math.sin(l) * 0.5 +
@@ -1434,7 +1434,7 @@ function w8(i, e) {
       Math.sin(vt * 4100 * a) * 0.012 * (0.6 + 0.4 * Math.sin(vt * 1 * a)) +
       Math.sin(vt * 1250 * a + 0.6 * Math.sin(vt * 2 * a)) * 0.02;
   }
-  let o = Zc(i, 2, e, (r) => tn(r, "bp", 2100, 1.2, i), 0.25);
+  const o = Zc(i, 2, e, (r) => tn(r, "bp", 2100, 1.2, i), 0.25);
   for (let r = 0; r < n; r++)
     s[r] += o[r] * 0.16 * Math.pow(0.5 + 0.5 * Math.sin((vt * 100 * r) / i), 3);
   return s;
@@ -1453,12 +1453,12 @@ function E8(i, e, t) {
     1.1,
     i,
   );
-  let r = St(i, 0.12);
+  const r = St(i, 0.12);
   for (let a = 0; a < r.length; a++) {
-    let l = a / i,
+    const l = a / i,
       c = (380 + 620 * Math.exp(-l / 0.018)) * s;
     o += c / i;
-    let u = 2 * (o - Math.floor(o)) - 1;
+    const u = 2 * (o - Math.floor(o)) - 1;
     r[a] =
       (u + 0.5 * Math.sign(Math.sin(vt * o * 2.02))) * Math.exp(-l / 0.024);
   }
@@ -1506,7 +1506,7 @@ function E8(i, e, t) {
 }
 
 function S8(i, e, t) {
-  let n = St(i, 0.48),
+  const n = St(i, 0.48),
     s = t ? 0.94 : 1;
   return (
     Se(
@@ -1572,10 +1572,10 @@ function S8(i, e, t) {
 }
 
 function T8(i, e, t) {
-  let n = St(i, 0.42),
+  const n = St(i, 0.42),
     s = [1, 1.07, 0.93][t % 3];
   Se(n, jc(i, 0.035, 920 * s, 610 * s), 0, 0.06, i);
-  let o = 0.03;
+  const o = 0.03;
   return (
     Se(n, ei(i, 0.2, 84 * s, 41, 0.03, 0.05, 0.002), o, 1.1, i),
     Se(
@@ -1629,7 +1629,7 @@ function T8(i, e, t) {
 }
 
 function A8(i, e) {
-  let t = St(i, 1.5),
+  const t = St(i, 1.5),
     n = [0, 0, 0, 0];
   Se(
     t,
@@ -1640,7 +1640,7 @@ function A8(i, e) {
     0.9,
     i,
   );
-  let s = [184, 207, 233, 258];
+  const s = [184, 207, 233, 258];
   for (let a = 0; a < Math.round(1.1 * i); a++) {
     let l = a / i,
       c = Math.pow(0.16, l / 1) * (1 + 0.06 * Math.sin(vt * (9 - 5 * l) * l)),
@@ -1651,13 +1651,13 @@ function A8(i, e) {
           Math.sin(n[f]) +
           0.5 * Math.sin(2 * n[f]) +
           0.3 * Math.sin(3 * n[f])));
-    let h = 0.6 + 0.4 * Math.sign(Math.sin(vt * (26 - 16 * l) * l));
+    const h = 0.6 + 0.4 * Math.sign(Math.sin(vt * (26 - 16 * l) * l));
     t[a] += u * 0.16 * h * Math.exp(-l / 0.55) * (1 - Math.exp(-l / 0.01));
   }
-  let o = Qn(i, 1, e);
+  const o = Qn(i, 1, e);
   (di(o, "bp", Vo(3200, 500), 1, i),
     Se(t, lo(o, i, co(0.35, 0.01)), 0, 0.3, i));
-  let r = 0.72;
+  const r = 0.72;
   return (
     Se(
       t,
@@ -1724,7 +1724,7 @@ function R8(i, e) {
     s = 0,
     o = St(i, 1.3);
   for (let r = 0; r < o.length; r++) {
-    let a = r / i,
+    const a = r / i,
       l = 30 + 112 * Math.pow(1 - a / 1.3, 1.6);
     ((n += l / i),
       (s += (180 + 1050 * Math.exp(-a / 0.3)) / i),
@@ -1745,7 +1745,7 @@ function R8(i, e) {
       0.5,
       i,
     ));
-  for (let [r, a, l] of [
+  for (const [r, a, l] of [
     [0.62, 1, 1],
     [0.84, 0.75, 1.22],
     [0.98, 0.5, 0.86],
@@ -1803,13 +1803,13 @@ function C8(i, e, t) {
     o = s * 1.4142,
     r = 0,
     a = (l, c, u, h) => {
-      let f = Math.round(c * i),
+      const f = Math.round(c * i),
         p = Math.round(l * i);
       for (let d = 0; d < f; d++) {
-        let v = d / f,
+        const v = d / f,
           g = d / i;
         r += (vt * u * (1 + h * v)) / i;
-        let x = Math.sin(
+        const x = Math.sin(
           r + 1.6 * Math.sin(r * 0.25) + 0.4 * Math.sin(vt * 71 * g),
         );
         n[p + d] +=
@@ -1843,12 +1843,12 @@ function P8(i, e, t) {
     r = 0,
     a = 0;
   for (let c = 0; c < s; c++) {
-    let u = c / i,
+    const u = c / i,
       h = Math.min(1, u / o),
       f = Math.pow(h, 1.4) * (u < o ? 1 : Math.exp(-(u - o) / 0.008));
     if (t) {
       ((r += (170 + 380 * h * h) / i), (a += (680 + 900 * h) / i));
-      let p = 2 * (r - Math.floor(r)) - 1;
+      const p = 2 * (r - Math.floor(r)) - 1;
       n[c] =
         (p * (0.7 + 0.3 * Math.sin(vt * 38 * u)) + 0.35 * Math.sin(vt * a)) * f;
     } else
@@ -1862,9 +1862,9 @@ function P8(i, e, t) {
           (0.8 + 0.2 * Math.sin(vt * (20 + 60 * h) * u))));
   }
   (tn(n, "lp", t ? 2600 : 7e3, 0.7, i), tn(n, "hp", t ? 120 : 400, 0.7, i));
-  let l = t ? 7 : 5;
+  const l = t ? 7 : 5;
   for (let c = 0; c < l; c++) {
-    let u = o * Math.sqrt(c / l);
+    const u = o * Math.sqrt(c / l);
     Se(
       n,
       dn(
@@ -1885,7 +1885,7 @@ function P8(i, e, t) {
 }
 
 function I8(i, e, t) {
-  let n = St(i, 3),
+  const n = St(i, 3),
     s = t ? 0.9 : 1;
   (Se(
     n,
@@ -1897,10 +1897,10 @@ function I8(i, e, t) {
     i,
   ),
     Se(n, ei(i, 1.6, 96 * s, 27, 0.16, 0.36, 0.001), 0, 0.85, i));
-  let o = Qn(i, 1.6, e);
+  const o = Qn(i, 1.6, e);
   (di(o, "lp", Vo(2800, 260, 0.5), 0.7, i),
     Se(n, lo(o, i, co(0.26, 0.002)), 0, 3.2, i));
-  let r = Qn(i, 2.6, e);
+  const r = Qn(i, 2.6, e);
   (tn(r, "lp", 120, 0.7, i),
     Se(n, lo(r, i, co(0.7, 0.03)), 0, 2.2, i),
     Se(
@@ -1928,7 +1928,7 @@ function I8(i, e, t) {
       i,
     ));
   for (let a = 0; a < 7; a++) {
-    let l = Xt(e, 900, 3600);
+    const l = Xt(e, 900, 3600);
     Se(
       n,
       dn(
@@ -1949,7 +1949,7 @@ function I8(i, e, t) {
 }
 
 function z8(i, e) {
-  let t = St(i, 1.7);
+  const t = St(i, 1.7);
   Se(
     t,
     at(i, e, 0.01, 0.002, {
@@ -1959,11 +1959,11 @@ function z8(i, e) {
     1,
     i,
   );
-  let n = Qn(i, 0.5, e);
+  const n = Qn(i, 0.5, e);
   tn(n, "bp", 3e3, 0.8, i);
   let s = 1;
   for (let l = 0; l < n.length; l++) {
-    let c = l / i;
+    const c = l / i;
     (l % 220 === 0 && (s = e() < 0.55 + 0.4 * (1 - c / 0.5) ? 1 : 0),
       (n[l] =
         (n[l] * (Math.sin(vt * 100 * c) > -0.2 ? 1 : 0.15) +
@@ -1976,7 +1976,7 @@ function z8(i, e) {
     r = 0,
     a = 0;
   for (let l = 0; l < o.length; l++) {
-    let c = l / i,
+    const c = l / i,
       u = Math.pow(0.22, c / 1.2);
     ((r += (vt * 100 * u) / i),
       (a += (vt * (150 + 1900 * Math.pow(1 - c / 1.25, 2.2))) / i),
@@ -1998,23 +1998,23 @@ function z8(i, e) {
 }
 
 function* D8(i, e, t) {
-  let n = St(i, 6.5),
+  const n = St(i, 6.5),
     s = Qn(i, 6.4, e);
   (yield, di(s, "lp", Vo(t ? 520 : 380, 70, 0.6), 0.7, i), yield);
-  let o = [];
+  const o = [];
   for (let a = 0; a < 9; a++)
     o.push([Xt(e, 0.05, 3.6), Xt(e, 0.12, 0.5), Xt(e, 0.4, 1)]);
   for (let a = 0; a < s.length; a++) {
     let l = a / i,
       c = 0;
-    for (let [u, h, f] of o) {
-      let p = (l - u) / h;
+    for (const [u, h, f] of o) {
+      const p = (l - u) / h;
       c += f * Math.exp(-p * p);
     }
     s[a] *= (0.25 + c) * Math.exp(-l / 1.9) * (1 - Math.exp(-l / 0.05));
   }
   (Se(n, s, 0, 1, i), yield);
-  let r = Qn(i, 6, e);
+  const r = Qn(i, 6, e);
   return (
     tn(r, "bp", 48, 1.2, i),
     Se(n, lo(r, i, co(2, 0.2)), 0.05, 3, i),
@@ -2033,10 +2033,10 @@ function* D8(i, e, t) {
   );
 }
 
-var jb = [0, 1, 0.435, 0.268, 0.19, 0.145, 0.116, 0.097];
+const jb = [0, 1, 0.435, 0.268, 0.19, 0.145, 0.116, 0.097];
 
 function L8(i, e) {
-  let t = St(i, 5),
+  const t = St(i, 5),
     n = t.length;
   for (let s = 0; s < n; s++) {
     let o = s / i,
@@ -2066,10 +2066,10 @@ function k8(i, e, t) {
       u = (t ? 1250 : 1550) * (1 - r * 0.04),
       h = 0;
     for (let f = 0; f < l && c + f < n.length; f++) {
-      let p = f / l,
+      const p = f / l,
         d = u * (1 + 0.55 * Math.sin(Math.PI * Math.pow(p, 0.6)) - 0.25 * p);
       h += (vt * d) / i;
-      let v = 1 + 0.3 * Math.sin((vt * 63 * f) / i);
+      const v = 1 + 0.3 * Math.sin((vt * 63 * f) / i);
       n[c + f] +=
         (Math.sin(h) +
           0.6 * Math.sin(2 * h + 0.5) +
@@ -2122,7 +2122,7 @@ function F8(i, e, t) {
 }
 
 function U8(i, e) {
-  let t = St(i, 2.8),
+  const t = St(i, 2.8),
     n = St(i, 2.2);
   return (
     Se(
@@ -2161,7 +2161,7 @@ function U8(i, e) {
 }
 
 function N8(i, e) {
-  let t = St(i, 0.09);
+  const t = St(i, 0.09);
   return (
     Se(
       t,
@@ -2193,7 +2193,7 @@ function N8(i, e) {
 }
 
 function B8(i, e) {
-  let t = St(i, 0.06);
+  const t = St(i, 0.06);
   return (
     Se(
       t,
@@ -2215,12 +2215,12 @@ function B8(i, e) {
 }
 
 function* O8(i, e) {
-  let n = function* (s) {
-    let o = Zc(i, 6, s, (u) => {
+  const n = function* (s) {
+    const o = Zc(i, 6, s, (u) => {
       (tn(u, "hp", 900, 0.6, i), tn(u, "lp", 8500, 0.6, i));
     });
     yield;
-    let r = Zc(i, 6, s, (u) => {
+    const r = Zc(i, 6, s, (u) => {
         tn(u, "bp", 420, 0.5, i);
       }),
       a = o.length,
@@ -2236,7 +2236,7 @@ function* O8(i, e) {
     }
     (yield, di(c, "hp", () => 2200, 0.7, i, 2), yield);
     for (let u = 0; u < 30; u++) {
-      let h = Xt(s, 700, 2100);
+      const h = Xt(s, 700, 2100);
       Us(
         c,
         jc(i, Xt(s, 0.008, 0.02), h, h * 1.7),
@@ -2255,29 +2255,29 @@ function* O8(i, e) {
 }
 
 function* H8(i, e) {
-  let n = function* (s) {
-    let o = Zc(i, 6, s, (c) => {
+  const n = function* (s) {
+    const o = Zc(i, 6, s, (c) => {
         (tn(c, "lp", 1300, 0.6, i), tn(c, "hp", 110, 0.7, i));
       }),
       r = o.length,
       a = new Float32Array(r);
     for (let c = 0; c < 1560; c++)
       a[Math.floor(s() * r)] += (s() * 2 - 1) * (0.2 + Math.pow(s(), 4) * 3);
-    let l = Q1(r, [o, 0.8]);
-    for (let [c, u, h] of [
+    const l = Q1(r, [o, 0.8]);
+    for (const [c, u, h] of [
       [1820, 14, 1],
       [2740, 16, 0.8],
       [4150, 18, 0.6],
       [6200, 14, 0.35],
       [940, 8, 0.7],
     ]) {
-      let f = Float32Array.from(a);
+      const f = Float32Array.from(a);
       di(f, "bp", () => c, u, i, 2);
       for (let p = 0; p < r; p++) l[p] += f[p] * h * 5;
       yield;
     }
     for (let c = 0; c < 4; c++) {
-      let u = Xt(s, 900, 1600);
+      const u = Xt(s, 900, 1600);
       Us(l, jc(i, 0.014, u, u * 1.8), s() * 6, 0.25, i);
     }
     return l;
@@ -2289,13 +2289,13 @@ function* H8(i, e) {
 }
 
 function V8(i, e) {
-  let s = Qn(i, 8.5, e),
+  const s = Qn(i, 8.5, e),
     o = Float32Array.from(s);
   (di(
     s,
     "bp",
     (r) => {
-      let a = r * 8.5;
+      const a = r * 8.5;
       return (
         380 + 190 * Math.sin((vt * a) / 8) + 90 * Math.sin((vt * a) / 2.667 + 1)
       );
@@ -2307,14 +2307,14 @@ function V8(i, e) {
       o,
       "bp",
       (r) => {
-        let a = r * 8.5;
+        const a = r * 8.5;
         return 1350 + 260 * Math.sin((vt * a) / 4 + 2);
       },
       9,
       i,
     ));
   for (let r = 0; r < s.length; r++) {
-    let a = r / i;
+    const a = r / i;
     s[r] =
       s[r] * (0.7 + 0.3 * Math.sin((vt * a) / 8 + 0.5)) +
       o[r] * 0.22 * Math.pow(0.5 + 0.5 * Math.sin((vt * a) / 4 + 1), 2);
@@ -2323,7 +2323,7 @@ function V8(i, e) {
 }
 
 function* W8(i, e) {
-  let s = Qn(i, 8.5, e),
+  const s = Qn(i, 8.5, e),
     o = Qn(i, 8 + 0.5, e),
     r = Qn(i, 8 + 0.5, e);
   (yield,
@@ -2333,7 +2333,7 @@ function* W8(i, e) {
     tn(r, "bp", 520, 1.2, i),
     yield);
   for (let a = 0; a < s.length; a++) {
-    let l = a / i,
+    const l = a / i,
       c = (l % 4) / 4,
       u = Math.pow(0.5 - 0.5 * Math.cos(vt * c), 1.5),
       h = Math.exp(-Math.pow((c - 0.5) / 0.05, 2)),

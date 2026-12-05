@@ -1,7 +1,7 @@
 // World dimensions, lighting, player dimensions and quality presets.
 import { Color, Vector3 } from "../vendor/three-r180.js";
 
-var WORLD_BOUNDS = {
+const WORLD_BOUNDS = {
   min: new Vector3(-40, 0, -30),
   max: new Vector3(40, 30, 30),
   groundY: 0,
@@ -14,7 +14,7 @@ var WORLD_BOUNDS = {
 // uniforms keep the uSun* names, but the key light is the moon now.
 // The moon sits low over the canal mouth, ahead and a little to the right of
 // the spawn view, so wet paving and the canal carry its reflection.
-var SUN_LIGHT = {
+const SUN_LIGHT = {
   // 32° over the canal. At the old 19° every roof slope was edge-on to the key
   // light and read as a flat black plane with a bright ridge line.
   dir: new Vector3(0.60, 0.62, 0.50).normalize(),
@@ -24,14 +24,14 @@ var SUN_LIGHT = {
 
 // Blue hour over the water town: deep indigo above, steel-blue haze at the
 // waterline with a faint warm lift from the lanterns.
-var SKY_COLORS = {
+const SKY_COLORS = {
   zenith: new Color(0.030, 0.052, 0.090),
   horizon: new Color(0.315, 0.395, 0.480),
   horizonAway: new Color(0.080, 0.105, 0.140),
   fog: new Color(0.045, 0.060, 0.078),
 };
 
-var PLAYER_DIMENSIONS = {
+const PLAYER_DIMENSIONS = {
   eye: 1.68,
   crouchEye: 1.05,
   radius: 0.32,
@@ -40,11 +40,11 @@ var PLAYER_DIMENSIONS = {
   viewFov: 54,
 };
 
-var vf = 0;
+const vf = 0;
 
-var zc = 1;
+const zc = 1;
 
-var QUALITY_PRESETS = {
+const QUALITY_PRESETS = {
   // "test" 改成低配机档：给集显/笔记本用的最低可玩配置。
   // 关键是把渲染分辨率降到 0.6（填充率是这类机器的瓶颈），
   // 再关掉 bloom / AO / 平面反射，雨量减半。

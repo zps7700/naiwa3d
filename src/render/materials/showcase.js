@@ -5,7 +5,7 @@ import {
   SphereGeometry,
 } from "../../vendor/three-r180.js";
 
-var _A = new Set([
+const _A = new Set([
   "gunmetal",
   "anodized_black",
   "polymer_black",
@@ -18,7 +18,7 @@ var _A = new Set([
 ]);
 
 function MA(i) {
-  let e = new SphereGeometry(i, 48, 32),
+  const e = new SphereGeometry(i, 48, 32),
     t = e.attributes.uv;
   for (let n = 0; n < t.count; n++)
     t.setXY(n, t.getX(n) * 2 * Math.PI * i, t.getY(n) * Math.PI * i);
@@ -26,17 +26,17 @@ function MA(i) {
 }
 
 function c1(i, e) {
-  let t = new PlaneGeometry(i, e),
+  const t = new PlaneGeometry(i, e),
     n = t.attributes.uv;
   for (let s = 0; s < n.count; s++) n.setXY(s, n.getX(s) * i, n.getY(s) * e);
   return t;
 }
 
 function showcaseMaterials(context) {
-  let e = context.mats,
+  const e = context.mats,
     t = new Group();
   context.scene.add(t);
-  let n = context.params.only
+  const n = context.params.only
       ? String(context.params.only).split(",").filter(Boolean)
       : null,
     s = !n || n.includes("decals"),
@@ -48,7 +48,7 @@ function showcaseMaterials(context) {
     u = c1(1.5, 1.5),
     h = c1(1.5, 1.5).rotateX(-Math.PI / 2),
     f = (g, x, y, b, m) => {
-      let A = new Mesh(g, x);
+      const A = new Mesh(g, x);
       return (
         A.position.set(y, b, m),
         (A.castShadow = A.receiveShadow = !0),
@@ -57,7 +57,7 @@ function showcaseMaterials(context) {
       );
     };
   o.forEach((g, x) => {
-    let y = ((x % r) - (r - 1) / 2) * a,
+    const y = ((x % r) - (r - 1) / 2) * a,
       b = -Math.floor(x / r) * l,
       m = e.get(
         g,
@@ -90,7 +90,7 @@ function showcaseMaterials(context) {
       : ((p = [0, 9.5, 12]), (d = [0, 0, -7])),
     s)
   ) {
-    let g = n && !o.length ? 0 : v / 2 + 5.5,
+    const g = n && !o.length ? 0 : v / 2 + 5.5,
       x = 8.4,
       y = 3.3,
       b = f(c1(x, y), e.get("paint_blue"), g, y / 2, -1),
@@ -101,10 +101,10 @@ function showcaseMaterials(context) {
       M = y - 0.75,
       E = 0.62,
       w = (z, H, O) => {
-        let q = H * z.aspect;
+        const q = H * z.aspect;
         if (_ + q > x * 1.5 - 0.2) return;
         _ < x / 2 && _ + q > x / 2 - 0.15 && (_ = x / 2 + 0.25);
-        let U = new Mesh(new PlaneGeometry(q, H), z.material);
+        const U = new Mesh(new PlaneGeometry(q, H), z.material);
         (U.position.set(g + _ + q / 2, M + H / 2, -0.996),
           (U.renderOrder = 2),
           t.add(U),

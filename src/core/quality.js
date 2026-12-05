@@ -15,16 +15,16 @@ function chooseQuality(i) {
     };
   let t = "";
   try {
-    let s = document.createElement("canvas"),
+    const s = document.createElement("canvas"),
       o = s.getContext("webgl2") || s.getContext("webgl");
     if (o) {
-      let r = o.getExtension("WEBGL_debug_renderer_info");
+      const r = o.getExtension("WEBGL_debug_renderer_info");
       t = String(
         r
           ? o.getParameter(r.UNMASKED_RENDERER_WEBGL)
           : o.getParameter(o.RENDERER),
       );
-      let a = o.getExtension("WEBGL_lose_context");
+      const a = o.getExtension("WEBGL_lose_context");
       a && a.loseContext();
     }
   } catch {}

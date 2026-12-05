@@ -12,7 +12,7 @@ import { Cb, Li, N1, Pb, Rb, U1 } from "./geometry.js";
 import { Ib, zb } from "./asphalt.js";
 import { Lb, Nb, kb } from "./water.js";
 
-var groundShowcaseModule = {};
+const groundShowcaseModule = {};
 
 defineModuleExports(groundShowcaseModule, {
   create: () => createGround,
@@ -20,7 +20,7 @@ defineModuleExports(groundShowcaseModule, {
 });
 
 async function createGround(context) {
-  let e = (context.quality.tex || 512) >= 1024,
+  const e = (context.quality.tex || 512) >= 1024,
     t = Math.min(
       8,
       context.renderer.capabilities.getMaxAnisotropy
@@ -49,10 +49,10 @@ async function createGround(context) {
         new Promise((M) => setTimeout(M, 350)),
       ]));
   } catch {}
-  let h = Pb(e ? 2048 : 1024, t),
+  const h = Pb(e ? 2048 : 1024, t),
     f = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   f.needsUpdate = !0;
-  let p = {
+  const p = {
       mask: o,
       detail: c,
       detailN: u,
@@ -61,19 +61,19 @@ async function createGround(context) {
     },
     d = new Group();
   d.name = "ground";
-  let v = Ib(context, p),
+  const v = Ib(context, p),
     g = kb(context, p),
     x = Nb(context, p);
   (d.add(v.mesh, g.mesh, g.skirt, x.rain, x.splash), context.scene.add(d));
-  let y = zb(context, v.uniforms, [v.mesh, g.mesh, x.rain, x.splash]);
+  const y = zb(context, v.uniforms, [v.mesh, g.mesh, x.rain, x.splash]);
   context.render &&
     context.render.addPrePass &&
     context.render.addPrePass(y.pass);
   let b = (M, E) => {
-      let w = context.level && context.level.interiorBoxes;
+      const w = context.level && context.level.interiorBoxes;
       if (!w) return !1;
       for (let S = 0; S < w.length; S++) {
-        let z = w[S];
+        const z = w[S];
         if (
           z &&
           z.min &&
@@ -111,9 +111,9 @@ async function createGround(context) {
         if (M > WORLD_BOUNDS.quayX) return 1;
         if (b(M, E)) return 0.12;
         if (!m(M, E)) return 0.6;
-        let w = 0.5 - U1(s, n, M, E, 0);
+        const w = 0.5 - U1(s, n, M, E, 0);
         if (w > 0.015) return 1;
-        let S = MathUtils.smoothstep,
+        const S = MathUtils.smoothstep,
           z = S(w, -0.11, 0),
           H = S(w, -0.65, -0.02),
           O = 1 - S(U1(s, n, M, E, 1) + H * 0.55, 0.2, 0.42);
@@ -143,7 +143,7 @@ async function createGround(context) {
 }
 
 async function showcaseGround(context) {
-  let e = context.scene.children.find(
+  const e = context.scene.children.find(
     (o) =>
       o.isMesh &&
       o.geometry &&
@@ -153,9 +153,9 @@ async function showcaseGround(context) {
   );
   (e && context.scene.remove(e),
     (context.ground = await createGround(context)));
-  let t = new Group(),
+  const t = new Group(),
     n = (o, r, a, l, c, u = 0) => {
-      let h = new Mesh(o, r);
+      const h = new Mesh(o, r);
       return (
         h.position.set(a, l, c),
         (h.rotation.y = u),

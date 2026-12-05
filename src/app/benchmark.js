@@ -1,14 +1,14 @@
 import { Vector2, Vector3 } from "../vendor/three-r180.js";
 
 function enableBenchmark(context) {
-  let e = document.createElement("pre");
+  const e = document.createElement("pre");
   ((e.id = "bench"),
     (e.style.cssText =
       'position:absolute;left:12px;top:12px;z-index:90;margin:0;padding:10px 12px;font:12px/1.45 "IBM Plex Mono",ui-monospace,monospace;color:#d8f0d0;background:rgba(0,0,0,.72);white-space:pre-wrap;max-width:min(560px,90vw);pointer-events:none'),
     document.getElementById("app").appendChild(e));
   let t = "unknown";
   try {
-    let f = context.renderer.getContext(),
+    const f = context.renderer.getContext(),
       p = f.getExtension("WEBGL_debug_renderer_info");
     t = p
       ? f.getParameter(p.UNMASKED_RENDERER_WEBGL)
@@ -39,7 +39,7 @@ function enableBenchmark(context) {
     (context.bench = {
       frame(f) {
         o += f;
-        let p = ((o / a) % 1) * (n.length - 1),
+        const p = ((o / a) % 1) * (n.length - 1),
           d = Math.min(n.length - 2, Math.floor(p)),
           v = p - d,
           g = v * v * (3 - 2 * v);
@@ -55,7 +55,7 @@ function enableBenchmark(context) {
           o - r > 1 && s.length > 10)
         ) {
           r = o;
-          let x = s.slice().sort((M, E) => M - E),
+          const x = s.slice().sort((M, E) => M - E),
             y = x.reduce((M, E) => M + E, 0) / x.length,
             b = x[Math.floor(x.length * 0.99)],
             m = x[x.length >> 1],

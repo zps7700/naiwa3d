@@ -176,7 +176,7 @@ export function doorSet(t, F, o) {
     // 0.042 一颗在 2 m 外读成一片黄条，收到 0.03 才像钉帽。
     for (let r = 0; r < 3; r++)
       for (let c = 0; c < 5; c++) {
-        let sx2 = lwv * 0.24 + (lwv * 0.52 * c) / 4;
+        const sx2 = lwv * 0.24 + (lwv * 0.52 * c) / 4;
         add("lamp_gold", 0.03, 0.03, 0.022, sx2, hh * (0.105 + r * 0.095), 0.035);
       }
     add(deep, lwv - 0.13, 0.07, dr * 0.6, lwv / 2, hh * 0.512, 0.016);
@@ -488,7 +488,7 @@ export function stairFlight(t, F, o) {
   // 物理注册必须走 F.world()：几何是 localFrame 里的局部坐标，
   // 早先把局部数字直接喂给 addRamp/col，斜面就被扔到关卡原点附近的街面上，
   // 楼梯看得见却踩不上去（"根本上不去"的真因）。
-  let a = F.world(...L(u0, v0 - w / 2)),
+  const a = F.world(...L(u0, v0 - w / 2)),
     b = F.world(...L(u0 + dir * run * steps, v0 + w / 2));
   t.G.physics.addRamp(
     Math.min(a[0], b[0]),

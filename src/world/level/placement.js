@@ -14,12 +14,12 @@ import {
 import { no } from "./buildings.js";
 
 function Hc(i, e, t, n, s = 0) {
-  let o = new Group();
+  const o = new Group();
   return (o.position.set(e, s, t), (o.rotation.y = n), i.staticRoot.add(o), o);
 }
 
 function Rn(i, e, t, n, s, o, r, a, l, c = 0, u = null) {
-  let h = createMesh(
+  const h = createMesh(
     c ? beveledBoxGeometry(n, s, o, c) : boxGeometry(n, s, o),
     typeof t == "string" ? i.M(t) : t,
   );
@@ -32,7 +32,7 @@ function Rn(i, e, t, n, s, o, r, a, l, c = 0, u = null) {
 }
 
 function ov(i, e, t, n, s, o, r, a, l = null, c = 8) {
-  let u = createMesh(
+  const u = createMesh(
     cylinderGeometry(n, n, s, c),
     typeof t == "string" ? i.M(t) : t,
   );
@@ -45,7 +45,7 @@ function ov(i, e, t, n, s, o, r, a, l = null, c = 8) {
 }
 
 function rv(i, e, t, n, s, o, r, a = "metal", l = 0) {
-  let c = Math.abs(Math.cos(n)),
+  const c = Math.abs(Math.cos(n)),
     u = Math.abs(Math.sin(n)),
     h = Math.abs(Math.sin(2 * n)) > 0.2 ? 0.9 : 1,
     f = ((s * c + o * u) / 2) * h,
@@ -54,16 +54,16 @@ function rv(i, e, t, n, s, o, r, a = "metal", l = 0) {
 }
 
 function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
-  let r = Hc(i, e, t, n),
+  const r = Hc(i, e, t, n),
     a = 2.2,
     l = 1.2,
     c = 1.25,
     u = i.M(s),
     h = i.M("steel_dark");
   Rn(i, r, h, a, 0.05, l, 0, 0.13, 0);
-  for (let d of [-1, 1]) Rn(i, r, u, 0.1, 0.1, l, d * (a / 2 - 0.25), 0.05, 0);
-  for (let d of [-1, 1])
-    for (let v of [-1, 1])
+  for (const d of [-1, 1]) Rn(i, r, u, 0.1, 0.1, l, d * (a / 2 - 0.25), 0.05, 0);
+  for (const d of [-1, 1])
+    for (const v of [-1, 1])
       Rn(
         i,
         r,
@@ -76,7 +76,7 @@ function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
         v * (l / 2 - 0.035),
         0.008,
       );
-  for (let d of [-1, 1])
+  for (const d of [-1, 1])
     (Rn(i, r, u, a, 0.06, 0.06, 0, c - 0.03, d * (l / 2 - 0.03), 0.008),
       Rn(i, r, u, a, 0.05, 0.05, 0, 0.62, d * (l / 2 - 0.03)),
       Rn(
@@ -90,7 +90,7 @@ function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
         0.15 + (c - 0.25) / 2,
         d * (l / 2 - 0.035),
       ));
-  for (let d of [-1, 1])
+  for (const d of [-1, 1])
     (Rn(i, r, u, 0.06, 0.06, l, d * (a / 2 - 0.03), c - 0.03, 0, 0.008),
       Rn(
         i,
@@ -103,10 +103,10 @@ function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
         0.15 + (c - 0.25) / 2,
         0,
       ));
-  let f = i.M("steel_worn"),
+  const f = i.M("steel_worn"),
     p = i.M("steel_rust");
   for (let d = 0; d < 14; d++) {
-    let v = (d * 0.618 + o * 0.37) % 1,
+    const v = (d * 0.618 + o * 0.37) % 1,
       g = (d * 0.414 + o * 0.11) % 1,
       x = 1.5 + g * 0.9;
     ov(
@@ -123,7 +123,7 @@ function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
     );
   }
   for (let d = 0; d < 6; d++) {
-    let v = (d * 0.37 + o * 0.2) % 1;
+    const v = (d * 0.37 + o * 0.2) % 1;
     ov(
       i,
       r,
@@ -141,14 +141,14 @@ function Ka(i, e, t, n = 0, s = "paint_blue", o = 1) {
 }
 
 function Qa(i, e, t, n = 0, s = "paint_red") {
-  let o = Hc(i, e, t, n),
+  const o = Hc(i, e, t, n),
     r = 1.1,
     a = 0.8,
     l = 0.75,
     c = i.M(s);
-  for (let h of [-1, 1]) Rn(i, o, c, 0.09, 0.1, a, h * 0.36, 0.05, 0);
+  for (const h of [-1, 1]) Rn(i, o, c, 0.09, 0.1, a, h * 0.36, 0.05, 0);
   Rn(i, o, c, r, 0.04, a, 0, 0.12, 0);
-  for (let h of [-1, 1])
+  for (const h of [-1, 1])
     Rn(
       i,
       o,
@@ -161,7 +161,7 @@ function Qa(i, e, t, n = 0, s = "paint_red") {
       h * (a / 2 - 0.015),
       0.006,
     );
-  for (let h of [-1, 1])
+  for (const h of [-1, 1])
     Rn(
       i,
       o,
@@ -174,8 +174,8 @@ function Qa(i, e, t, n = 0, s = "paint_red") {
       0,
       0.006,
     );
-  for (let h of [-1, 1])
-    for (let f of [-1, 1])
+  for (const h of [-1, 1])
+    for (const f of [-1, 1])
       Rn(
         i,
         o,
@@ -189,9 +189,9 @@ function Qa(i, e, t, n = 0, s = "paint_red") {
         0.01,
       );
   Rn(i, o, i.M("steel_dark"), r - 0.08, 0.04, a - 0.08, 0, l - 0.22, 0);
-  let u = i.M("steel_worn");
+  const u = i.M("steel_worn");
   for (let h = 0; h < 12; h++) {
-    let f = (h * 0.618) % 1,
+    const f = (h * 0.618) % 1,
       p = (h * 0.37) % 1;
     Rn(
       i,
@@ -211,13 +211,13 @@ function Qa(i, e, t, n = 0, s = "paint_red") {
 }
 
 function Ef(i, e, t, n = 0, s = 9) {
-  let o = Hc(i, e, t, n),
+  const o = Hc(i, e, t, n),
     r = i.M("steel_worn"),
     a = i.M("steel_rust");
-  for (let l of [-1.1, 1.1])
+  for (const l of [-1.1, 1.1])
     Rn(i, o, "wood_dark", 0.1, 0.08, 0.7, l, 0.04, 0, 0.008);
   for (let l = 0; l < s; l++) {
-    let c = l < 5 ? 0 : 1,
+    const c = l < 5 ? 0 : 1,
       u = c ? l - 5 : l;
     ov(
       i,
@@ -238,7 +238,7 @@ function Ef(i, e, t, n = 0, s = 9) {
 }
 
 function e0(i, e, t, n = 0) {
-  let s = Hc(i, e, t, n),
+  const s = Hc(i, e, t, n),
     o = new Shape();
   (o.moveTo(-0.16, 0),
     o.lineTo(0.16, 0),
@@ -246,7 +246,7 @@ function e0(i, e, t, n = 0) {
     o.lineTo(-0.1, 0.19),
     o.lineTo(-0.16, 0.19),
     o.closePath());
-  let r = new ExtrudeGeometry(o, {
+  const r = new ExtrudeGeometry(o, {
     depth: 0.2,
     bevelEnabled: !1,
   });
@@ -259,18 +259,18 @@ function e0(i, e, t, n = 0) {
 }
 
 function Sf(i, e, t, n, s = "x-", o = 3.2) {
-  let r = s[0] === "x";
+  const r = s[0] === "x";
   (i.cyl("steel_galv", 0.045, o, e, o / 2, t, {
     seg: 8,
   }),
     i.box("steel_dark", 0.3, 0.02, 0.3, e, 0.01, t));
-  let a = 1.1,
+  const a = 1.1,
     l = 0.62,
     c = 0.03;
   i.box("paint_yellow", r ? c : a, l, r ? a : c, e, o - l / 2 - 0.05, t, {
     bevel: 0.01,
   });
-  let u = s[1] === "+" ? 1 : -1,
+  const u = s[1] === "+" ? 1 : -1,
     h = r ? e + u * (c / 2 + 0.003) : e,
     f = r ? t : t + u * (c / 2 + 0.003);
   (i.label(n, 0.4, h, o - l / 2 - 0.05, f, s, {
@@ -284,9 +284,9 @@ function Sf(i, e, t, n, s = "x-", o = 3.2) {
 }
 
 function av(i, e, t, n = 2, s = !0, o = 0.02) {
-  let u = ["paint_grey", "paint_teal", "paint_grey", "steel_rust"];
+  const u = ["paint_grey", "paint_teal", "paint_grey", "steel_rust"];
   for (let d = 0; d < n; d++) {
-    let v = Hc(
+    const v = Hc(
         i,
         e + (d ? 0.12 * Math.sin(d * 2.1) : 0),
         t + (d ? 0.18 * Math.cos(d * 1.7) : 0),
@@ -294,15 +294,15 @@ function av(i, e, t, n = 2, s = !0, o = 0.02) {
         0,
       ),
       g = 0.1 + d * (0.5 + 0.1);
-    for (let y of [-3.6, 0, 3.6])
+    for (const y of [-3.6, 0, 3.6])
       Rn(i, v, "wood_dark", 0.14, 0.1, 4.2 - 0.2, y, g - 0.1 / 2, 0, 0.01);
-    let x = i.M(u[d % u.length]);
+    const x = i.M(u[d % u.length]);
     (Rn(i, v, x, 10.4, 0.5 - 0.08, 4.2, 0, g + (0.5 - 0.08) / 2, 0, 0.03),
       Rn(i, v, x, 10.4 - 0.5, 0.08, 4.2 - 0.5, 0, g + 0.5 - 0.04, 0, 0.02));
-    for (let y of [-1.4, -0.7, 0, 0.7, 1.4])
+    for (const y of [-1.4, -0.7, 0, 0.7, 1.4])
       Rn(i, v, x, 10.4 - 0.9, 0.05, 0.09, 0, g + 0.5 + 0.02, y, 0.01);
-    for (let y of [-1, 1])
-      for (let b of [-1, 1])
+    for (const y of [-1, 1])
+      for (const b of [-1, 1])
         (Rn(
           i,
           v,
@@ -326,7 +326,7 @@ function av(i, e, t, n = 2, s = !0, o = 0.02) {
             g + (0.5 - 0.08) / 2,
             b * (4.2 / 2 + 0.006),
           ));
-    for (let y of [-1, 1])
+    for (const y of [-1, 1])
       Rn(
         i,
         v,
@@ -339,7 +339,7 @@ function av(i, e, t, n = 2, s = !0, o = 0.02) {
         0,
       );
   }
-  let h = 0.1 + n * (0.5 + 0.1),
+  const h = 0.1 + n * (0.5 + 0.1),
     f = (s ? 4.2 : 10.4) / 2 + 0.05,
     p = (s ? 10.4 : 4.2) / 2 + 0.05;
   return (
@@ -350,21 +350,21 @@ function av(i, e, t, n = 2, s = !0, o = 0.02) {
 }
 
 function Lr(i, e, t = 0.025, n = "rubber", s = null) {
-  let o = [];
+  const o = [];
   for (let r = 0; r < e.length; r++) {
-    let a = e[r];
+    const a = e[r];
     if (
       (o.push([a[0], a.length > 2 ? a[2] : (s ?? t * 0.9), a[1]]),
       r < e.length - 1)
     ) {
-      let l = e[r + 1],
+      const l = e[r + 1],
         c = l[0] - a[0],
         u = l[1] - a[1],
         h = Math.hypot(c, u);
       if (h > 2.2 && a.length < 3 && l.length < 3) {
-        let f = Math.floor(h / 1.6);
+        const f = Math.floor(h / 1.6);
         for (let p = 1; p < f; p++) {
-          let d = p / f,
+          const d = p / f,
             v = Math.sin((r * 3.1 + p) * 2.3) * Math.min(0.28, h * 0.04);
           o.push([
             a[0] + c * d - (u / h) * v,
@@ -382,7 +382,7 @@ function Lr(i, e, t = 0.025, n = "rubber", s = null) {
 }
 
 function lv(i, e, t, n = 0) {
-  let s = Hc(i, e, t, n);
+  const s = Hc(i, e, t, n);
   return (
     Rn(i, s, "concrete", 0.7, 0.12, 0.5, 0, 0.06, 0, 0.015),
     Rn(i, s, "paint_grey", 0.55, 0.9, 0.3, 0, 0.57, 0, 0.015),
@@ -393,7 +393,7 @@ function lv(i, e, t, n = 0) {
   );
 }
 
-var lb = {
+const lb = {
   X: 30,
   LADDER_Z: 20,
   RAILS: [18.5, 28.5],
@@ -422,7 +422,7 @@ function cb(i) {
     b = e("paint_yellow"),
     m = h - 0.42,
     A = h + 0.42;
-  for (let [E, w] of [
+  for (const [E, w] of [
     [f - 1, m],
     [A, p + 1],
   ])
@@ -436,7 +436,7 @@ function cb(i) {
       n(v, u - 0.55, -4.2, E, u - 0.02, -0.7, w));
   (n(d, u - 0.65, -0.7, m, u - 0.38, 0.028, A),
     n(v, u - 0.55, -4.2, m, u - 0.38, -0.7, A));
-  for (let E of [m, A])
+  for (const E of [m, A])
     n(g, u - 0.38, -0.16, E - 0.02, u + 0.02, 0.034, E + 0.02);
   for (let E = f + 4; E < p; E += 6)
     Math.abs(E - h) < 1 ||
@@ -451,9 +451,9 @@ function cb(i) {
       playerOnly: !0,
     }));
   {
-    let E = u - 0.12;
-    for (let S of [-1, 1]) {
-      let z = h + S * 0.26;
+    const E = u - 0.12;
+    for (const S of [-1, 1]) {
+      const z = h + S * 0.26;
       (r(
         e("paint_yellow"),
         [
@@ -477,11 +477,11 @@ function cb(i) {
       o(y, [E, S, h - 0.26], [E, S, h + 0.26], 0.014, {
         seg: 6,
       });
-    for (let S of [-3, -1.6, -0.3])
-      for (let z of [-1, 1])
+    for (const S of [-3, -1.6, -0.3])
+      for (const z of [-1, 1])
         o(y, [E, S, h + z * 0.26], [u - 0.38, S, h + z * 0.26], 0.012);
-    let w = [[h - 2.6], [h - 0.9], [h + 0.9], [h + 2.6]];
-    for (let [S] of w)
+    const w = [[h - 2.6], [h - 0.9], [h + 0.9], [h + 2.6]];
+    for (const [S] of w)
       (s(b, 0.032, 1.05, u - 0.82, 0.525, S, {
         seg: 8,
       }),
@@ -491,11 +491,11 @@ function cb(i) {
         s(x, 0.045, 0.03, u - 0.82, 1.06, S, {
           seg: 8,
         }));
-    for (let [S, z] of [
+    for (const [S, z] of [
       [h - 2.6, h - 0.9],
       [h + 0.9, h + 2.6],
     ])
-      for (let H of [0.98, 0.55])
+      for (const H of [0.98, 0.55])
         r(
           y,
           [
@@ -515,7 +515,7 @@ function cb(i) {
       distress: 0.4,
     });
   }
-  let _ = new TorusGeometry(0.4, 0.16, 8, 16);
+  const _ = new TorusGeometry(0.4, 0.16, 8, 16);
   _.rotateY(Math.PI / 2);
   for (let E = f + 2.5, w = 0; E < p; E += 5, w++) {
     if (Math.abs(E - h) < 2) continue;
@@ -524,9 +524,9 @@ function cb(i) {
     }),
       n(x, u - 0.01, -0.5, E - 0.2, u + 0.215, -0.42, E + 0.2),
       n(x, u - 0.01, -2.4, E - 0.2, u + 0.215, -2.32, E + 0.2));
-    let S = E + 2.4;
+    const S = E + 2.4;
     if (Math.abs(S - h) < 1.6 || S > p - 0.5) continue;
-    let z = -0.85 - (w % 3) * 0.18;
+    const z = -0.85 - (w % 3) * 0.18;
     (l(_.clone(), e("tire"), {
       p: [u + 0.17, z, S],
     }),
@@ -534,7 +534,7 @@ function cb(i) {
         l(_.clone(), e("tire"), {
           p: [u + 0.17, z - 0.86, S + 0.05],
         }));
-    for (let H of [-1, 1])
+    for (const H of [-1, 1])
       o(
         y,
         [u - 0.02, 0.02, S + H * 0.3],
@@ -546,8 +546,8 @@ function cb(i) {
       );
     t(x, 0.1, 0.03, 0.8, u - 0.06, 0.04, S);
   }
-  let M = [-22, -12, -2, 9, 16.4, 25.6];
-  for (let E of M)
+  const M = [-22, -12, -2, 9, 16.4, 25.6];
+  for (const E of M)
     c("bollard_mooring", 29.2, E, 0, {
       seed: Math.round(E + 40),
     });
@@ -556,7 +556,7 @@ function cb(i) {
         (S, z) => S[0] - z[0],
       ),
       w = f + 0.3;
-    for (let [S, z] of [...E, [p - 0.3, p]]) {
+    for (const [S, z] of [...E, [p - 0.3, p]]) {
       if (S - w > 1) {
         n(b, u - 0.4, 0.12, w, u - 0.2, 0.3, S, {
           bevel: 0.02,
@@ -567,7 +567,7 @@ function cb(i) {
       w = Math.max(w, z);
     }
   }
-  for (let E of lb.RAILS) {
+  for (const E of lb.RAILS) {
     (n(x, E - 0.19, 0, f + 0.4, E + 0.19, 0.007, p - 0.4, {
       cast: !1,
     }),
@@ -579,11 +579,11 @@ function cb(i) {
         cast: !1,
       }));
     for (let w = f + 0.8; w < p - 0.5; w += 0.9)
-      for (let S of [-1, 1])
+      for (const S of [-1, 1])
         t(x, 0.07, 0.022, 0.1, E + S * 0.115, 0.012, w, {
           cast: !1,
         });
-    for (let [w, S] of [
+    for (const [w, S] of [
       [f + 0.75, 1],
       [p - 0.75, -1],
     ])
@@ -767,16 +767,16 @@ function cb(i) {
   );
 }
 
-var uR = Math.PI;
+const uR = Math.PI;
 
-var ts = uR / 2;
+const ts = uR / 2;
 
-var R1 = 0.535;
+const R1 = 0.535;
 
-var mt = (i, e, t) => new Vector3(i, e, t);
+const mt = (i, e, t) => new Vector3(i, e, t);
 
 function hR(i) {
-  let e = i.place,
+  const e = i.place,
     t = i.stack;
   (t(-19.45, -5.12, [
     [20, "green"],
@@ -871,8 +871,8 @@ function hR(i) {
     i.catwalk(8.98, 12.42, 0, 2.54, {
       seed: 10,
     }));
-  for (let s of [7.6, 10.36])
-    for (let o of [11.86, 12.98])
+  for (const s of [7.6, 10.36])
+    for (const o of [11.86, 12.98])
       i.rod("steel_galv", [s, 0, o], [s, 2.5, o], 0.035);
   (e(
     "sandbags",
@@ -964,7 +964,7 @@ function hR(i) {
       [40, "teal"],
       [40, "orange"],
     ]));
-  for (let [s, o] of [
+  for (const [s, o] of [
     [-23.4, 0.5],
     [-23.4, 21.4],
     [17, -8.7],
@@ -974,10 +974,10 @@ function hR(i) {
     e("light_mast", s, o, 0, {
       seed: Math.round(s * 3 + o),
     });
-  let n = (s, o, r, a = 0.018) => {
-    let l = [];
+  const n = (s, o, r, a = 0.018) => {
+    const l = [];
     for (let c = 0; c <= 8; c++) {
-      let u = c / 8;
+      const u = c / 8;
       l.push([
         s[0] + (o[0] - s[0]) * u,
         s[1] + (o[1] - s[1]) * u - r * 4 * u * (1 - u),
@@ -1014,13 +1014,13 @@ function hR(i) {
       seed: 5,
     }));
   {
-    let a = Math.cos(-0.22),
+    const a = Math.cos(-0.22),
       l = -Math.sin(-0.22);
     e("forklift", -8.6, 4.5, -0.22, {
       seed: 6,
       forksUp: 0.3,
     });
-    let c = -8.6 + a * 1.42,
+    const c = -8.6 + a * 1.42,
       u = 4.5 + l * 1.42;
     (e(
       "pallet",
@@ -1100,7 +1100,7 @@ function hR(i) {
     e("ibc_tote", 15.2, 10.2, 0.1, {
       seed: 82,
     }));
-  for (let [s, o] of [
+  for (const [s, o] of [
     [0.2, 6.3],
     [2.9, 6.4],
     [2.9, 8.8],
@@ -1323,7 +1323,7 @@ function hR(i) {
 }
 
 function fR(i) {
-  let e = i.place,
+  const e = i.place,
     t = -38,
     n = 30,
     s = -30,
@@ -1331,12 +1331,12 @@ function fR(i) {
     r = 2,
     a = 8;
   function l(c, u, h, f, p) {
-    let d = Math.hypot(h - c, f - u),
+    const d = Math.hypot(h - c, f - u),
       v = Math.max(1, Math.round(d / 3.35)),
       g = d / (v * 3),
       x = Math.abs(h - c) > Math.abs(f - u);
     for (let y = 0; y < v; y++) {
-      let b = (y + 0.5) / v,
+      const b = (y + 0.5) / v,
         m = e(
           "fence_panel",
           c + (h - c) * b,
@@ -1379,7 +1379,7 @@ function fR(i) {
     l(t, o, n, o, 200),
     l(t, s, t, r, 300),
     l(t, a, t, o, 400));
-  for (let c of [r - 0.1, a + 0.1])
+  for (const c of [r - 0.1, a + 0.1])
     (i.box("steel_dark", 0.22, 3.4, 0.22, t, 1.7, c, {
       bevel: 0.02,
     }),
@@ -1388,19 +1388,19 @@ function fR(i) {
       }),
       i.col(t - 0.13, 0, c - 0.13, t + 0.13, 3.4, c + 0.13, "metal"));
   {
-    let c = a + 3.3,
+    const c = a + 3.3,
       u = t + 0.28;
     i.box("chainlink", 0.012, 2.1, 6, u, 1.25, c);
-    for (let h of [c - 3, c, c + 3])
+    for (const h of [c - 3, c, c + 3])
       i.box("steel_galv", 0.06, 2.2, 0.06, u, 1.25, h);
-    for (let h of [0.18, 2.32, 1.25])
+    for (const h of [0.18, 2.32, 1.25])
       i.box("steel_galv", 0.06, 0.06, 6.06, u, h, c);
     (i.rod("steel_galv", [u, 0.2, c - 3], [u, 2.3, c], 0.018),
       i.rod("steel_galv", [u, 0.2, c + 3], [u, 2.3, c], 0.018),
       i.slab("steel_dark", u - 0.05, 0, r - 0.3, u + 0.05, 0.03, c + 3.2, {
         cast: !1,
       }));
-    for (let h of [c - 2.4, c + 2.4])
+    for (const h of [c - 2.4, c + 2.4])
       i.cyl("rubber", 0.09, 0.05, u, 0.1, h, {
         axis: "x",
         seg: 10,
@@ -1415,7 +1415,7 @@ function fR(i) {
     e("gate_arm", -36.3, 5, ts, {
       seed: 2,
     }));
-  for (let [c, u] of [
+  for (const [c, u] of [
     [-37, 1.75],
     [-34.4, 2.3],
     [-37, 8.3],
@@ -1453,7 +1453,7 @@ function fR(i) {
       seed: 10,
       sign: "hazard_general",
     }));
-  for (let [c, u] of [
+  for (const [c, u] of [
     [-34.6, 5.6],
     [-28.3, 2],
     [-33.2, 6.5],

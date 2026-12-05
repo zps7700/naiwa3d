@@ -1,7 +1,7 @@
 import { Vector3 } from "../vendor/three-r180.js";
 
 function createCombat(context) {
-  let e = {
+  const e = {
     shots: 0,
     hits: 0,
     kills: 0,
@@ -21,11 +21,11 @@ function createCombat(context) {
         { damage: o = 28, range: r = 300, impulse: a = 1 } = {},
       ) {
         e.shots++;
-        let l = context.physics.raycast(n, s, r),
+        const l = context.physics.raycast(n, s, r),
           c = context.enemies.raycast(n, s, l ? l.dist : r);
         if (c) {
           e.hits++;
-          let u = c.part === "weak" ? 2.2 : 1,
+          const u = c.part === "weak" ? 2.2 : 1,
             h = c.enemy.damage(o * u, c.point, s, c.part) === !0,
             f = {
               point: c.point,
@@ -50,7 +50,7 @@ function createCombat(context) {
           );
         }
         if (l) {
-          let u = {
+          const u = {
             point: l.point,
             normal: l.normal,
             dist: l.dist,
@@ -70,13 +70,13 @@ function createCombat(context) {
         { damage: o = 65, range: r = 2.6, arc: a = 0.55 } = {},
       ) {
         let l = null;
-        for (let c of context.enemies.list) {
+        for (const c of context.enemies.list) {
           if (!c.alive) continue;
           mlV
             .copy(c.pos)
             .setY(c.pos.y + 0.7)
             .sub(n);
-          let u = mlV.length();
+          const u = mlV.length();
           if (u > r || u < 1e-4) continue;
           if (mlV.divideScalar(u).dot(s) < a) continue;
           if (
@@ -89,7 +89,7 @@ function createCombat(context) {
           if (!l || u < l.d) l = { enemy: c, d: u };
         }
         if (!l) return null;
-        let c = mlV2.copy(l.enemy.pos).setY(l.enemy.pos.y + 0.8),
+        const c = mlV2.copy(l.enemy.pos).setY(l.enemy.pos.y + 0.8),
           h = l.enemy.damage(o, c, s.clone(), "body") === !0,
           f = {
             point: c.clone(),
@@ -116,16 +116,16 @@ function createCombat(context) {
         );
       },
       enemyShot(n, s, { damage: o = 6, range: r = 200 } = {}) {
-        let a = context.physics.raycast(n, s, r),
+        const a = context.physics.raycast(n, s, r),
           l = a ? a.dist : r,
           c = context.player;
         if (c && c.alive) {
-          let u = nm.copy(c.pos);
+          const u = nm.copy(c.pos);
           u.y += 1;
-          let h = u.sub(n).dot(s);
+          const h = u.sub(n).dot(s);
           if (h > 0 && h < l) {
             zf.copy(n).addScaledVector(s, h);
-            let f = Math.abs(zf.y - (c.pos.y + 0.95));
+            const f = Math.abs(zf.y - (c.pos.y + 0.95));
             if (Math.hypot(zf.x - c.pos.x, zf.z - c.pos.z) < 0.38 && f < 0.95)
               return (c.damage(o, n), !0);
           }
@@ -145,9 +145,9 @@ function createCombat(context) {
         );
       },
       explode(n, s = 5, o = 80, r = "player") {
-        for (let l of context.enemies.list) {
+        for (const l of context.enemies.list) {
           if (!l.alive) continue;
-          let c = l.pos.distanceTo(n);
+          const c = l.pos.distanceTo(n);
           c < s &&
             context.physics.lineOfSight(
               n,
@@ -160,9 +160,9 @@ function createCombat(context) {
               "body",
             );
         }
-        let a = context.player;
+        const a = context.player;
         if (a && a.alive) {
-          let l = nm
+          const l = nm
             .copy(a.pos)
             .setY(a.pos.y + 1)
             .distanceTo(n);

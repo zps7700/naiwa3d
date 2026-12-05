@@ -1,13 +1,13 @@
 // DOM HUD, objective markers, damage feedback and radio subtitles.
 import { Vector3 } from "../vendor/three-r180.js";
 
-var tx = 4;
+const tx = 4;
 
-var nx = -90;
+const nx = -90;
 
-var WC = 450;
+const WC = 450;
 
-var GC = {
+const GC = {
   0: "N",
   45: "NE",
   90: "E",
@@ -18,22 +18,22 @@ var GC = {
   315: "NW",
 };
 
-var ix = 2 * Math.PI * 19;
+const ix = 2 * Math.PI * 19;
 
 function createElement(i, e, t) {
-  let n = document.createElement(i);
+  const n = document.createElement(i);
   return (e && (n.className = e), t != null && (n.innerHTML = t), n);
 }
 
 function createHUD(context) {
-  let e = document.getElementById("ui"),
+  const e = document.getElementById("ui"),
     t = createElement("div", "hud");
   t.setAttribute("aria-hidden", "true");
   let n = createElement("div", "h-compass"),
     s = createElement("div", "h-tape"),
     o = "";
   for (let k = nx; k <= WC; k += 5) {
-    let ce = (k - nx) * tx,
+    const ce = (k - nx) * tx,
       ve = ((k % 360) + 360) % 360,
       _e = ve % 45 === 0,
       Te = ve % 15 === 0;
@@ -44,9 +44,9 @@ function createHUD(context) {
           (o += `<b class="num" style="left:${ce}px">${String(ve).padStart(3, "0")}</b>`));
   }
   s.innerHTML = o;
-  let r = createElement("div", "h-tape-wrap");
+  const r = createElement("div", "h-tape-wrap");
   r.appendChild(s);
-  let a = createElement("div", "h-cmarks"),
+  const a = createElement("div", "h-cmarks"),
     l = createElement("div", "h-heading", "000");
   n.append(r, createElement("i", "h-needle"), a, l);
   let c = createElement(
@@ -69,7 +69,7 @@ function createHUD(context) {
     y = createElement("div", "h-arcs"),
     b = [];
   for (let k = 0; k < 4; k++) {
-    let ce = createElement(
+    const ce = createElement(
       "div",
       "h-arc",
       '<svg viewBox="-100 -100 200 200"><path d="M -38 -84 A 92 92 0 0 1 38 -84" /><path class="tip" d="M -7 -97 L 0 -106 L 7 -97" /></svg>',
@@ -83,7 +83,7 @@ function createHUD(context) {
         rot: 1e9,
       }));
   }
-  let m = createElement(
+  const m = createElement(
       "div",
       "h-prompt",
       `<svg viewBox="-24 -24 48 48"><circle class="bg" r="19"/><circle class="fg" r="19" stroke-dasharray="${ix.toFixed(2)}" stroke-dashoffset="${ix.toFixed(2)}" transform="rotate(-90)"/></svg><span class="h-key">E</span><span class="h-plabel"></span>`,
@@ -120,19 +120,19 @@ function createHUD(context) {
     ),
     SCN = SC.querySelector(".h-score-n"),
     SCC = SC.querySelector(".h-combo");
-  let onboardEl = createElement("div", "h-onboard", "");
+  const onboardEl = createElement("div", "h-onboard", "");
   (c.appendChild(
     createElement("div", "h-tip", '按 <b>T</b> 切换奶蛙视角'),
   ),
     c.appendChild(onboardEl));
   (t.append(G, n, c, d, y, v, x, m, E, w, S, O, SC), e.appendChild(t));
-  let j = createElement(
+  const j = createElement(
     "div",
     "comms",
     '<span class="comms-who">指挥</span><span class="comms-t"></span>',
   );
   (j.setAttribute("role", "status"), j.setAttribute("aria-live", "polite"));
-  let N = j.querySelector(".comms-t");
+  const N = j.querySelector(".comms-t");
   e.appendChild(j);
   let Q = !1,
     K = 420,
@@ -183,7 +183,7 @@ function createHUD(context) {
       (K = n.clientWidth || Math.min(420, ie * 0.6)),
       (X.tapeX = 1e9),
       (X.gap = -1));
-    for (let k of J) ((k.lastC = 1e9), (k.lastW = ""));
+    for (const k of J) ((k.lastC = 1e9), (k.lastW = ""));
   }
   (addEventListener("resize", R),
     context.events.on("player:hitEnemy", (k) => {
@@ -203,7 +203,7 @@ function createHUD(context) {
           ((fe.weak = !0), (fe.el.innerHTML += "<em>弱点</em>")));
     }),
     context.events.on("enemy:killed", (k) => {
-      let ce = String(
+      const ce = String(
         (k && (k.type || (k.enemy && k.enemy.type))) || "machine",
       ).toUpperCase();
       ((fe = I.feed(`<b>${ce}</b> 已击毁`)), (le = context.time.frame));
@@ -211,7 +211,7 @@ function createHUD(context) {
     context.events.on("player:hit", (k) => {
       if (!k || !k.fromPos) return;
       let ce = b[0];
-      for (let ve of b) {
+      for (const ve of b) {
         if (ve.life <= 0) {
           ce = ve;
           break;
@@ -220,14 +220,14 @@ function createHUD(context) {
       }
       (ce.src.copy(k.fromPos), (ce.life = 1.5), (ce.max = 1.5));
     }));
-  let I = {
+  const I = {
     root: t,
     show(k) {
       ((k = !!k), k !== Q && ((Q = k), t.classList.toggle("on", k), k && R()));
     },
     // 得分：数字跳动一下，连杀时高亮
     setScore(k, ce) {
-      let ve = Math.max(0, Math.round(+k || 0)),
+      const ve = Math.max(0, Math.round(+k || 0)),
         _e = Math.max(0, Math.round(+ce || 0));
       if (ve !== I._score) {
         ((I._score = ve),
@@ -258,7 +258,7 @@ function createHUD(context) {
         if (ce !== X.total) {
           (p.forEach((ve) => ve.remove()), (p = []));
           for (let ve = 0; ve < ce; ve++) {
-            let _e = document.createElement("i");
+            const _e = document.createElement("i");
             (h.insertBefore(_e, f), p.push(_e));
           }
         }
@@ -270,9 +270,9 @@ function createHUD(context) {
       }
     },
     setMarkers(k) {
-      for (let ce of J) (ce.cEl.remove(), ce.wEl.remove());
+      for (const ce of J) (ce.cEl.remove(), ce.wEl.remove());
       J = (k || []).map((ce) => {
-        let ve = createElement(
+        const ve = createElement(
             "div",
             "h-cm " + (ce.kind || "relay"),
             `<i></i><b>${ce.short || ""}</b><span></span>`,
@@ -300,7 +300,7 @@ function createHUD(context) {
       });
     },
     setPrompt(k, ce = 0) {
-      let ve = !!k;
+      const ve = !!k;
       if (
         (ve !== X.promptOn &&
           ((X.promptOn = ve),
@@ -309,7 +309,7 @@ function createHUD(context) {
         !ve)
       )
         return;
-      let _e = context.input.touch
+      const _e = context.input.touch
         ? "USE"
         : context.input.gamepad && !context.input.locked
           ? "Y"
@@ -318,9 +318,9 @@ function createHUD(context) {
         ((X.promptKey = _e),
         (_.textContent = _e),
         _.classList.toggle("wide", _e.length > 1));
-      let Te = `长按 ${_e} — ${k}`;
+      const Te = `长按 ${_e} — ${k}`;
       Te !== X.promptText && ((X.promptText = Te), (M.textContent = Te));
-      let Pe = Math.round(ce * 200) / 200;
+      const Pe = Math.round(ce * 200) / 200;
       Pe !== X.promptT &&
         ((X.promptT = Pe),
         A.setAttribute("stroke-dashoffset", (ix * (1 - Pe)).toFixed(2)),
@@ -355,9 +355,9 @@ function createHUD(context) {
         (onboardT = ce));
     },
     feed(k) {
-      let ce = createElement("div", "h-fl", k);
+      const ce = createElement("div", "h-fl", k);
       E.appendChild(ce);
-      let ve = {
+      const ve = {
         el: ce,
         life: 4.2,
         weak: !1,
@@ -367,7 +367,7 @@ function createHUD(context) {
     },
     hitmarker(k = "hit") {
       x.className = "h-hit " + k;
-      let ce = k === "weak" || k === "kill" ? 1.5 : 1.15;
+      const ce = k === "weak" || k === "kill" ? 1.5 : 1.15;
       try {
         x.animate(
           [
@@ -394,9 +394,9 @@ function createHUD(context) {
     },
     reset() {
       ((me.length = 0), (ee = null), j.classList.remove("on"));
-      for (let k of Z) k.el.remove();
+      for (const k of Z) k.el.remove();
       Z.length = 0;
-      for (let k of b) k.life = 0;
+      for (const k of b) k.life = 0;
       ((Y = 0),
         d.classList.remove("on"),
         I.message(""),
@@ -417,32 +417,32 @@ function createHUD(context) {
       Te = ce.ads || 0,
       Pe = ((-ce.yaw * 180) / Math.PI) % 360;
     Pe < 0 && (Pe += 360);
-    let Re = Math.round((K / 2 - (Pe - nx) * tx) * 2) / 2;
+    const Re = Math.round((K / 2 - (Pe - nx) * tx) * 2) / 2;
     Re !== X.tapeX &&
       ((X.tapeX = Re), (s.style.transform = `translate3d(${Re}px,0,0)`));
-    let Fe = Math.round(Pe) % 360;
+    const Fe = Math.round(Pe) % 360;
     Fe !== X.head &&
       ((X.head = Fe), (l.textContent = String(Fe).padStart(3, "0")));
-    let ze = Te < 0.5;
+    const ze = Te < 0.5;
     if (
       (ze !== X.marksOn && ((X.marksOn = ze), G.classList.toggle("off", !ze)),
       J.length)
     ) {
       (_e.updateMatrixWorld(),
         _e.matrixWorldInverse.copy(_e.matrixWorld).invert());
-      let we = K / 2 - 14;
-      for (let be of J) {
-        let Oe = be.pos.x - ce.pos.x,
+      const we = K / 2 - 14;
+      for (const be of J) {
+        const Oe = be.pos.x - ce.pos.x,
           pt = be.pos.z - ce.pos.z,
           ut = Math.round(Math.hypot(Oe, pt));
         if (ut !== be.lastD) {
           be.lastD = ut;
-          let Un = ut + "m";
+          const Un = ut + "m";
           ((be.cDist.textContent = Un), (be.wDist.textContent = Un));
         }
         let nn = (Math.atan2(Oe, -pt) * 180) / Math.PI - Pe;
         nn = ((nn + 540) % 360) - 180;
-        let bt = Math.round(Math.max(-we, Math.min(we, nn * tx)));
+        const bt = Math.round(Math.max(-we, Math.min(we, nn * tx)));
         (bt !== be.lastC &&
           ((be.lastC = bt),
           (be.cEl.style.transform = `translate3d(${bt}px,0,0)`),
@@ -462,15 +462,15 @@ function createHUD(context) {
           Ti || Math.abs(oe.x) > 0.9 || Math.abs(oe.y) > 0.82)
         ) {
           Ti = !0;
-          let Un = Math.max(Math.abs(oe.x) / 0.9, Math.abs(oe.y) / 0.82, 0.001);
+          const Un = Math.max(Math.abs(oe.x) / 0.9, Math.abs(oe.y) / 0.82, 0.001);
           if (((oe.x /= Un), (oe.y /= Un), oe.z > 1)) {
-            let zo = Math.max(Math.abs(oe.x) / 0.9, Math.abs(oe.y) / 0.82);
+            const zo = Math.max(Math.abs(oe.x) / 0.9, Math.abs(oe.y) / 0.82);
             zo < 0.999 && ((oe.x /= zo), (oe.y /= zo));
           }
         }
         ((Os = Math.round((oe.x * 0.5 + 0.5) * ie)),
           (pn = Math.round((-oe.y * 0.5 + 0.5) * F)));
-        let ho = !Ti && Math.hypot(oe.x, oe.y * 0.6) < 0.16,
+        const ho = !Ti && Math.hypot(oe.x, oe.y * 0.6) < 0.16,
           Rs =
             Os +
             "," +
@@ -486,7 +486,7 @@ function createHUD(context) {
           be.wEl.classList.toggle("dim", ho));
       }
     }
-    let We = Te <= 0.6 && ce.alive && ve.state !== "reloading_hidden";
+    const We = Te <= 0.6 && ce.alive && ve.state !== "reloading_hidden";
     if (
       (We !== X.crossOn && ((X.crossOn = We), v.classList.toggle("off", !We)),
       We)
@@ -503,7 +503,7 @@ function createHUD(context) {
           (g[2].style.transform = `translate3d(${-Oe}px,-50%,0) translateX(-100%)`),
           (g[3].style.transform = `translate3d(${Oe}px,-50%,0)`)));
     }
-    let Ne = Math.max(1, Math.min(60, ve.magSize | 0 || 30)),
+    const Ne = Math.max(1, Math.min(60, ve.magSize | 0 || 30)),
       dt = Math.max(0, ve.ammo | 0),
       xe = Math.max(0, ve.reserve | 0);
     if (
@@ -522,7 +522,7 @@ function createHUD(context) {
       ((X.reserve = xe), (U.textContent = String(xe).padStart(3, "0"))),
       ve.name !== X.name &&
         ((X.name = ve.name), (D.textContent = ve.name || "")));
-    let Ie = dt <= Math.ceil(Ne * 0.27),
+    const Ie = dt <= Math.ceil(Ne * 0.27),
       Be =
         ve.state === "reloading"
           ? "换弹中"
@@ -543,11 +543,11 @@ function createHUD(context) {
         (Be ? " on" : "") +
         (dt === 0 && ve.state !== "reloading" ? " urgent" : ""))),
       Ie !== X.low && ((X.low = Ie), O.classList.toggle("low", Ie)));
-    let Xe = Math.max(0, Math.ceil(ce.health)),
+    const Xe = Math.max(0, Math.ceil(ce.health)),
       Me = ce.health < ce.maxHealth - 0.5;
     if (Xe !== X.hp) {
       ((X.hp = Xe), (z.textContent = String(Xe)));
-      let we = Math.ceil((Xe / ce.maxHealth) * H.length);
+      const we = Math.ceil((Xe / ce.maxHealth) * H.length);
       if (we !== X.hpSeg) {
         X.hpSeg = we;
         for (let be = 0; be < H.length; be++)
@@ -556,29 +556,29 @@ function createHUD(context) {
       }
     }
     Me !== X.hurt && ((X.hurt = Me), S.classList.toggle("on", Me));
-    for (let we of b) {
+    for (const we of b) {
       if (we.life <= 0) {
         we.op !== 0 && ((we.op = 0), (we.el.style.opacity = "0"));
         continue;
       }
       we.life -= k;
-      let be = Math.atan2(we.src.x - ce.pos.x, -(we.src.z - ce.pos.z)) + ce.yaw,
+      const be = Math.atan2(we.src.x - ce.pos.x, -(we.src.z - ce.pos.z)) + ce.yaw,
         Oe = Math.round((be * 180) / Math.PI);
       Oe !== we.rot &&
         ((we.rot = Oe),
         (we.el.style.transform = `translate(-50%,-50%) rotate(${Oe}deg)`));
-      let pt = Math.round(Math.min(1, Math.max(0, we.life / 0.6)) * 20) / 20;
+      const pt = Math.round(Math.min(1, Math.max(0, we.life / 0.6)) * 20) / 20;
       pt !== we.op && ((we.op = pt), (we.el.style.opacity = String(pt)));
     }
     if ($ < re.length) {
       ue += k * 46;
-      let we = Math.min(re.length, Math.floor(ue));
+      const we = Math.min(re.length, Math.floor(ue));
       we !== $ && (($ = we), (u.textContent = re.slice(0, we)));
     }
     (Y > 0 && ((Y -= k), Y <= 0 && d.classList.remove("on")),
       L > 0 && ((L -= k), L <= 0 && w.classList.remove("on")));
     for (let we = Z.length - 1; we >= 0; we--) {
-      let be = Z[we];
+      const be = Z[we];
       ((be.life -= k),
         be.life <= 0
           ? (be.el.remove(), Z.splice(we, 1))
@@ -600,10 +600,10 @@ function createHUD(context) {
           text: ee.text,
         }));
     }
-    let ce = ee.text;
+    const ce = ee.text;
     if (B < ce.length) {
       P += k * 58;
-      let ve = Math.min(ce.length, Math.floor(P));
+      const ve = Math.min(ce.length, Math.floor(P));
       ve !== B && ((B = ve), (N.textContent = ce.slice(0, ve)));
     } else
       ((V -= k),

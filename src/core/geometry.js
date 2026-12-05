@@ -35,7 +35,7 @@ function mergeGeometries(i, e = !1) {
         ),
         null
       );
-    for (let p in h.attributes) {
+    for (const p in h.attributes) {
       if (!n.has(p))
         return (
           console.error(
@@ -67,7 +67,7 @@ function mergeGeometries(i, e = !1) {
         ),
         null
       );
-    for (let p in h.morphAttributes) {
+    for (const p in h.morphAttributes) {
       if (!s.has(p))
         return (
           console.error(
@@ -99,7 +99,7 @@ function mergeGeometries(i, e = !1) {
   if (t) {
     let indexCount = 0,
       vertexCount = 0;
-    for (let u of i) {
+    for (const u of i) {
       ((indexCount += u.index.count),
         (vertexCount += u.attributes.position.count));
     }
@@ -107,8 +107,8 @@ function mergeGeometries(i, e = !1) {
       h = new IndexArray(indexCount),
       u = 0,
       f = 0;
-    for (let p of i) {
-      let d = p.index,
+    for (const p of i) {
+      const d = p.index,
         v = d.array;
       if (v) for (let m = 0; m < d.count; ++m) h[f++] = v[m] + u;
       else for (let m = 0; m < d.count; ++m) h[f++] = d.getX(m) + u;
@@ -116,8 +116,8 @@ function mergeGeometries(i, e = !1) {
     }
     l.setIndex(new BufferAttribute(h, 1));
   }
-  for (let u in o) {
-    let h = mergeAttributes(o[u]);
+  for (const u in o) {
+    const h = mergeAttributes(o[u]);
     if (!h)
       return (
         console.error(
@@ -129,15 +129,15 @@ function mergeGeometries(i, e = !1) {
       );
     l.setAttribute(u, h);
   }
-  for (let u in r) {
-    let h = r[u][0].length;
+  for (const u in r) {
+    const h = r[u][0].length;
     if (h === 0) break;
     ((l.morphAttributes = l.morphAttributes || {}),
       (l.morphAttributes[u] = []));
     for (let f = 0; f < h; ++f) {
-      let p = [];
+      const p = [];
       for (let v = 0; v < r[u].length; ++v) p.push(r[u][v][f]);
-      let d = mergeAttributes(p);
+      const d = mergeAttributes(p);
       if (!d)
         return (
           console.error(
@@ -160,7 +160,7 @@ function mergeAttributes(i) {
     s = -1,
     o = 0;
   for (let c = 0; c < i.length; ++c) {
-    let u = i[c];
+    const u = i[c];
     if ((e === void 0 && (e = u.array.constructor), e !== u.array.constructor))
       return (
         console.error(
@@ -195,12 +195,12 @@ function mergeAttributes(i) {
     a = new BufferAttribute(r, t, n),
     l = 0;
   for (let c = 0; c < i.length; ++c) {
-    let u = i[c];
+    const u = i[c];
     if (u.isInterleavedBufferAttribute) {
-      let h = l / t;
+      const h = l / t;
       for (let f = 0, p = u.count; f < p; f++)
         for (let d = 0; d < t; d++) {
-          let v = u.getComponent(f, d);
+          const v = u.getComponent(f, d);
           a.setComponent(f + h, d, v);
         }
     } else r.set(u.array, l);
@@ -209,15 +209,15 @@ function mergeAttributes(i) {
   return (s !== void 0 && (a.gpuType = s), a);
 }
 
-var oa = new Vector3();
+const oa = new Vector3();
 
 function boxGeometry(i, e, t, n = "center") {
-  let s = new BoxGeometry(i, e, t),
+  const s = new BoxGeometry(i, e, t),
     o = s.attributes.uv,
     r = s.attributes.position,
     a = s.attributes.normal;
   for (let l = 0; l < o.count; l++) {
-    let c = Math.abs(a.getX(l)),
+    const c = Math.abs(a.getX(l)),
       u = Math.abs(a.getY(l)),
       h = r.getX(l),
       f = r.getY(l),
@@ -229,7 +229,7 @@ function boxGeometry(i, e, t, n = "center") {
 
 function beveledBoxGeometry(i, e, t, n = 0.02, s = "center") {
   n = Math.min(n, i / 2 - 1e-4, e / 2 - 1e-4, t / 2 - 1e-4);
-  let o = new BoxGeometry(i, e, t, 3, 3, 3),
+  const o = new BoxGeometry(i, e, t, 3, 3, 3),
     r = o.attributes.position,
     a = o.attributes.normal,
     l = o.attributes.uv,
@@ -237,7 +237,7 @@ function beveledBoxGeometry(i, e, t, n = 0.02, s = "center") {
     u = e / 2,
     h = t / 2,
     f = (p, d) => {
-      let v = Math.abs(p),
+      const v = Math.abs(p),
         g = Math.sign(p);
       return v > d - 1e-5 ? g * d : g * (d - n);
     };
@@ -250,7 +250,7 @@ function beveledBoxGeometry(i, e, t, n = 0.02, s = "center") {
       b = Math.max(-(h - n), Math.min(h - n, g));
     if ((oa.set(d - x, v - y, g - b), oa.lengthSq() > 1e-10)) {
       oa.normalize();
-      let M = a.getX(p),
+      const M = a.getX(p),
         E = a.getY(p),
         w = a.getZ(p);
       (Math.abs(d) > c - 1e-5 ? 1 : 0) +
@@ -264,7 +264,7 @@ function beveledBoxGeometry(i, e, t, n = 0.02, s = "center") {
         : a.setXYZ(p, M, E, w);
     }
     r.setXYZ(p, d, v, g);
-    let m = Math.abs(a.getX(p)),
+    const m = Math.abs(a.getX(p)),
       A = Math.abs(a.getY(p)),
       _ = Math.abs(a.getZ(p));
     m >= A && m >= _
@@ -277,7 +277,7 @@ function beveledBoxGeometry(i, e, t, n = 0.02, s = "center") {
 }
 
 function cylinderGeometry(i, e, t, n = 16, s = !1, o = "center") {
-  let r = new CylinderGeometry(i, e, t, n, 1, s),
+  const r = new CylinderGeometry(i, e, t, n, 1, s),
     a = r.attributes.uv,
     l = r.attributes.position,
     c = r.attributes.normal,
@@ -290,7 +290,7 @@ function cylinderGeometry(i, e, t, n = 16, s = !1, o = "center") {
 }
 
 function tubeGeometry(i, e = 0.03, t = 8, n = !1, s = 0) {
-  let o = i.map((h) => (h.isVector3 ? h : new Vector3(h[0], h[1], h[2]))),
+  const o = i.map((h) => (h.isVector3 ? h : new Vector3(h[0], h[1], h[2]))),
     r = new CatmullRomCurve3(o, n, "catmullrom", s),
     a = r.getLength(),
     l = Math.max(2, Math.ceil(a / Math.max(0.08, e * 3))),
@@ -301,15 +301,15 @@ function tubeGeometry(i, e = 0.03, t = 8, n = !1, s = 0) {
   return c;
 }
 
-var ky = new Matrix4();
+const ky = new Matrix4();
 
-var Fy = new Quaternion();
+const Fy = new Quaternion();
 
-var Uy = new Euler();
+const Uy = new Euler();
 
-var Ny = new Vector3();
+const Ny = new Vector3();
 
-var Fg = new Vector3();
+const Fg = new Vector3();
 
 function transformGeometry(
   i,
@@ -327,18 +327,18 @@ function transformGeometry(
 }
 
 function colorGeometry(i, e) {
-  let t = i.attributes.position,
+  const t = i.attributes.position,
     n = t.count,
     s = new Float32Array(n * 3);
   for (let o = 0; o < n; o++) {
-    let r = typeof e == "function" ? e(t.getX(o), t.getY(o), t.getZ(o)) : e;
+    const r = typeof e == "function" ? e(t.getX(o), t.getY(o), t.getZ(o)) : e;
     ((s[o * 3] = r[0]), (s[o * 3 + 1] = r[1]), (s[o * 3 + 2] = r[2]));
   }
   return (i.setAttribute("color", new BufferAttribute(s, 3)), i);
 }
 
 function mergeGeometryParts(i) {
-  let e = i
+  const e = i
     .filter(Boolean)
     .map(
       (l) => (
@@ -355,14 +355,14 @@ function mergeGeometryParts(i) {
       ),
     );
   if (!e.length) return new BufferGeometry();
-  let t = e.some((l) => l.attributes.color),
+  const t = e.some((l) => l.attributes.color),
     n = e.map((l) => {
-      let c = (l.index, l);
+      const c = (l.index, l);
       if (t && !c.attributes.color) {
-        let u = new Float32Array(c.attributes.position.count * 3).fill(1);
+        const u = new Float32Array(c.attributes.position.count * 3).fill(1);
         c.setAttribute("color", new BufferAttribute(u, 3));
       }
-      for (let u of Object.keys(c.attributes))
+      for (const u of Object.keys(c.attributes))
         ["position", "normal", "uv", "color"].includes(u) ||
           c.deleteAttribute(u);
       return c;
@@ -378,7 +378,7 @@ function batchStaticMeshes(
   { castShadow: e = !0, receiveShadow: t = !0 } = {},
 ) {
   i.updateMatrixWorld(!0);
-  let n = new Map(),
+  const n = new Map(),
     s = [];
   i.traverse((r) => {
     if (!r.isMesh) return;
@@ -400,7 +400,7 @@ function batchStaticMeshes(
       s.push(r);
       return;
     }
-    let c =
+    const c =
       r.material.uuid +
       (r.castShadow ? "c" : "n") +
       (r.receiveShadow ? "r" : "n") +
@@ -414,12 +414,12 @@ function batchStaticMeshes(
         recv: r.receiveShadow,
         layers: r.layers.mask,
       });
-    let u = r.geometry.clone();
+    const u = r.geometry.clone();
     (u.applyMatrix4(r.matrixWorld), n.get(c).geos.push(u));
   });
-  let o = new Group();
-  for (let r of n.values()) {
-    let a = new Mesh(
+  const o = new Group();
+  for (const r of n.values()) {
+    const a = new Mesh(
       r.geos.length === 1 ? r.geos[0] : mergeGeometryParts(r.geos),
       r.mat,
     );
@@ -428,9 +428,9 @@ function batchStaticMeshes(
       (a.layers.mask = r.layers),
       o.add(a));
   }
-  for (let r of s) {
+  for (const r of s) {
     r.updateMatrixWorld(!0);
-    let a = r.matrixWorld.clone();
+    const a = r.matrixWorld.clone();
     (o.add(r),
       r.matrix.copy(a),
       r.matrix.decompose(r.position, r.quaternion, r.scale));
@@ -439,7 +439,7 @@ function batchStaticMeshes(
 }
 
 function createMesh(i, e, { cast: t = !0, recv: n = !0 } = {}) {
-  let s = new Mesh(i, e);
+  const s = new Mesh(i, e);
   return ((s.castShadow = t), (s.receiveShadow = n), s);
 }
 

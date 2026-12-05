@@ -61,13 +61,13 @@ import {
   q8,
 } from "./music.js";
 
-var ki = 44100;
+const ki = 44100;
 
-var Xn = 32e3;
+const Xn = 32e3;
 
-var pl = 22050;
+const pl = 22050;
 
-var Go = {
+const Go = {
   rifle_shot: {
     gen: KR,
     n: 4,
@@ -611,7 +611,7 @@ var Go = {
   },
 };
 
-var i_ = {
+const i_ = {
   step: "step_concrete",
   impact: "impact_concrete",
   hurt: "hurt",
@@ -620,6 +620,6 @@ var i_ = {
   enemy_alert: "alert",
 };
 
-var s_ = (i) => i && typeof i.next == "function";
+const s_ = (i) => i && typeof i.next == "function";
 
 export { Go, i_, s_ };

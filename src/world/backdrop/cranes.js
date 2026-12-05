@@ -1,33 +1,33 @@
 import { Bn, Ee, Ke, _t, io, jt, kr, ll, ns, so, xt } from "./geometry.js";
 
-var Bt = 18.5;
+const Bt = 18.5;
 
-var is = 28.5;
+const is = 28.5;
 
-var Di = 5.4;
+const Di = 5.4;
 
-var fv = 21.2;
+const fv = 21.2;
 
-var ai = 22.8;
+const ai = 22.8;
 
-var On = 1.8;
+const On = 1.8;
 
-var wo = 12;
+const wo = 12;
 
-var Xi = 62;
+const Xi = 62;
 
-var ks = 41;
+const ks = 41;
 
-var wn = [0.82, 0.95, 1.12];
+const wn = [0.82, 0.95, 1.12];
 
-var Ms = [0.6, 0.72, 0.86];
+const Ms = [0.6, 0.72, 0.86];
 
-var En = [1, 0.95, 0.85];
+const En = [1, 0.95, 0.85];
 
-var cl = [0.95, 0.96, 0.97];
+const cl = [0.95, 0.96, 0.97];
 
 function z1(i, e, t = {}) {
-  let n = !!t.into,
+  const n = !!t.into,
     s = t.dz || 0,
     o = t.into || new io(),
     r = n
@@ -49,7 +49,7 @@ function z1(i, e, t = {}) {
     g = (R, I, se) => o.add(R, I, se),
     x = [];
   if (n) {
-    let R = new Map([
+    const R = new Map([
         [a.uuid, [0.2, 0.25, 0.31]],
         [l.uuid, [0.72, 0.52, 0.12]],
         [c.uuid, [0.78, 0.78, 0.76]],
@@ -60,7 +60,7 @@ function z1(i, e, t = {}) {
       ]),
       I = t.mat;
     ((o.remap = (se, ae) => {
-      let k = R.get(se.uuid);
+      const k = R.get(se.uuid);
       return k
         ? [I, ae ? [k[0] * ae[0], k[1] * ae[1], k[2] * ae[2]] : k]
         : null;
@@ -69,11 +69,11 @@ function z1(i, e, t = {}) {
       (o.minSize = 2.6));
   }
   function y(R, I) {
-    let se = R < 23.5 ? 1 : -1;
-    for (let ae of [-1.12, 1.12]) {
-      let k = I + ae;
+    const se = R < 23.5 ? 1 : -1;
+    for (const ae of [-1.12, 1.12]) {
+      const k = I + ae;
       g(l, Ee(R - 0.3, 0.36, k - 0.98, R + 0.3, 0.84, k + 0.98, 0.04), En);
-      for (let ce of [-0.56, 0.56])
+      for (const ce of [-0.56, 0.56])
         (g(f, xt(0.33, 0.33, 0.14, "x", R, 0.33, k + ce, 16)),
           g(f, xt(0.37, 0.37, 0.025, "x", R - 0.085, 0.33, k + ce, 16)),
           g(f, xt(0.37, 0.37, 0.025, "x", R + 0.085, 0.33, k + ce, 16)),
@@ -95,11 +95,11 @@ function z1(i, e, t = {}) {
     }
     (g(f, Ee(R - 0.2, 0.1, I - 0.22, R + 0.2, 0.9, I + 0.22, 0.03)),
       g(a, Ee(R - 0.34, 0.9, I - 1.8, R + 0.34, 1.42, I + 1.8, 0.05), wn));
-    for (let ae of [-1.12, 0, 1.12])
+    for (const ae of [-1.12, 0, 1.12])
       g(h, xt(0.14, 0.14, 0.8, "x", R, ae ? 1.08 : 1.22, I + ae, 10));
     g(a, Ee(R - 0.54, 1.42, I - 0.54, R + 0.54, 1.6, I + 0.54, 0.03), Ms);
-    for (let ae of [-1, 1]) {
-      let k = I + ae * 2.1;
+    for (const ae of [-1, 1]) {
+      const k = I + ae * 2.1;
       (g(l, Ee(R - 0.16, 0.44, k - 0.12, R + 0.16, 0.8, k + 0.12, 0.02), En),
         g(h, xt(0.08, 0.08, 0.34, "z", R, 0.62, k + ae * 0.28, 8)),
         g(f, xt(0.17, 0.15, 0.12, "z", R, 0.62, k + ae * 0.5, 12)),
@@ -114,9 +114,9 @@ function z1(i, e, t = {}) {
         max: [R + 0.62, 24, I + 0.62],
       }));
   }
-  let b = [3.6, 7.6, 11.2, 12.5, 13.5, 17.2, 20.6, 23.8];
-  for (let R of [Bt, is])
-    for (let I of [-Di, Di]) {
+  const b = [3.6, 7.6, 11.2, 12.5, 13.5, 17.2, 20.6, 23.8];
+  for (const R of [Bt, is])
+    for (const I of [-Di, Di]) {
       (y(R, I), g(p, Ee(R - 0.6, 1.6, I - 0.6, R + 0.6, 3.6, I + 0.6, 0.04)));
       for (let se = 0; se < b.length - 1; se++)
         (g(
@@ -138,9 +138,9 @@ function z1(i, e, t = {}) {
               Ms,
             ));
     }
-  let m = i.mats.decal("hazard_voltage");
-  for (let R of [-Di, Di]) {
-    let I = Bt - 0.6;
+  const m = i.mats.decal("hazard_voltage");
+  for (const R of [-Di, Di]) {
+    const I = Bt - 0.6;
     (g(
       c,
       Ee(I - 0.035, 1.72, R - 0.36, I, 3.48, R + 0.36, 0.012),
@@ -154,15 +154,15 @@ function z1(i, e, t = {}) {
         h,
         Ke([I - 0.08, 2.45, R + 0.26], [I - 0.08, 2.75, R + 0.26], 0.014, 5),
       ));
-    for (let se of [2, 3.2])
+    for (const se of [2, 3.2])
       g(f, Ee(I - 0.06, se - 0.07, R - 0.37, I - 0.03, se + 0.07, R - 0.33));
     (g(h, Ee(I - 0.3, 1.5, R - 0.4, I, 1.56, R + 0.4)),
       g(h, Ee(I - 0.3, 1, R - 0.4, I - 0.02, 1.05, R + 0.4)),
       g(m.material, ll(0.3, 0.3, I - 0.04, 3.1, R, -Math.PI / 2)));
   }
-  for (let R of [Bt, is]) {
+  for (const R of [Bt, is]) {
     g(a, Ee(R - 0.45, 3.6, -Di + 0.6, R + 0.45, 4.6, Di - 0.6, 0.05), wn);
-    for (let I of [-2.4, 0, 2.4])
+    for (const I of [-2.4, 0, 2.4])
       g(a, Ee(R - 0.48, 3.58, I - 0.03, R + 0.48, 4.62, I + 0.03), Ms);
   }
   (g(l, xt(1.15, 1.15, 0.06, "x", Bt - 0.62, 5.85, -2.2, 24), En),
@@ -180,17 +180,17 @@ function z1(i, e, t = {}) {
       max: [Bt - 0.64, 0.5, -0.65],
     }),
     g(c, Ee(Bt - 0.42, 4.6, 1, Bt + 0.42, 6.3, 3.6, 0.03), cl));
-  for (let R of [1.65, 2.3, 2.95])
+  for (const R of [1.65, 2.3, 2.95])
     g(f, Ee(Bt - 0.44, 4.7, R - 0.01, Bt - 0.42, 6.2, R + 0.01));
   g(h, Ee(Bt - 0.47, 5.6, 1.2, Bt - 0.42, 6.1, 1.55));
-  for (let R of [-Di, Di]) {
+  for (const R of [-Di, Di]) {
     g(a, Ee(Bt + 0.6, 12.5, R - 0.45, is - 0.6, 13.5, R + 0.45, 0.05), wn);
-    for (let se of [21, 23.5, 26])
+    for (const se of [21, 23.5, 26])
       g(a, Ee(se - 0.03, 12.48, R - 0.48, se + 0.03, 13.52, R + 0.48), Ms);
-    let I = Math.sign(R);
+    const I = Math.sign(R);
     (g(a, jt([Bt + 0.5, 9.6, R], [Bt + 3.4, 12.6, R], 0.4, 0.4, 0.03), wn),
       g(a, jt([is - 0.5, 9.6, R], [is - 3.4, 12.6, R], 0.4, 0.4, 0.03), wn));
-    for (let se of [Bt, is])
+    for (const se of [Bt, is])
       g(
         a,
         jt([se, 9.6, R - I * 0.5], [se, 12.6, R - I * 3.4], 0.4, 0.4, 0.03),
@@ -205,10 +205,10 @@ function z1(i, e, t = {}) {
       ),
       g(a, Ee(Bt + 0.6, 22.95, R - 0.35, is - 0.6, 23.7, R + 0.35, 0.04), wn));
   }
-  for (let R of [Bt, is]) {
+  for (const R of [Bt, is]) {
     (g(a, Ee(R - 0.45, 12.5, -Di + 0.6, R + 0.45, 13.5, Di - 0.6, 0.05), wn),
       g(a, Ee(R - 0.45, 22.8, -Di + 0.6, R + 0.45, 23.8, Di - 0.6, 0.05), wn));
-    for (let I of [-1, 1])
+    for (const I of [-1, 1])
       g(
         a,
         jt(
@@ -245,9 +245,9 @@ function z1(i, e, t = {}) {
         tint: En,
       },
     ));
-  let A = is + 1.3;
-  for (let R of [-1, 1]) {
-    let I = R * On,
+  const A = is + 1.3;
+  for (const R of [-1, 1]) {
+    const I = R * On,
       se = [
         wo,
         15.4,
@@ -304,7 +304,7 @@ function z1(i, e, t = {}) {
           I - R * 0.32 + 0.05,
         ),
       ));
-    let ae = I + R * 0.45,
+    const ae = I + R * 0.45,
       k = I + R * 1.35;
     g(h, Ee(wo + 0.2, 21.86, Math.min(ae, k), Xi - 0.2, 21.9, Math.max(ae, k)));
     for (let ce = wo + 0.6; ce < Xi; ce += 2.45)
@@ -334,23 +334,23 @@ function z1(i, e, t = {}) {
         ),
         En,
       ));
-    for (let ce of [44, 58])
+    for (const ce of [44, 58])
       g(a, Ee(ce - 0.18, ai, I - 0.2, ce + 0.18, ai + 1.5, I + 0.2, 0.03), wn);
   }
-  for (let R of [44, 58])
+  for (const R of [44, 58])
     g(
       a,
       Ee(R - 0.2, ai + 1.2, -On - 0.3, R + 0.2, ai + 1.6, On + 0.3, 0.04),
       wn,
     );
-  for (let R of [wo + 0.25, Xi - 0.25]) {
+  for (const R of [wo + 0.25, Xi - 0.25]) {
     g(
       a,
       Ee(R - 0.25, fv + 0.1, -On + 0.45, R + 0.25, ai - 0.1, On - 0.45, 0.05),
       wn,
     );
-    let I = R < 30 ? 1 : -1;
-    for (let se of [-0.8, 0.8])
+    const I = R < 30 ? 1 : -1;
+    for (const se of [-0.8, 0.8])
       g(f, xt(0.14, 0.14, 0.4, "x", R + I * 0.45, 22, se, 10));
   }
   (g(h, Ee(Xi - 0.1, 21.86, -On - 1.35, Xi + 0.9, 21.9, On + 1.35)),
@@ -372,20 +372,20 @@ function z1(i, e, t = {}) {
     g(h, Ke([Xi + 0.6, 24.8, -0.45], [Xi + 0.6, 24.8, 0.45], 0.015, 4)),
     r.add(Bn(Xi + 0.6, 25.32, 0, 0.13), [9, 0.5, 0.25], 2.6, 0.5, 0.45),
     g(f, xt(0.1, 0.12, 0.1, "y", Xi + 0.6, 25.2, 0, 8)));
-  let _ = 27.6,
+  const _ = 27.6,
     M = 30,
     E = 1.5;
-  for (let R of [-1, 1]) {
+  for (const R of [-1, 1]) {
     (g(a, jt([is, 23.8, R * Di], [_, M, R * E], 0.55, 0.55, 0.04), wn),
       g(a, jt([Bt, 23.8, R * Di], [_, M, R * E], 0.5, 0.5, 0.04), wn));
-    for (let [I, se] of [
+    for (const [I, se] of [
       [44, 0.1],
       [58, 0.1],
     ]) {
-      let ae = _t(_ + 0.3, M, R * E),
+      const ae = _t(_ + 0.3, M, R * E),
         k = _t(I, ai + 1.45, R * On);
       g(a, Ke(ae, k, se, 8), wn);
-      let ce = ae.clone().lerp(k, 0.5);
+      const ce = ae.clone().lerp(k, 0.5);
       g(
         a,
         Ee(
@@ -405,7 +405,7 @@ function z1(i, e, t = {}) {
   }
   g(a, Ee(_ - 0.45, M - 0.35, -E - 0.5, _ + 0.45, M + 0.3, E + 0.5, 0.05), wn);
   {
-    let R = (k, ce) =>
+    const R = (k, ce) =>
         _t(is + (_ - is) * k, 23.8 + (M - 23.8) * k, ce * (Di + (E - Di) * k)),
       I = (k, ce) =>
         _t(Bt + (_ - Bt) * k, 23.8 + (M - 23.8) * k, ce * (Di + (E - Di) * k));
@@ -413,9 +413,9 @@ function z1(i, e, t = {}) {
       g(a, jt(I(0.55, -1), I(0.55, 1), 0.3, 0.3, 0.02), wn),
       g(a, Ke(I(0.55, -1), R(0.5, -1), 0.09, 6), wn),
       g(a, Ke(I(0.55, 1), R(0.5, 1), 0.09, 6), wn));
-    let se = R(0.02, 1),
+    const se = R(0.02, 1),
       ae = R(0.97, 1);
-    for (let k of [-0.22, 0.22])
+    for (const k of [-0.22, 0.22])
       g(
         h,
         Ke(
@@ -426,7 +426,7 @@ function z1(i, e, t = {}) {
         ),
       );
     for (let k = 0.03; k < 1; k += 0.045) {
-      let ce = se.clone().lerp(ae, k);
+      const ce = se.clone().lerp(ae, k);
       g(
         h,
         Ke(
@@ -439,7 +439,7 @@ function z1(i, e, t = {}) {
     }
   }
   g(a, Ee(wo + 0.05, ai, -3.6, wo + 0.55, ai + 0.4, 3.6, 0.04), wn);
-  for (let R of [-1, 1])
+  for (const R of [-1, 1])
     (g(
       a,
       Ee(
@@ -474,10 +474,10 @@ function z1(i, e, t = {}) {
     g(h, Ke([_, M + 0.34, 0], [_, M + 2, 0], 0.045, 6)),
     g(h, Ke([_, M + 2, 0], [_, M + 3.6, 0], 0.016, 4)),
     g(h, Ke([_ - 0.5, M + 1.5, 0], [_ + 0.5, M + 1.5, 0], 0.018, 4)));
-  for (let R of [-0.5, 0.5])
+  for (const R of [-0.5, 0.5])
     (g(f, xt(0.1, 0.12, 0.1, "y", _ + R, M + 1.56, 0, 8)),
       r.add(Bn(_ + R, M + 1.72, 0, 0.15), [10, 0.5, 0.25], 2.6, 0, 0.45));
-  let w = 20.4,
+  const w = 20.4,
     S = 27.9,
     z = ai,
     H = 26,
@@ -490,26 +490,26 @@ function z1(i, e, t = {}) {
     ),
     g(h, Ee(w - 0.2, H, -O - 0.2, S + 0.2, H + 0.12, O + 0.2, 0.03)));
   for (let R = w + 1.3; R < S; R += 1.3)
-    for (let I of [-1, 1])
+    for (const I of [-1, 1])
       g(
         c,
         Ee(R - 0.02, z + 0.1, I * O - 0.015, R + 0.02, H, I * O + 0.015),
         [0.7, 0.72, 0.74],
       );
   function q(R, I, se, ae, k, ce) {
-    let ve = [Ee(-ae / 2, -k / 2, 0, ae / 2, k / 2, 0.02)],
+    const ve = [Ee(-ae / 2, -k / 2, 0, ae / 2, k / 2, 0.02)],
       _e = Math.round(k / 0.12);
     for (let Te = 0; Te < _e; Te++) {
-      let Pe = Ee(-ae / 2 + 0.03, -0.012, 0, ae / 2 - 0.03, 0.012, 0.11);
+      const Pe = Ee(-ae / 2 + 0.03, -0.012, 0, ae / 2 - 0.03, 0.012, 0.11);
       (Pe.rotateX(0.7),
         Pe.translate(0, -k / 2 + (Te + 0.5) * (k / _e), 0.03),
         ve.push(Pe));
     }
-    for (let Te of ve) (Te.rotateY(ce), Te.translate(R, I, se));
+    for (const Te of ve) (Te.rotateY(ce), Te.translate(R, I, se));
     (g(f, ve.shift()), g(h, ve));
   }
-  for (let R of [-1, 1])
-    for (let I of [w + 1.4, w + 3.9, w + 6.1])
+  for (const R of [-1, 1])
+    for (const I of [w + 1.4, w + 3.9, w + 6.1])
       q(I, 24.5, R * (O + 0.005), 1.5, 1.3, R > 0 ? 0 : Math.PI);
   (q(w - 0.005, 23.75, -1.9, 1.4, 1.1, -Math.PI / 2),
     g(
@@ -533,7 +533,7 @@ function z1(i, e, t = {}) {
         tint: En,
       },
     ));
-  let U = i.mats.decal("logo_a");
+  const U = i.mats.decal("logo_a");
   (g(
     U.material,
     ll(1.1 * Math.min(3, U.aspect || 1), 1.1, w - 0.012, 25.2, 0, -Math.PI / 2),
@@ -553,7 +553,7 @@ function z1(i, e, t = {}) {
         tint: En,
       },
     ));
-  for (let R of [w + 1.9, w + 5.6])
+  for (const R of [w + 1.9, w + 5.6])
     (g(h, xt(0.28, 0.28, 0.5, "y", R, H + 0.37, -1.2, 10)),
       g(h, xt(0.1, 0.5, 0.22, "y", R, H + 0.72, -1.2, 10)));
   (g(f, xt(0.13, 0.13, 1.6, "y", w + 3.7, H + 0.9, 1.9, 8)),
@@ -565,27 +565,27 @@ function z1(i, e, t = {}) {
     ),
     g(h, Ke([w + 0.3, H + 0.12, 2.5], [w + 0.3, H + 1.9, 2.5], 0.03, 5)),
     r.add(Bn(w + 0.3, H + 2.02, 2.5, 0.13), [9, 0.5, 0.25], 2.6, 0.25, 0.45));
-  let T = 6.15,
+  const T = 6.15,
     D = 6.97,
     C = 7.8,
     G = [19.4, 20.6],
     j = [26.4, 27.6];
   function N(R, I, se, ae, k, ce) {
-    let ve = ae - I,
+    const ve = ae - I,
       _e = Math.max(2, Math.round(ve / 0.21));
-    for (let Te of [k + 0.03, ce - 0.03]) {
+    for (const Te of [k + 0.03, ce - 0.03]) {
       (g(h, jt([R, I - 0.12, Te], [se, ae - 0.12, Te], 0.05, 0.24)),
         g(l, Ke([R, I + 1, Te], [se, ae + 1, Te], 0.024, 5), En),
         g(l, Ke([R, I + 0.5, Te], [se, ae + 0.5, Te], 0.018, 4), En));
       for (let Pe = 0; Pe <= 4; Pe++) {
-        let Re = Pe / 4,
+        const Re = Pe / 4,
           Fe = R + (se - R) * Re,
           ze = I + ve * Re;
         g(l, Ke([Fe, ze - 0.05, Te], [Fe, ze + 1, Te], 0.02, 4), En);
       }
     }
     for (let Te = 1; Te <= _e; Te++) {
-      let Pe = (Te - 0.5) / _e,
+      const Pe = (Te - 0.5) / _e,
         Re = R + (se - R) * Pe,
         Fe = I + ve * (Te / _e);
       g(h, Ee(Re - 0.13, Fe - 0.03, k + 0.06, Re + 0.13, Fe, ce - 0.06));
@@ -595,7 +595,7 @@ function z1(i, e, t = {}) {
     (g(h, Ee(R, se - 0.05, T, I, se, C)),
       g(h, Ee(R, se - 0.2, T, I, se - 0.05, T + 0.06)),
       g(h, Ee(R, se - 0.2, C - 0.06, I, se - 0.05, C)));
-    let k = ae > 0 ? I - 0.03 : R + 0.03,
+    const k = ae > 0 ? I - 0.03 : R + 0.03,
       ce = ae > 0 ? R : I;
     ns(
       o,
@@ -611,7 +611,7 @@ function z1(i, e, t = {}) {
       },
     );
   }
-  let K = [3.6, 6.9, 10.2, 13.5, 16.8, 20.1];
+  const K = [3.6, 6.9, 10.2, 13.5, 16.8, 20.1];
   for (let R = 0; R < 5; R++)
     R % 2 === 0
       ? (Q(G[0], G[1], K[R], -1), N(G[1], K[R], j[0], K[R + 1], T, D))
@@ -645,38 +645,38 @@ function z1(i, e, t = {}) {
       },
     ),
     g(h, Ee(j[0], 13.45, 4.95, j[1], 13.5, T)));
-  for (let R of [G[0], j[1]])
-    for (let I of [T - 0.05, C + 0.05])
+  for (const R of [G[0], j[1]])
+    for (const I of [T - 0.05, C + 0.05])
       g(a, Ee(R - 0.07, 3.3, I - 0.07, R + 0.07, 21.4, I + 0.07), wn);
   for (let R = 0; R < K.length; R++) {
-    let I = K[R] - 0.25;
+    const I = K[R] - 0.25;
     g(a, Ee(G[0], I - 0.06, C + 0, j[1], I + 0.06, C + 0.1), Ms);
-    for (let se of [G[0], j[1]])
+    for (const se of [G[0], j[1]])
       g(a, Ee(se - 0.05, I - 0.06, 5.9, se + 0.05, I + 0.06, C + 0.1), Ms);
     if (R < K.length - 1) {
-      let se = K[R + 1] - 0.25;
+      const se = K[R + 1] - 0.25;
       (g(a, Ke([G[0], I, C + 0.05], [j[1], se, C + 0.05], 0.03, 5), wn),
         g(a, Ke([j[1], I, C + 0.05], [G[0], se, C + 0.05], 0.03, 5), wn));
     }
   }
   {
-    let R = G[0] - 0.05,
+    const R = G[0] - 0.05,
       I = 7.35;
-    for (let ae of [-0.22, 0.22])
+    for (const ae of [-0.22, 0.22])
       g(h, Ke([R, 0.05, I + ae], [R, 4.75, I + ae], 0.022, 5));
     for (let ae = 0.3; ae < 4.7; ae += 0.3)
       g(h, Ke([R, ae, I - 0.22], [R, ae, I + 0.22], 0.012, 4));
-    let se = (ae) => {
-      let k = [];
+    const se = (ae) => {
+      const k = [];
       for (let ce = 0; ce <= 8; ce++) {
-        let ve = (Math.PI * ce) / 8;
+        const ve = (Math.PI * ce) / 8;
         k.push(_t(R - Math.sin(ve) * 0.7, ae, I - Math.cos(ve) * 0.36));
       }
       return k;
     };
     for (let ae = 2.3; ae <= 4.75; ae += 0.6) g(h, kr(se(ae), 0.012, 4));
     for (let ae = 1; ae < 8; ae += 1.5) {
-      let k = (Math.PI * ae) / 8;
+      const k = (Math.PI * ae) / 8;
       g(
         h,
         Ke(
@@ -697,15 +697,15 @@ function z1(i, e, t = {}) {
   for (let R = 13.5; R < ks - 1.2; R += 3.3)
     g(f, Ee(R - 0.03, 21.1, -On - 0.93, R + 0.03, 21.86, -On - 0.87));
   {
-    let se = (ks - 1.6 - 13.6) / 15;
+    const se = (ks - 1.6 - 13.6) / 15;
     for (let ae = 0; ae < 15; ae++) {
-      let k = 13.6 + ae * se,
+      const k = 13.6 + ae * se,
         ce = 1.1 + 0.25 * Math.sin(ae * 2.1);
       g(f, Ee(k - 0.1, 20.9, -On - 0.98, k + 0.1, 21.02, -On - 0.82));
-      for (let ve of [-0.05, 0.05]) {
-        let _e = [];
+      for (const ve of [-0.05, 0.05]) {
+        const _e = [];
         for (let Te = 0; Te <= 7; Te++) {
-          let Pe = Te / 7;
+          const Pe = Te / 7;
           _e.push(
             _t(
               k + se * Pe,
@@ -719,12 +719,12 @@ function z1(i, e, t = {}) {
     }
   }
   function ie(R, I, se, ae, k = "z") {
-    let ce = ae * 0.46;
+    const ce = ae * 0.46;
     k === "z"
       ? g(f, Ee(R - 0.03, I, se - ce / 2, R + 0.03, I + 0.06, se + ce / 2))
       : g(f, Ee(R - ce / 2, I, se - 0.03, R + ce / 2, I + 0.06, se + 0.03));
     for (let ve = 0; ve < ae; ve++) {
-      let _e = (ve - (ae - 1) / 2) * 0.46,
+      const _e = (ve - (ae - 1) / 2) * 0.46,
         Te = k === "z" ? R : R + _e,
         Pe = k === "z" ? se + _e : se;
       (g(f, Ee(Te - 0.17, I - 0.2, Pe - 0.17, Te + 0.17, I, Pe + 0.17, 0.02)),
@@ -734,9 +734,9 @@ function z1(i, e, t = {}) {
         ));
     }
   }
-  for (let R of [33, 47.5, 59.5])
-    for (let I of [-1, 1]) ie(R, 21.3, I * (On + 1.3), 3, "x");
-  for (let R of [-1, 1])
+  for (const R of [33, 47.5, 59.5])
+    for (const I of [-1, 1]) ie(R, 21.3, I * (On + 1.3), 3, "x");
+  for (const R of [-1, 1])
     (ie(23.5, 12.28, R * (Di - 0.2), 4, "x"),
       ie(15, 21.3, R * (On + 1.3), 2, "x"));
   (ie(is + 0.1, 12.28, 0, 3, "z"),
@@ -744,8 +744,8 @@ function z1(i, e, t = {}) {
     ie(_ + 0.6, M - 0.55, 0, 3, "z"),
     g(l, Ee(ks - 2.3, 21.35, -1.25, ks + 2.3, 22.2, 1.25, 0.06), En),
     g(l, Ee(ks - 1.6, 20.7, -1.1, ks + 1.6, 21.35, 1.1, 0.05), En));
-  for (let R of [-1.8, 1.8])
-    for (let I of [-1, 1])
+  for (const R of [-1.8, 1.8])
+    for (const I of [-1, 1])
       (g(f, xt(0.24, 0.24, 0.16, "z", ks + R, 22.42, I * 1.3, 12)),
         g(
           l,
@@ -762,15 +762,15 @@ function z1(i, e, t = {}) {
         ));
   (g(f, xt(0.42, 0.42, 1.5, "z", ks - 0.9, 22.35, 0, 14)),
     g(f, xt(0.42, 0.42, 1.5, "z", ks + 0.9, 22.35, 0, 14)));
-  let F = ks + 0.25,
+  const F = ks + 0.25,
     X = ks + 2.65,
     ne = 2.35,
     re = 4.4,
     $ = 18.3,
     ue = 20.7;
-  for (let R of [F + 0.12, X - 0.3]) {
+  for (const R of [F + 0.12, X - 0.3]) {
     g(l, Ee(R - 0.12, 20.88, -1, R + 0.12, 21.16, re, 0.03), En);
-    for (let I of [ne + 0.1, re - 0.1])
+    for (const I of [ne + 0.1, re - 0.1])
       g(l, Ee(R - 0.06, ue, I - 0.06, R + 0.06, 20.9, I + 0.06), En);
   }
   (g(c, Ee(F, $, ne, X, $ + 0.14, re, 0.03), cl),
@@ -780,18 +780,18 @@ function z1(i, e, t = {}) {
       cl,
     ),
     g(c, Ee(F, $ + 0.14, ne, F + 0.08, ue, re), cl));
-  for (let R of [ne, re - 0.06])
+  for (const R of [ne, re - 0.06])
     (g(c, Ee(F, $ + 0.14, R, X - 0.5, $ + 0.95, R + 0.06), cl),
       g(d, Ee(F + 0.08, $ + 0.95, R + 0.02, X - 0.06, ue, R + 0.04)),
       g(d, Ee(X - 0.5, $ + 0.14, R + 0.02, X - 0.06, $ + 0.95, R + 0.04)));
-  for (let R of [X - 0.06])
-    for (let I of [ne, re - 0.06, (ne + re) / 2 - 0.03])
+  for (const R of [X - 0.06])
+    for (const I of [ne, re - 0.06, (ne + re) / 2 - 0.03])
       g(c, Ee(R, $ + 0.14, I, R + 0.06, ue, I + 0.06), cl);
   (g(d, Ee(X - 0.04, $ + 0.14, ne + 0.06, X - 0.02, ue, re - 0.06)),
     g(d, Ee(X - 0.9, $ + 0.02, ne + 0.3, X - 0.1, $ + 0.04, re - 0.3)),
     g(f, Ee(F + 0.9, $ + 0.14, 3.1, F + 1.45, $ + 0.6, 3.65, 0.04)),
     g(f, Ee(F + 0.82, $ + 0.6, 3.1, F + 0.96, $ + 1.35, 3.65, 0.04)));
-  for (let R of [2.75, 4])
+  for (const R of [2.75, 4])
     (g(f, Ee(F + 1.2, $ + 0.14, R - 0.16, F + 1.75, $ + 0.85, R + 0.16, 0.03)),
       r.add(
         Ee(F + 1.3, $ + 0.855, R - 0.1, F + 1.6, $ + 0.865, R + 0.1),
@@ -819,48 +819,48 @@ function z1(i, e, t = {}) {
         tint: En,
       },
     ));
-  let me = i.mats.label("SALTLINE 04", {
+  const me = i.mats.label("SALTLINE 04", {
       color: "white",
       font: "stencil",
       distress: 0.35,
     }),
     ee = Math.max(1, me.aspect || 6);
   {
-    let R = Math.min(1.15, 8.6 / ee);
-    for (let I of [-1, 1])
+    const R = Math.min(1.15, 8.6 / ee);
+    for (const I of [-1, 1])
       g(
         me.material,
         ll(R * ee, R, 36.9, 22, I * (On + 0.453), I > 0 ? 0 : Math.PI),
       );
   }
   {
-    let R = Math.min(0.86, 9.4 / ee);
+    const R = Math.min(0.86, 9.4 / ee);
     g(me.material, ll(R * ee, R, Bt - 0.453, 13, 0, -Math.PI / 2));
   }
   if (n) return ((o.remap = null), (o.dz = 0), (o.minSize = 0), null);
-  let B = o.build({
+  const B = o.build({
     cast: !0,
     recv: !0,
   });
   B.name = "crane";
-  let P = new io(),
+  const P = new io(),
     V = (R, I, se) => P.add(R, I, se),
     Y = 8.3;
-  for (let R of [-0.9, 0.9])
-    for (let I of [-0.8, 0.8])
+  for (const R of [-0.9, 0.9])
+    for (const I of [-0.8, 0.8])
       V(f, Ke([R, 0, I], [R * 0.8, -Y, I * 0.7], 0.022, 5));
   V(l, Ee(-0.95, -Y - 0.55, -0.75, 0.95, -Y, 0.75, 0.05), En);
-  for (let R of [-0.45, 0.45])
+  for (const R of [-0.45, 0.45])
     V(f, xt(0.3, 0.3, 0.12, "z", 0, -Y + 0.12, R, 12));
-  let L = -Y - 0.55,
+  const L = -Y - 0.55,
     Z = L - 0.34;
-  for (let R of [-0.6, 0.6])
+  for (const R of [-0.6, 0.6])
     V(l, Ee(R - 0.16, Z, -6.02, R + 0.16, L, 6.02, 0.03), En);
-  for (let R of [-5.92, 5.92])
+  for (const R of [-5.92, 5.92])
     V(l, Ee(-1.22, Z, R - 0.14, 1.22, L, R + 0.14, 0.03), En);
   V(l, Ee(-0.9, Z - 0.02, -1.3, 0.9, L + 0.1, 1.3, 0.04), En);
-  for (let R of [-1.2, 1.2])
-    for (let I of [-6, 6])
+  for (const R of [-1.2, 1.2])
+    for (const I of [-6, 6])
       (V(f, Ee(R - 0.1, Z - 0.1, I - 0.1, R + 0.1, Z + 0.05, I + 0.1)),
         V(
           l,
@@ -872,19 +872,19 @@ function z1(i, e, t = {}) {
           ),
           En,
         ));
-  let J = Z - 0.08,
+  const J = Z - 0.08,
     oe = J - 2.59,
     fe = [0.9, 0.82, 0.8];
   V(u, Ee(-1.2, oe, -6.08, 1.2, J, 6.08, 0.03), fe);
-  for (let R of [-1.22, 1.22])
+  for (const R of [-1.22, 1.22])
     for (let I = -5.7; I <= 5.71; I += 0.57)
       V(u, Ee(R - 0.02, oe + 0.16, I - 0.1, R + 0.02, J - 0.12, I + 0.1), fe);
-  for (let R of [-6.095, 6.095])
-    for (let I of [-1.22, 1.22])
+  for (const R of [-6.095, 6.095])
+    for (const I of [-1.22, 1.22])
       V(u, Ee(I - 0.08, oe, R - 0.08, I + 0.08, J, R + 0.08), [0.7, 0.62, 0.6]);
-  for (let R of [-0.8, -0.3, 0.3, 0.8])
+  for (const R of [-0.8, -0.3, 0.3, 0.8])
     V(f, Ke([R, oe + 0.08, 6.1], [R, J - 0.08, 6.1], 0.02, 5));
-  let le = P.build({
+  const le = P.build({
     cast: !0,
     recv: !0,
   });
@@ -909,20 +909,20 @@ function mb(
   n,
   { s = 1, up: o = !1, tint: r = [0.3, 0.36, 0.44] } = {},
 ) {
-  let a = [],
+  const a = [],
     l = (c, u, h, f, p, d) => a.push(Ee(c, u, h, f, p, d));
-  for (let c of [-5, 5])
-    for (let u of [-5.4, 5.4]) l(c - 0.6, 0, u - 0.6, c + 0.6, 24, u + 0.6);
-  for (let c of [-5.4, 5.4])
+  for (const c of [-5, 5])
+    for (const u of [-5.4, 5.4]) l(c - 0.6, 0, u - 0.6, c + 0.6, 24, u + 0.6);
+  for (const c of [-5.4, 5.4])
     (l(-5, 12.5, c - 0.45, 5, 13.5, c + 0.45),
       l(-5, 23, c - 0.4, 5, 23.8, c + 0.4),
       a.push(jt([-5, 13.5, c], [5, 23, c], 0.4, 0.4)));
-  for (let c of [-5, 5])
+  for (const c of [-5, 5])
     (l(c - 0.45, 12.5, -5.4, c + 0.45, 13.5, 5.4),
       l(c - 0.45, 22.8, -5.4, c + 0.45, 23.8, 5.4),
       l(c - 0.45, 3.6, -5.4, c + 0.45, 4.6, 5.4));
   (l(-11.5, 21.2, -2.3, 6.3, 22.8, 2.3), l(-10.9, 22.8, -2.9, -3.1, 26, 2.9));
-  for (let c of [-1, 1])
+  for (const c of [-1, 1])
     (a.push(jt([5, 23.8, c * 5.4], [4.1, 30, c * 1.5], 0.6, 0.6)),
       a.push(jt([-5, 23.8, c * 5.4], [4.1, 30, c * 1.5], 0.5, 0.5)));
   (l(3.6, 29.6, -2, 4.6, 30.4, 2),
@@ -933,7 +933,7 @@ function mb(
         a.push(jt([4.1, 30, 0], [20.5, 24.3, 0], 0.3, 0.3)),
         a.push(jt([4.1, 30, 0], [34.5, 24.3, 0], 0.3, 0.3)),
         l(15, 18.3, 2.4, 19.5, 22.2, 4.4)));
-  for (let c of a) (c.scale(s, s, s), c.translate(t, 0, n), i.add(e, c, r));
+  for (const c of a) (c.scale(s, s, s), c.translate(t, 0, n), i.add(e, c, r));
   return o ? [t + 10.5 * s, 52.6 * s, n] : [t + 4.1 * s, 31 * s, n];
 }
 

@@ -2,7 +2,7 @@ import { Vector3 } from "../vendor/three-r180.js";
 import { PLAYER_DIMENSIONS } from "../core/config.js";
 
 function createShowcaseInput() {
-  let i = () => {};
+  const i = () => {};
   return {
     move: {
       x: 0,

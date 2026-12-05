@@ -23,7 +23,7 @@ window.addEventListener("error", (i) => {
 });
 
 {
-  let i = console.error.bind(console);
+  const i = console.error.bind(console);
   console.error = (...e) => {
     try {
       window.__errors.push(

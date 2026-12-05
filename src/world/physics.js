@@ -4,23 +4,23 @@ import { WORLD_BOUNDS } from "../core/config.js";
 // 抬腿高度（能直接迈上去的台阶高差）。
 // 原来是 0.42，而店铺门前的台明是 0.6 m —— 于是整排店铺门口都成了"空气墙"，
 // 玩家看着是平地却迈不上去。抬到 0.72，正好越过 0.6 m 台明，同时仍挡得住 0.9 m 以上的墙。
-var u1 = 0.72;
+const u1 = 0.72;
 
-var Ls = 0.5;
+const Ls = 0.5;
 
-var Ya = -40;
+const Ya = -40;
 
-var EA = 31;
+const EA = 31;
 
-var ol = -32;
+const ol = -32;
 
-var SA = 30;
+const SA = 30;
 
-var qt = Math.round((EA - Ya) / Ls);
+const qt = Math.round((EA - Ya) / Ls);
 
-var Qs = Math.round((SA - ol) / Ls);
+const Qs = Math.round((SA - ol) / Ls);
 
-var yf = 0.5;
+const yf = 0.5;
 
 function createPhysics(context) {
   let e = [],
@@ -36,7 +36,7 @@ function createPhysics(context) {
         max: WORLD_BOUNDS.max.clone(),
       },
       addBox(_, M, E = {}) {
-        let w = cloneVector3(_),
+        const w = cloneVector3(_),
           S = cloneVector3(M),
           z = {
             min: new Vector3(
@@ -63,7 +63,7 @@ function createPhysics(context) {
       // step the capsule has to climb, which is what made the bridge deck bounce.
       // A ramp gives one continuous height per frame, in x only.
       addRamp(x0, x1, z0, z1, y0, y1, surface = "stone_paving") {
-        let r = {
+        const r = {
           minX: Math.min(x0, x1),
           maxX: Math.max(x0, x1),
           minZ: Math.min(z0, z1),
@@ -76,7 +76,7 @@ function createPhysics(context) {
         return (ramps.push(r), r);
       },
       removeBox(_) {
-        let M = e.indexOf(_);
+        const M = e.indexOf(_);
         M >= 0 && (e.splice(M, 1), (t = !0));
       },
       build() {
@@ -95,15 +95,15 @@ function createPhysics(context) {
           C = M.y,
           G = M.z;
         if (C < -1e-6) {
-          let F = (WORLD_BOUNDS.groundY - U) / C;
+          const F = (WORLD_BOUNDS.groundY - U) / C;
           if (F > 0 && F < w)
             if (q + D * F <= WORLD_BOUNDS.quayX) ((w = F), (O = 1));
             else {
-              let ne = (WORLD_BOUNDS.seaY - U) / C;
+              const ne = (WORLD_BOUNDS.seaY - U) / C;
               ne > 0 && ne < w && ((w = ne), (O = 2));
             }
         }
-        let j = D === 0 ? 1 / 0 : 1 / D,
+        const j = D === 0 ? 1 / 0 : 1 / D,
           N = C === 0 ? 1 / 0 : 1 / C,
           Q = G === 0 ? 1 / 0 : 1 / G;
         // sloped walkable surfaces (the bridge deck): one analytic ray/plane test
@@ -112,18 +112,18 @@ function createPhysics(context) {
         let RN = null,
           RS = "";
         for (let F = 0; F < ramps.length; F++) {
-          let X = ramps[F],
+          const X = ramps[F],
             den = C - X.slope * D;
           if (den > -1e-9 && den < 1e-9) continue;
-          let tt = (X.y0 + X.slope * (q - X.minX) - U) / den;
+          const tt = (X.y0 + X.slope * (q - X.minX) - U) / den;
           if (!(tt > 1e-6 && tt < w)) continue;
-          let px = q + D * tt,
+          const px = q + D * tt,
             pz = T + G * tt;
           if (px < X.minX || px > X.maxX || pz < X.minZ || pz > X.maxZ) continue;
           ((w = tt), (O = 3), (RS = X.surface), (RN = new Vector3(-X.slope, 1, 0).normalize()));
         }
         for (let F = 0; F < e.length; F++) {
-          let X = e[F];
+          const X = e[F];
           if (X.playerOnly || X.navOnly) continue;
           let ne = 0,
             re = w,
@@ -135,7 +135,7 @@ function createPhysics(context) {
             ((me = (X.min.x - q) * j), (ee = (X.max.x - q) * j));
             let B = -1;
             if (me > ee) {
-              let P = me;
+              const P = me;
               ((me = ee), (ee = P), (B = 1));
             }
             if (
@@ -149,7 +149,7 @@ function createPhysics(context) {
             ((me = (X.min.y - U) * N), (ee = (X.max.y - U) * N));
             let B = -1;
             if (me > ee) {
-              let P = me;
+              const P = me;
               ((me = ee), (ee = P), (B = 1));
             }
             if (
@@ -163,7 +163,7 @@ function createPhysics(context) {
             ((me = (X.min.z - T) * Q), (ee = (X.max.z - T) * Q));
             let B = -1;
             if (me > ee) {
-              let P = me;
+              const P = me;
               ((me = ee), (ee = P), (B = 1));
             }
             if (
@@ -176,7 +176,7 @@ function createPhysics(context) {
           $ < 0 || ((w = ne), (S = X), (z = $), (H = ue), (O = 0));
         }
         if (!S && !O) return null;
-        let K = new Vector3(q + D * w, U + C * w, T + G * w);
+        const K = new Vector3(q + D * w, U + C * w, T + G * w);
         if (O)
           return {
             dist: w,
@@ -192,7 +192,7 @@ function createPhysics(context) {
                     : "concrete",
             box: null,
           };
-        let ie = new Vector3();
+        const ie = new Vector3();
         return (
           ie.setComponent(z, H),
           {
@@ -206,7 +206,7 @@ function createPhysics(context) {
       },
       lineOfSight(_, M) {
         s.subVectors(M, _);
-        let E = s.length();
+        const E = s.length();
         return E < 1e-4
           ? !0
           : (s.multiplyScalar(1 / E), !o.raycast(_, s, E - 0.05));
@@ -217,13 +217,13 @@ function createPhysics(context) {
         let w =
           _ > 16.35 && _ < 30.15 ? WORLD_BOUNDS.seaY : WORLD_BOUNDS.groundY;
         for (let S = 0; S < ramps.length; S++) {
-          let z = ramps[S];
+          const z = ramps[S];
           if (_ < z.minX || _ > z.maxX || M < z.minZ || M > z.maxZ) continue;
-          let y = z.y0 + z.slope * (_ - z.minX);
+          const y = z.y0 + z.slope * (_ - z.minX);
           y <= E && y > w && (w = y);
         }
         for (let S = 0; S < e.length; S++) {
-          let z = e[S];
+          const z = e[S];
           z.bulletOnly ||
             z.navOnly ||
             (_ >= z.min.x &&
@@ -237,7 +237,7 @@ function createPhysics(context) {
         return w;
       },
       moveCapsule(_, M, E, w = 0.32, S = 1.8, z = !0) {
-        let H = {
+        const H = {
             onGround: !1,
             hitWall: !1,
             hitCeil: !1,
@@ -252,7 +252,7 @@ function createPhysics(context) {
           for (let ie = 0; ie < 3; ie++) {
             let F = !1;
             for (let X = 0; X < e.length; X++) {
-              let ne = e[X];
+              const ne = e[X];
               if (
                 ne.bulletOnly ||
                 ne.navOnly ||
@@ -267,13 +267,13 @@ function createPhysics(context) {
                 ee = ue * ue + me * me;
               if (!(ee >= w * w)) {
                 if (ee > 1e-10) {
-                  let B = Math.sqrt(ee),
+                  const B = Math.sqrt(ee),
                     P = w - B;
                   ((ue /= B), (me /= B), (_.x += ue * P), (_.z += me * P));
-                  let V = M.x * ue + M.z * me;
+                  const V = M.x * ue + M.z * me;
                   V < 0 && ((M.x -= ue * V), (M.z -= me * V));
                 } else {
-                  let B = _.x - ne.min.x,
+                  const B = _.x - ne.min.x,
                     P = ne.max.x - _.x,
                     V = _.z - ne.min.z,
                     Y = ne.max.z - _.z,
@@ -302,7 +302,7 @@ function createPhysics(context) {
           N = 1 / 0,
           Q = T + (z ? u1 : 0.08) + 1e-4;
         for (let K = 0; K < e.length; K++) {
-          let ie = e[K];
+          const ie = e[K];
           ie.bulletOnly ||
             ie.navOnly ||
             _.x + C < ie.min.x ||
@@ -317,10 +317,10 @@ function createPhysics(context) {
         // ramps support the capsule like a box top does, except the height moves
         // continuously along x, so there is no riser to climb and no bounce.
         for (let K = 0; K < ramps.length; K++) {
-          let ie = ramps[K];
+          const ie = ramps[K];
           if (_.x < ie.minX || _.x > ie.maxX || _.z < ie.minZ || _.z > ie.maxZ)
             continue;
-          let yy = ie.y0 + ie.slope * (_.x - ie.minX);
+          const yy = ie.y0 + ie.slope * (_.x - ie.minX);
           yy <= Q && yy > G && ((G = yy), (j = ie.surface));
         }
         return (
@@ -344,16 +344,16 @@ function createPhysics(context) {
         cell: Ls,
         isWalkable(_, M) {
           r();
-          let E = l(_, M);
+          const E = l(_, M);
           return E >= 0 && !n[E];
         },
         findPath(_, M) {
           r();
-          let E = u(_.x, _.z),
+          const E = u(_.x, _.z),
             w = u(M.x, M.z);
           if (E < 0 || w < 0) return null;
           if (E === w) return [new Vector3(M.x, 0, M.z)];
-          let S = A(E, w);
+          const S = A(E, w);
           if (!S) return null;
           let z = [],
             H = 0;
@@ -374,19 +374,19 @@ function createPhysics(context) {
         randomPoint(_, M) {
           r();
           for (let w = 0; w < 24; w++) {
-            let S = Math.random() * 6.2832,
+            const S = Math.random() * 6.2832,
               z = Math.sqrt(Math.random()) * M,
               H = _.x + Math.cos(S) * z,
               O = _.z + Math.sin(S) * z,
               q = l(H, O);
             if (q >= 0 && !n[q]) return new Vector3(H, 0, O);
           }
-          let E = u(_.x, _.z);
+          const E = u(_.x, _.z);
           return E >= 0 ? c(E) : new Vector3(_.x, 0, _.z);
         },
         clearLine(_, M) {
           r();
-          let E = l(_.x, _.z),
+          const E = l(_.x, _.z),
             w = l(M.x, M.z);
           return E >= 0 && w >= 0 && h(E, w);
         },
@@ -408,13 +408,13 @@ function createPhysics(context) {
   }
   function a() {
     ((n = new Uint8Array(qt * Qs)), (t = !1));
-    for (let _ of e) {
+    for (const _ of e) {
       if (
         !_.navOnly &&
         (_.noNav || _.bulletOnly || _.max.y < u1 + 0.05 || _.min.y > 1.5)
       )
         continue;
-      let M = Math.max(0, Math.floor((_.min.x - yf - Ya) / Ls)),
+      const M = Math.max(0, Math.floor((_.min.x - yf - Ya) / Ls)),
         E = Math.min(qt - 1, Math.floor((_.max.x + yf - Ya) / Ls)),
         w = Math.max(0, Math.floor((_.min.z - yf - ol) / Ls)),
         S = Math.min(Qs - 1, Math.floor((_.max.z + yf - ol) / Ls));
@@ -431,7 +431,7 @@ function createPhysics(context) {
           (n[_ * qt + M] = 1);
   }
   function l(_, M) {
-    let E = Math.floor((_ - Ya) / Ls),
+    const E = Math.floor((_ - Ya) / Ls),
       w = Math.floor((M - ol) / Ls);
     return E < 0 || w < 0 || E >= qt || w >= Qs ? -1 : w * qt + E;
   }
@@ -457,10 +457,10 @@ function createPhysics(context) {
       for (let O = -S; O <= S; O++)
         for (let q = -S; q <= S; q++) {
           if (Math.max(Math.abs(q), Math.abs(O)) !== S) continue;
-          let U = E + q,
+          const U = E + q,
             T = w + O;
           if (!(U < 0 || T < 0 || U >= qt || T >= Qs) && !n[T * qt + U]) {
-            let D = q * q + O * O;
+            const D = q * q + O * O;
             D < H && ((H = D), (z = T * qt + U));
           }
         }
@@ -481,7 +481,7 @@ function createPhysics(context) {
     for (let D = 0; D < 600; D++) {
       if (n[w * qt + E]) return !1;
       if (E === S && w === z) return !0;
-      let C = 2 * T;
+      const C = 2 * T;
       if (C > -O && C < H) {
         if (n[w * qt + E + q] || n[(w + U) * qt + E]) return !1;
         ((T += H - O), (E += q), (w += U));
@@ -499,14 +499,14 @@ function createPhysics(context) {
   function b(_, M) {
     let E = x.length;
     for (x.push(_), y.push(M); E > 0;) {
-      let w = (E - 1) >> 1;
+      const w = (E - 1) >> 1;
       if (y[w] <= M) break;
       ((x[E] = x[w]), (y[E] = y[w]), (E = w));
     }
     ((x[E] = _), (y[E] = M));
   }
   function m() {
-    let _ = x[0],
+    const _ = x[0],
       M = x.pop(),
       E = y.pop(),
       w = x.length;
@@ -523,42 +523,42 @@ function createPhysics(context) {
   }
   function A(_, M) {
     (g++, (x.length = 0), (y.length = 0));
-    let E = M % qt,
+    const E = M % qt,
       w = Math.floor(M / qt),
       S = (O) => {
-        let q = Math.abs((O % qt) - E),
+        const q = Math.abs((O % qt) - E),
           U = Math.abs(Math.floor(O / qt) - w);
         return q + U + (1.4142 - 2) * Math.min(q, U);
       };
     ((f[_] = 0), (d[_] = g), (p[_] = -1), b(_, S(_)));
     let z = 0;
     for (; x.length;) {
-      let O = m();
+      const O = m();
       if (O === M) break;
       if (v[O] === g) continue;
       if (((v[O] = g), ++z > 9e3)) return null;
-      let q = O % qt,
+      const q = O % qt,
         U = Math.floor(O / qt);
       for (let T = -1; T <= 1; T++)
         for (let D = -1; D <= 1; D++) {
           if (!D && !T) continue;
-          let C = q + D,
+          const C = q + D,
             G = U + T;
           if (C < 0 || G < 0 || C >= qt || G >= Qs) continue;
-          let j = G * qt + C;
+          const j = G * qt + C;
           if (
             n[j] ||
             v[j] === g ||
             (D && T && (n[U * qt + C] || n[G * qt + q]))
           )
             continue;
-          let N = f[O] + (D && T ? 1.4142 : 1);
+          const N = f[O] + (D && T ? 1.4142 : 1);
           (d[j] !== g || N < f[j]) &&
             ((f[j] = N), (d[j] = g), (p[j] = O), b(j, N + S(j)));
         }
     }
     if (d[M] !== g) return null;
-    let H = [];
+    const H = [];
     for (let O = M; O !== -1; O = p[O]) H.push(O);
     return (H.reverse(), H);
   }

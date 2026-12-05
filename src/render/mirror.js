@@ -46,7 +46,7 @@ export function createMirror(context, opts = {}) {
       uMirrorTexel: { value: new Vector2(1 / rt.width, 1 / rt.height) },
       uMirrorMix: { value: 1 },
     };
-    let mat = sea.material,
+    const mat = sea.material,
       prev = mat.onBeforeCompile;
     // chain onto the material's own injection instead of replacing it
     mat.onBeforeCompile = (sh, renderer) => {
@@ -76,9 +76,9 @@ export function createMirror(context, opts = {}) {
   }
 
   function resize() {
-    let r = context.renderer;
+    const r = context.renderer;
     r.getDrawingBufferSize(size);
-    let w = Math.max(2, Math.round(size.x * scale)),
+    const w = Math.max(2, Math.round(size.x * scale)),
       h = Math.max(2, Math.round(size.y * scale));
     if (rt.width !== w || rt.height !== h) {
       rt.setSize(w, h);
@@ -89,7 +89,7 @@ export function createMirror(context, opts = {}) {
   function render() {
     if (!on || !attach()) return;
     resize();
-    let cam = context.camera,
+    const cam = context.camera,
       r = context.renderer;
     // mirror the camera through y = planeY
     REFLECT.set(1, 0, 0, 0, 0, -1, 0, 2 * planeY, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -97,7 +97,7 @@ export function createMirror(context, opts = {}) {
     mCam.matrixWorldInverse.copy(mCam.matrixWorld).invert();
     mCam.projectionMatrix.copy(cam.projectionMatrix);
     mCam.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
-    let vis = sea.visible;
+    const vis = sea.visible;
     sea.visible = false;
     r.setRenderTarget(rt);
     r.clear();

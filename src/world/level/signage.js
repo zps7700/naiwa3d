@@ -2,7 +2,7 @@
 // 整条街的"信息量"几乎全靠招牌 —— 之前街上的幌子只是纯色布片、门楣上一块红板，
 // 看上去像还没做完的场景。这里给两种最常用的：横匾、竖幌。
 // 贴图按文字缓存，同一条街几十块牌子不会各建一张 canvas。
-let CACHE = new Map();
+const CACHE = new Map();
 
 const FONT = (px) => `700 ${px}px "Microsoft YaHei","Noto Sans SC","PingFang SC",serif`;
 

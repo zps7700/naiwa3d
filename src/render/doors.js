@@ -21,19 +21,19 @@ export function createDoorControls(context) {
     doors.length = 0;
     windows.length = 0;
     scene.traverse((o) => {
-      let ud = o.userData;
+      const ud = o.userData;
       if (ud && ud.door) doors.push(ud.door);
       else if (ud && ud.window) windows.push(ud.window);
     });
     ready = doors.length + windows.length > 0;
     // 门默认开着
-    for (let d of doors) {
+    for (const d of doors) {
       d.angle = d.open;
       d.target = d.open;
       if (d.setAngle) d.setAngle(d.angle);
       else d.root.rotation.y = d.yaw + d.open;
     }
-    for (let w of windows) {
+    for (const w of windows) {
       w.root.rotation.y = w.yaw + w.closed;
       w.angle = w.closed;
       w.target = w.closed;
@@ -45,9 +45,9 @@ export function createDoorControls(context) {
     let best = null,
       bd = maxD * maxD;
     for (let i = 0; i < list.length; i++) {
-      let r = list[i];
+      const r = list[i];
       r.root.getWorldPosition(tmp);
-      let dx = tmp.x - camera.position.x,
+      const dx = tmp.x - camera.position.x,
         dz = tmp.z - camera.position.z,
         dy = tmp.y + r.h * 0.5 - camera.position.y,
         d = dx * dx + dz * dz + dy * dy * 0.35;
@@ -62,7 +62,7 @@ export function createDoorControls(context) {
   function nudge(r) {
     if (!r) return;
     // target 是"下一步要去的位置"：在 open / closed 之间切换
-    let wantOpen = Math.abs(r.target - r.closed) < Math.abs(r.target - r.open);
+    const wantOpen = Math.abs(r.target - r.closed) < Math.abs(r.target - r.open);
     r.target = wantOpen ? r.open : r.closed;
   }
 
@@ -77,7 +77,7 @@ export function createDoorControls(context) {
       return;
     }
     if (!ready) return;
-    let nearDoor = pick(doors, REACH),
+    const nearDoor = pick(doors, REACH),
       nearWin = pick(windows, REACH),
       show = !!nearDoor || !!nearWin;
     if (show !== prompt) {
@@ -87,23 +87,23 @@ export function createDoorControls(context) {
     if (nearDoor && input.pressed && input.pressed("KeyF")) nudge(nearDoor);
     if (nearWin && input.pressed && input.pressed("KeyG")) nudge(nearWin);
 
-    let k = Math.min(1, dt * SWING);
+    const k = Math.min(1, dt * SWING);
     for (let i = 0; i < doors.length; i++) {
-      let d = doors[i];
+      const d = doors[i];
       if (Math.abs(d.angle - d.target) < 1e-4) continue;
       d.angle += (d.target - d.angle) * k;
       if (d.setAngle) d.setAngle(d.angle);
       else d.root.rotation.y = d.yaw + d.angle;
     }
     for (let i = 0; i < windows.length; i++) {
-      let w = windows[i];
+      const w = windows[i];
       if (Math.abs(w.angle - w.target) < 1e-4) continue;
       w.angle += (w.target - w.angle) * k;
       w.root.rotation.y = w.yaw + w.angle;
     }
   }
 
-  let api = {
+  const api = {
     update,
     get doors() {
       return doors;

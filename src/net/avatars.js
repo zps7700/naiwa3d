@@ -189,7 +189,7 @@ function createAvatars(context) {
       const topH = lerp(1.62, 1.1, a.crouch);
       // head sphere
       const headC = new Vector3(p.x, p.y + topH, p.z);
-      let hit = sphereHit(origin, dir, headC, 0.24, maxDist);
+      const hit = sphereHit(origin, dir, headC, 0.24, maxDist);
       if (hit && (!best || hit.dist < best.dist))
         best = { ...hit, id: a.id, part: "head" };
       // body: two stacked spheres + cylinder approx via 3 spheres

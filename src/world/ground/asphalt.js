@@ -18,7 +18,7 @@ import {
 } from "../../vendor/three-r180.js";
 import { Li, fa } from "./geometry.js";
 
-var TR = `
+const TR = `
 uniform float uTime, uRain, uWetG, uReflOn, uReflLod, uMarkRes, uMaskRes;
 uniform sampler2D uMask, uMarks, uDetail, uDetailN, uRefl;
 uniform vec3 uMaskRect; uniform vec4 uMarkRect; uniform mat4 uReflMatrix; uniform vec2 uReflScale;
@@ -60,7 +60,7 @@ vec2 gRipple(vec2 p, float t, float cell, float seed){
 }
 `;
 
-var AR = `
+const AR = `
 {
   vec2 gxz = vGWorld.xz;
   float gDist = length(cameraPosition - vGWorld);
@@ -215,7 +215,7 @@ var AR = `
 }
 `;
 
-var RR = `
+const RR = `
 {
   vec3 gV = normalize(cameraPosition - vGWorld);
   vec4 rc = uReflMatrix * vec4(vGWorld.x, 0.0, vGWorld.z, 1.0);
@@ -247,7 +247,7 @@ var RR = `
 `;
 
 function Ib(i, e) {
-  let t = {
+  const t = {
       uTime: {
         value: 0,
       },
@@ -346,11 +346,11 @@ function Ib(i, e) {
           )));
     }),
     (n.customProgramCacheKey = () => "yuandeng-paving-1"));
-  let grp = new Group();
+  const grp = new Group();
   // near bank (the lane and the yards) and the far bank across the canal.
   // both share the material so the world-space pattern runs on uninterrupted
   for (const [x0, x1, y] of [[-160, 16.45, 0], [30.15, 54, 0]]) {
-    let w = x1 - x0,
+    const w = x1 - x0,
       g = new PlaneGeometry(w, 320, 1, 1)
         .rotateX(-Math.PI / 2)
         .translate((x0 + x1) / 2, y, 0),
@@ -362,7 +362,7 @@ function Ib(i, e) {
     m.updateMatrix();
     grp.add(m);
   }
-  let o = grp;
+  const o = grp;
   return (
     {
       mesh: o,
@@ -373,9 +373,9 @@ function Ib(i, e) {
 }
 
 function zb(i, e, t) {
-  let n = new PerspectiveCamera();
+  const n = new PerspectiveCamera();
   (n.layers.set(0), (n.matrixAutoUpdate = !0));
-  let s = new WebGLRenderTarget(16, 16, {
+  const s = new WebGLRenderTarget(16, 16, {
     type: HalfFloatType,
     format: RGBAFormat,
     colorSpace: LinearSRGBColorSpace,
@@ -387,7 +387,7 @@ function zb(i, e, t) {
     samples: 0,
   });
   s.texture.name = "planarReflection";
-  let o = new Vector3(),
+  const o = new Vector3(),
     r = new Vector3(),
     a = new Matrix4(),
     l = new Vector2(),
@@ -420,7 +420,7 @@ function zb(i, e, t) {
       active: !1,
     };
   function v(g, x, y) {
-    let b = i.quality.planar || 0;
+    const b = i.quality.planar || 0;
     if (!d.enabled || b <= 0) {
       ((e.uReflOn.value = 0), (d.active = !1));
       return;
@@ -429,9 +429,9 @@ function zb(i, e, t) {
       ((e.uReflOn.value = 0), (d.active = !1));
       return;
     }
-    let m = i.render && i.render.resolution;
+    const m = i.render && i.render.resolution;
     m && m.x > 8 ? l.copy(m) : g.getDrawingBufferSize(l);
-    let A = Math.max(64, Math.round((l.x * b) / 16) * 16),
+    const A = Math.max(64, Math.round((l.x * b) / 16) * 16),
       _ = Math.max(32, Math.round((l.y * b) / 8) * 8);
     ((s.width !== A || s.height !== _) && s.setSize(A, _),
       a.extractRotation(y.matrixWorld),
@@ -454,7 +454,7 @@ function zb(i, e, t) {
       (c.constant = 0.01),
       c.applyMatrix4(n.matrixWorldInverse),
       u.set(c.normal.x, c.normal.y, c.normal.z, c.constant));
-    let M = n.projectionMatrix.elements;
+    const M = n.projectionMatrix.elements;
     ((h.x = (Math.sign(u.x) + M[8]) / M[0]),
       (h.y = (Math.sign(u.y) + M[9]) / M[5]),
       (h.z = -1),
@@ -465,7 +465,7 @@ function zb(i, e, t) {
       (M[10] = u.z + 1),
       (M[14] = u.w),
       n.projectionMatrixInverse.copy(n.projectionMatrix).invert());
-    let E = y.projectionMatrix.elements;
+    const E = y.projectionMatrix.elements;
     (e.uReflScale.value.set(E[0] * 0.5, E[5] * 0.5),
       (e.uReflLod.value = Math.log2(Math.max(_, 1) / 270)));
     for (let w = 0; w < t.length; w++)

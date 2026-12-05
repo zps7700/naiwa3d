@@ -8,7 +8,7 @@ import { effectsShowcaseModule } from "../effects/effects.js";
 import { weaponShowcaseModule } from "../weapons/weapon.js";
 import { enemiesShowcaseModule } from "../enemies/enemies.js";
 
-var SHOWCASE_MODULES = {
+const SHOWCASE_MODULES = {
   mats: materialsShowcaseModule,
   level: levelShowcaseModule,
   backdrop: backdropShowcaseModule,

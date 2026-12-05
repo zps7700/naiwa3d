@@ -49,19 +49,19 @@ import {
   createPostprocessing,
 } from "./postprocessing.js";
 
-var rendererShowcaseModule = {};
+const rendererShowcaseModule = {};
 
 defineModuleExports(rendererShowcaseModule, {
   create: () => createRenderer,
   showcase: () => showcaseRenderer,
 });
 
-var Jy = 2.65;
+const Jy = 2.65;
 
-var Ky = 1;
+const Ky = 1;
 
 async function createRenderer(context) {
-  let e = context.params || {},
+  const e = context.params || {},
     t = document.getElementById("view"),
     n = new WebGLRenderer({
       canvas: t,
@@ -80,7 +80,7 @@ async function createRenderer(context) {
     (n.autoClear = !1),
     (n.info.autoReset = !1),
     n.setClearColor(0, 1));
-  let s = n.getContext(),
+  const s = n.getContext(),
     o = {
       post: !1,
       shadow: !1,
@@ -112,17 +112,17 @@ async function createRenderer(context) {
         `[render] shader error in ${ue}: ${$.trim().slice(0, 700)}`,
       ));
   };
-  let r = new Scene(),
+  const r = new Scene(),
     a = new PerspectiveCamera(PLAYER_DIMENSIONS.fov, 16 / 9, 0.08, 900);
   (a.layers.set(vf), (a.rotation.order = "YXZ"), r.add(a));
-  let l = new PerspectiveCamera(PLAYER_DIMENSIONS.viewFov, 16 / 9, 0.01, 10);
+  const l = new PerspectiveCamera(PLAYER_DIMENSIONS.viewFov, 16 / 9, 0.01, 10);
   l.layers.set(zc);
-  let c = createNoiseTexture(),
+  const c = createNoiseTexture(),
     u = Hy(c);
   r.add(u.mesh);
-  let h = new DirectionalLight(SUN_LIGHT.color, SUN_LIGHT.intensity);
+  const h = new DirectionalLight(SUN_LIGHT.color, SUN_LIGHT.intensity);
   ((h.name = "sun"), (h.castShadow = !0));
-  let f = Gy(
+  const f = Gy(
       h,
       new Vector3(-41, -0.2, -33),
       new Vector3(37, 32, 31),
@@ -144,7 +144,7 @@ async function createRenderer(context) {
   // 补光本来就是"天光"，原色 0x8FCADC 是很蓝的冷蓝。它不投影，会穿墙
   // 照进室内 —— 夜里店内的墙因此整片冷蓝。改成中性灰蓝并略降强度：
   // 室内不再发蓝，室外的夜间冷调交给天空与雾去给。
-  let fill = new DirectionalLight(12766414, 0.72);
+  const fill = new DirectionalLight(12766414, 0.72);
   (fill.name = "skyfill"),
     (fill.castShadow = !1),
     fill.position.set(-32, 26, -28),
@@ -160,10 +160,10 @@ async function createRenderer(context) {
   } catch (ie) {
     console.warn("[render] soft shadows unavailable: " + ie);
   }
-  let v = 6,
+  const v = 6,
     g = [];
   for (let ie = 0; ie < v; ie++) {
-    let F = new PointLight(16777215, 0, 12, 2);
+    const F = new PointLight(16777215, 0, 12, 2);
     ((F.userData = {
       busy: !1,
       ttl: 0,
@@ -176,7 +176,7 @@ async function createRenderer(context) {
   }
   let x = {
       flash(ie, F = 16763008, X = 30, ne = 10, re = 0.06) {
-        let $ =
+        const $ =
           g.find((ue) => !ue.userData.busy) ||
           g
             .filter((ue) => !ue.userData.persistent)
@@ -195,7 +195,7 @@ async function createRenderer(context) {
           }));
       },
       acquire() {
-        let ie = g.find((F) => !F.userData.busy);
+        const ie = g.find((F) => !F.userData.busy);
         return ie
           ? ((ie.userData.busy = !0),
             (ie.userData.persistent = !0),
@@ -211,8 +211,8 @@ async function createRenderer(context) {
           : null;
       },
       update(ie) {
-        for (let F of g) {
-          let X = F.userData;
+        for (const F of g) {
+          const X = F.userData;
           X.busy &&
             !X.persistent &&
             ((X.ttl -= ie),
@@ -232,7 +232,7 @@ async function createRenderer(context) {
       "[render] environment capture failed: " + ((ie && ie.stack) || ie),
     );
   }
-  let b = new DepthTexture(4, 4);
+  const b = new DepthTexture(4, 4);
   ((b.type = UnsignedIntType), (b.minFilter = b.magFilter = NearestFilter));
   let m = new WebGLRenderTarget(4, 4, {
       type: HalfFloatType,
@@ -276,7 +276,7 @@ async function createRenderer(context) {
     context.events.on &&
     context.events.on("thunder", (ie) => {
       ((w.t = 0), (w.power = Math.min(1, (ie && ie.intensity) || 0.6)));
-      let F = Math.PI * (0.55 + Math.random() * 0.9);
+      const F = Math.PI * (0.55 + Math.random() * 0.9);
       u.material.uniforms.uFlashDir.value
         .set(
           Math.cos(F),
@@ -285,7 +285,7 @@ async function createRenderer(context) {
         )
         .normalize();
     });
-  let S = {
+  const S = {
     scale: 1,
     enabled: !(e.shot || e.show || e.dynres === "0"),
     acc: 0,
@@ -301,7 +301,7 @@ async function createRenderer(context) {
       return;
     }
     if (((S.acc += ie), S.n++, S.n < 45 && S.acc < 900)) return;
-    let F = S.acc / S.n;
+    const F = S.acc / S.n;
     ((S.acc = 0), (S.n = 0));
     let X = S.scale;
     if (
@@ -316,7 +316,7 @@ async function createRenderer(context) {
       X <= 0.6 && F > 26)
     ) {
       S.floorHits = (S.floorHits || 0) + 1;
-      let ne = {
+      const ne = {
         ultra: "high",
         high: "medium",
         medium: "low",
@@ -392,7 +392,7 @@ async function createRenderer(context) {
       n.render(r, a),
       E && (A.copyDepth(b), n.setRenderTarget(m)),
       s.depthRange(0, 0.05));
-    let F = r.environmentIntensity,
+    const F = r.environmentIntensity,
       X = r.environment,
       ne =
         N.interiorEnv &&
@@ -480,7 +480,7 @@ async function createRenderer(context) {
         H.push(ie);
       },
       renderWorld(ie, F) {
-        let X = n.getRenderTarget(),
+        const X = n.getRenderTarget(),
           ne = n.shadowMap.needsUpdate,
           re = n.toneMapping,
           $ = n.toneMappingExposure,
@@ -516,7 +516,7 @@ async function createRenderer(context) {
             await n.compileAsync(r, a),
             N.interiorEnv)
           ) {
-            let ie = r.environment;
+            const ie = r.environment;
             r.environment = N.interiorEnv;
             try {
               n.compile(r, l);
@@ -529,17 +529,17 @@ async function createRenderer(context) {
       },
       setQuality(ie) {
         context.quality = ie;
-        let F = p();
+        const F = p();
         h.shadow.mapSize.x !== F &&
           (h.shadow.mapSize.set(F, F),
           h.shadow.map && (h.shadow.map.dispose(), (h.shadow.map = null)));
-        let X = ie.msaa | 0;
+        const X = ie.msaa | 0;
         (m.samples !== X && ((m.samples = X), m.dispose()),
           A && A.applyQuality(),
           N.resize());
       },
       resize() {
-        let ie = Math.max(2, t.clientWidth || window.innerWidth),
+        const ie = Math.max(2, t.clientWidth || window.innerWidth),
           F = Math.max(2, t.clientHeight || window.innerHeight),
           X = Math.min(window.devicePixelRatio || 1, 2),
           ne = context.quality.scale || 1;
@@ -555,7 +555,7 @@ async function createRenderer(context) {
               }[context.quality.name] || 23e5,
             ue = ie * X * F * X * re * re;
           ue > $ && (re *= Math.sqrt($ / ue));
-          let me = Math.max(16, Math.round(ie * X * re)),
+          const me = Math.max(16, Math.round(ie * X * re)),
             ee = Math.max(16, Math.round(F * X * re));
           (m.setSize(me, ee),
             (b.image.width !== me || b.image.height !== ee) &&
@@ -573,9 +573,9 @@ async function createRenderer(context) {
           l.updateProjectionMatrix());
       },
       frame(ie) {
-        let F = performance.now();
+        const F = performance.now();
         (D && z(F - D), (D = F), T++, n.info.reset(), x.update(ie));
-        let X = context.time ? context.time.t : T / 60;
+        const X = context.time ? context.time.t : T / 60;
         ((u.material.uniforms.uTime.value = X),
           (w.t += ie),
           (w.value =
@@ -587,7 +587,7 @@ async function createRenderer(context) {
               : 0),
           (u.material.uniforms.uFlash.value = Math.max(0, w.value)),
           C());
-        for (let ne of H)
+        for (const ne of H)
           try {
             ne(n, r, a);
           } catch (re) {
@@ -614,7 +614,7 @@ async function createRenderer(context) {
           }));
       },
       stats() {
-        let ie = n.info;
+        const ie = n.info;
         return {
           calls: U.calls,
           tris: U.tris,
@@ -631,14 +631,14 @@ async function createRenderer(context) {
     },
     Q = null;
   function K() {
-    let ie = context.level && context.level.interiorBoxes;
+    const ie = context.level && context.level.interiorBoxes;
     if (!ie || !ie.length) return;
-    let F = ie[0],
+    const F = ie[0],
       X = (F.min.x + F.max.x) / 2,
       ne = (F.min.z + F.max.z) / 2,
       re = F.min.y + Math.min(2.4, (F.max.y - F.min.y) * 0.4);
     if (!Q) {
-      let ee = new WebGLCubeRenderTarget(128, {
+      const ee = new WebGLCubeRenderTarget(128, {
         type: HalfFloatType,
         generateMipmaps: !1,
       });
@@ -651,7 +651,7 @@ async function createRenderer(context) {
         Q.cam.layers.set(vf));
     }
     (Q.cam.position.set(X, re, ne), Q.cam.updateMatrixWorld(!0));
-    let $ = n.toneMapping;
+    const $ = n.toneMapping;
     ((n.toneMapping = NoToneMapping),
       (u.material.uniforms.uEnv.value = 1),
       (n.shadowMap.needsUpdate = !0));
@@ -668,8 +668,8 @@ async function createRenderer(context) {
     // 室内 IBL 换成 three.js 官方 RoomEnvironment：拿夜空天空盒当室内环境会把
     // 店里所有墙面染成冷蓝，换成中性影棚才正常。失败则保留原来的天空盒结果。
     try {
-      let __room = new RoomEnvironment();
-      let __rt = Q.pmrem.fromScene(__room, 0.04);
+      const __room = new RoomEnvironment();
+      const __rt = Q.pmrem.fromScene(__room, 0.04);
       __room.dispose();
       N.interiorEnvRoom = __rt.texture;
       N.interiorEnv = __rt.texture;
@@ -679,13 +679,13 @@ async function createRenderer(context) {
     let ue = 0,
       me = new Set();
     (r.traverse((ee) => {
-      let B = ee.material
+      const B = ee.material
         ? Array.isArray(ee.material)
           ? ee.material
           : [ee.material]
         : null;
       if (B)
-        for (let P of B)
+        for (const P of B)
           !P ||
             me.has(P) ||
             !P.userData ||
@@ -704,14 +704,14 @@ async function createRenderer(context) {
     N.resize(),
     window.addEventListener("resize", () => N.resize()));
   try {
-    let ie = new MeshStandardMaterial({
+    const ie = new MeshStandardMaterial({
         color: 8421504,
       }),
       F = new Mesh(new BoxGeometry(1, 1, 1), ie);
     ((F.castShadow = F.receiveShadow = !0),
       F.position.set(0, 0.5, -3),
       r.add(F));
-    let X = () => {
+    const X = () => {
       (C(), _ ? j(0.016) : G());
     };
     try {
@@ -764,13 +764,13 @@ async function createRenderer(context) {
 }
 
 function showcaseRenderer(context) {
-  let e = new Group();
+  const e = new Group();
   e.name = "render-showcase";
-  let t = (h) => (e.add(h), h),
+  const t = (h) => (e.add(h), h),
     n = new SphereGeometry(0.42, 48, 24);
   for (let h = 0; h < 2; h++)
     for (let f = 0; f < 7; f++) {
-      let p = new MeshStandardMaterial({
+      const p = new MeshStandardMaterial({
           color: h ? 12170408 : 8006172,
           roughness: 0.06 + f * 0.15,
           metalness: h ? 1 : 0,
@@ -780,34 +780,34 @@ function showcaseRenderer(context) {
         (d.castShadow = d.receiveShadow = !0),
         t(d));
     }
-  let s = [
+  const s = [
     ["paint_orange", -5.2, 1.4, 1.3, 1.2, 2.2],
     ["steel_worn", 4.6, 1, 0.9, 1, 1.6],
     ["paint_teal", 5.6, 0.6, 2.4, 0.9, 3.6],
     ["concrete", -2.2, 0.5, 0.5, 2.6, 3.2],
   ];
-  for (let [h, f, p, d, v, g] of s) {
-    let x = createMesh(
+  for (const [h, f, p, d, v, g] of s) {
+    const x = createMesh(
       beveledBoxGeometry(p, d, v, 0.03, "bottom"),
       context.mats.get(h),
     );
     (x.position.set(f, 0, g), (x.rotation.y = f * 0.2), t(x));
   }
   for (let h = 0; h < 5; h++) {
-    let f = createMesh(
+    const f = createMesh(
       beveledBoxGeometry(0.5, 0.5, 0.5, 0.02, "bottom"),
       context.mats.get("wood_pallet"),
     );
     (f.position.set(0.5 + h * 0.52, 0, 3.4 + (h % 2) * 0.04), t(f));
   }
   {
-    let h = createMesh(
+    const h = createMesh(
       beveledBoxGeometry(0.5, 0.5, 0.5, 0.02, "bottom"),
       context.mats.get("wood_pallet"),
     );
     (h.position.set(1.3, 0.5, 3.42), (h.rotation.y = 0.3), t(h));
   }
-  let o = context.mats.get("concrete_dirty"),
+  const o = context.mats.get("concrete_dirty"),
     r = 9,
     a = 7.5,
     l = [
@@ -817,36 +817,36 @@ function showcaseRenderer(context) {
       [2.4, 5.6],
       [6.3, 14],
     ];
-  for (let [h, f] of l) {
-    let p = createMesh(boxGeometry(0.4, a, f - h, "bottom"), o);
+  for (const [h, f] of l) {
+    const p = createMesh(boxGeometry(0.4, a, f - h, "bottom"), o);
     (p.position.set(r, 0, (h + f) / 2), t(p));
   }
   {
-    let h = createMesh(boxGeometry(0.4, 1.2, 28, "bottom"), o);
+    const h = createMesh(boxGeometry(0.4, 1.2, 28, "bottom"), o);
     (h.position.set(r, a, 0), t(h));
   }
-  let c = [
+  const c = [
     [-12, 0, -9, 6, 4, 0.3],
     [-12, 0, -3, 6, 4, 0.3],
     [-15, 0, -6, 0.3, 4, 6.3],
     [-12, 4, -6, 6.6, 0.3, 6.6],
   ];
-  for (let [h, f, p, d, v, g] of c) {
-    let x = createMesh(
+  for (const [h, f, p, d, v, g] of c) {
+    const x = createMesh(
       boxGeometry(d, v, g, "bottom"),
       context.mats.get("steel_dark"),
     );
     (x.position.set(h, f, p), t(x));
   }
   {
-    let h = new Mesh(
+    const h = new Mesh(
       boxGeometry(2.4, 0.06, 0.06),
       context.mats.emissive(16756832, 14),
     );
     (h.position.set(-12, 3.6, -6), t(h));
   }
   {
-    let h = new Mesh(
+    const h = new Mesh(
       new SphereGeometry(0.06, 12, 8),
       context.mats.emissive(16726560, 30),
     );
@@ -858,7 +858,7 @@ function showcaseRenderer(context) {
       cam: [-8.5, 1.7, 4.2],
       target: [3, 1.5, 0.4],
       update: () => {
-        let h = context.render.post,
+        const h = context.render.post,
           f = Math.round(context.camera.position.y * 1e3) % 10;
         ((h.damage = f === 1 ? 0.8 : 0),
           (h.lowHealth = f === 2 ? 0.85 : 0),

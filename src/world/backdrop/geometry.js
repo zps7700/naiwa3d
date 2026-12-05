@@ -19,17 +19,17 @@ import {
   mergeGeometryParts,
 } from "../../core/geometry.js";
 
-var _t = (i, e, t) => new Vector3(i, e, t);
+const _t = (i, e, t) => new Vector3(i, e, t);
 
-var al = (i) => (i.isVector3 ? i : new Vector3(i[0], i[1], i[2]));
+const al = (i) => (i.isVector3 ? i : new Vector3(i[0], i[1], i[2]));
 
-var hb = new Vector3(0, 1, 0);
+const hb = new Vector3(0, 1, 0);
 
-var gR = new Vector3(1, 1, 1);
+const gR = new Vector3(1, 1, 1);
 
-var ub = new Quaternion();
+const ub = new Quaternion();
 
-var I1 = new Matrix4();
+const I1 = new Matrix4();
 
 function t0(i, e, t) {
   let n =
@@ -52,7 +52,7 @@ function rl(i, e, t) {
   ((r = r * r * (3 - 2 * r)),
     (a = a * a * (3 - 2 * a)),
     (l = l * l * (3 - 2 * l)));
-  let c = (u, h, f) => u + (h - u) * f;
+  const c = (u, h, f) => u + (h - u) * f;
   return c(
     c(
       c(t0(n, s, o), t0(n + 1, s, o), r),
@@ -76,9 +76,9 @@ function uv(i) {
   );
 }
 
-var P1 = [1, 1, 1];
+const P1 = [1, 1, 1];
 
-var fb = [1, 1, 1];
+const fb = [1, 1, 1];
 
 function hv(i, e, t, n = fb, s = 1) {
   let o = rl(i * 0.31 + 11.3, e * 0.23 + 5.1, t * 0.31 + 3.7),
@@ -88,7 +88,7 @@ function hv(i, e, t, n = fb, s = 1) {
     c = n[1] * a,
     u = n[2] * a;
   if (r > 0.68) {
-    let h =
+    const h =
       Math.min(1, (r - 0.68) / 0.3) *
       0.6 *
       s *
@@ -98,17 +98,17 @@ function hv(i, e, t, n = fb, s = 1) {
   return ((P1[0] = l), (P1[1] = c), (P1[2] = u), P1);
 }
 
-var db = new WeakSet();
+const db = new WeakSet();
 
 function so(i, e, t = {}) {
-  let n = i.mats.get(e, {
+  const n = i.mats.get(e, {
     vertexColors: !0,
     ...t,
   });
   return (db.add(n), n);
 }
 
-var io = class {
+const io = class {
   constructor() {
     ((this.b = new Map()),
       (this.tris = 0),
@@ -119,15 +119,15 @@ var io = class {
   add(e, t, n) {
     if (!t) return;
     if (Array.isArray(t)) {
-      for (let o of t) this.add(e, o, n);
+      for (const o of t) this.add(e, o, n);
       return;
     }
     if (this.remap) {
-      let o = this.remap(e, n);
+      const o = this.remap(e, n);
       if (!o) return;
       if (this.minSize) {
         t.computeBoundingBox();
-        let r = t.boundingBox;
+        const r = t.boundingBox;
         if (
           Math.max(r.max.x - r.min.x, r.max.y - r.min.y, r.max.z - r.min.z) <
           this.minSize
@@ -151,9 +151,9 @@ var io = class {
         (t.index ? t.index.count : t.attributes.position.count) / 3));
   }
   build({ cast: e = !0, recv: t = !0 } = {}) {
-    let n = new Group();
-    for (let s of this.b.values()) {
-      let o = mergeGeometryParts(s.geos),
+    const n = new Group();
+    for (const s of this.b.values()) {
+      const o = mergeGeometryParts(s.geos),
         r = new Mesh(o, s.mat),
         a = s.mat.isMeshBasicMaterial || s.mat.transparent;
       ((r.castShadow = e && !a), (r.receiveShadow = t && !a), n.add(r));
@@ -163,7 +163,7 @@ var io = class {
 };
 
 function Ee(i, e, t, n, s, o, r = 0) {
-  let a = Math.abs(n - i),
+  const a = Math.abs(n - i),
     l = Math.abs(s - e),
     c = Math.abs(o - t),
     u = r > 0 ? beveledBoxGeometry(a, l, c, r) : boxGeometry(a, l, c);
@@ -171,7 +171,7 @@ function Ee(i, e, t, n, s, o, r = 0) {
 }
 
 function xt(i, e, t, n, s, o, r, a = 12, l = !1) {
-  let c = cylinderGeometry(i, e, t, a, l);
+  const c = cylinderGeometry(i, e, t, a, l);
   return (
     n === "x" ? c.rotateZ(Math.PI / 2) : n === "z" && c.rotateX(Math.PI / 2),
     c.translate(s, o, r),
@@ -181,10 +181,10 @@ function xt(i, e, t, n, s, o, r, a = 12, l = !1) {
 
 function Ke(i, e, t = 0.03, n = 5, s = !1) {
   ((i = al(i)), (e = al(e)));
-  let o = new Vector3().subVectors(e, i),
+  const o = new Vector3().subVectors(e, i),
     r = o.length();
   if (r < 1e-5) return null;
-  let a = cylinderGeometry(t, t, r, n, !s);
+  const a = cylinderGeometry(t, t, r, n, !s);
   return (
     ub.setFromUnitVectors(hb, o.multiplyScalar(1 / r)),
     I1.compose(new Vector3().addVectors(i, e).multiplyScalar(0.5), ub, gR),
@@ -195,12 +195,12 @@ function Ke(i, e, t = 0.03, n = 5, s = !1) {
 
 function jt(i, e, t = 0.3, n = 0.3, s = 0) {
   ((i = al(i)), (e = al(e)));
-  let o = new Vector3().subVectors(e, i),
+  const o = new Vector3().subVectors(e, i),
     r = o.length();
   o.multiplyScalar(1 / r);
-  let a = new Vector3().crossVectors(o, hb);
+  const a = new Vector3().crossVectors(o, hb);
   a.lengthSq() < 1e-6 ? a.set(1, 0, 0) : a.normalize();
-  let l = new Vector3().crossVectors(a, o),
+  const l = new Vector3().crossVectors(a, o),
     c = s > 0 ? beveledBoxGeometry(t, r, n, s) : boxGeometry(t, r, n);
   return (
     I1.makeBasis(a, o, l).setPosition(
@@ -214,9 +214,9 @@ function jt(i, e, t = 0.3, n = 0.3, s = 0) {
 }
 
 function kr(i, e = 0.03, t = 5) {
-  let n = [];
+  const n = [];
   for (let s = 0; s < i.length - 1; s++) {
-    let o = Ke(i[s], i[s + 1], e, t);
+    const o = Ke(i[s], i[s + 1], e, t);
     o && n.push(o);
   }
   return n;
@@ -224,9 +224,9 @@ function kr(i, e = 0.03, t = 5) {
 
 function ua(i, e, t = 1, n = 10) {
   ((i = al(i)), (e = al(e)));
-  let s = [];
+  const s = [];
   for (let o = 0; o <= n; o++) {
-    let r = o / n,
+    const r = o / n,
       a = new Vector3().lerpVectors(i, e, r);
     ((a.y -= t * 4 * r * (1 - r)), s.push(a));
   }
@@ -234,7 +234,7 @@ function ua(i, e, t = 1, n = 10) {
 }
 
 function ll(i, e, t, n, s, o = 0, r = 0) {
-  let a = new PlaneGeometry(i, e);
+  const a = new PlaneGeometry(i, e);
   return (r && a.rotateX(r), o && a.rotateY(o), a.translate(t, n, s), a);
 }
 
@@ -246,12 +246,12 @@ function ns(
 ) {
   t = t.map(al);
   for (let l = 0; l < t.length - 1; l++) {
-    let c = t[l],
+    const c = t[l],
       u = t[l + 1],
       h = c.distanceTo(u),
       f = Math.max(1, Math.round(h / s));
     for (let p = l === 0 ? 0 : 1; p <= f; p++) {
-      let d = new Vector3().lerpVectors(c, u, p / f);
+      const d = new Vector3().lerpVectors(c, u, p / f);
       i.add(e, Ke(d, _t(d.x, d.y + n, d.z), o, 4), r);
     }
     (i.add(e, Ke(_t(c.x, c.y + n, c.z), _t(u.x, u.y + n, u.z), o * 1.15, 5), r),
@@ -270,7 +270,7 @@ function ns(
 }
 
 function pb() {
-  let i = {
+  const i = {
       value: 0,
     },
     e = new MeshBasicMaterial({
@@ -300,13 +300,13 @@ varying float vBlink;
         )));
   }),
     (e.customProgramCacheKey = () => "saltline-blink"));
-  let t = [];
+  const t = [];
   return {
     uTime: i,
     mat: e,
     add(n, s, o = 0, r = 0, a = 0.5) {
       if (!n) return;
-      let l = n.index ? n.toNonIndexed() : n,
+      const l = n.index ? n.toNonIndexed() : n,
         c = l.attributes.position.count,
         u = new Float32Array(c * 3),
         h = new Float32Array(c * 3);
@@ -317,7 +317,7 @@ varying float vBlink;
           (h[p * 3] = o),
           (h[p * 3 + 1] = r),
           (h[p * 3 + 2] = a));
-      let f = new BufferGeometry();
+      const f = new BufferGeometry();
       (f.setAttribute("position", l.attributes.position),
         f.setAttribute("color", new BufferAttribute(u, 3)),
         f.setAttribute("blink", new BufferAttribute(h, 3)),
@@ -325,14 +325,14 @@ varying float vBlink;
     },
     build() {
       if (!t.length) return null;
-      let n = new Mesh(mergeGeometries(t.splice(0), !1), e);
+      const n = new Mesh(mergeGeometries(t.splice(0), !1), e);
       return ((n.castShadow = !1), (n.receiveShadow = !1), n);
     },
   };
 }
 
-var Bn = (i, e, t, n = 0.12) => {
-  let s = new OctahedronGeometry(n, 0);
+const Bn = (i, e, t, n = 0.12) => {
+  const s = new OctahedronGeometry(n, 0);
   return (s.translate(i, e, t), s);
 };
 

@@ -49,16 +49,16 @@ function XR() {
   return ((i = i.toNonIndexed()), i.computeVertexNormals(), i);
 }
 
-var $1 = class {
+const $1 = class {
   constructor(e, t = 256) {
     ((this.G = e), (this.cap = t), (this.next = 0), (this.live = 0));
-    let n = new MeshStandardMaterial({
+    const n = new MeshStandardMaterial({
       color: 16777215,
       roughness: 0.82,
       metalness: 0.05,
     });
     n.name = "fx_debris";
-    let s = (this.mesh = new InstancedMesh(XR(), n, t));
+    const s = (this.mesh = new InstancedMesh(XR(), n, t));
     (s.instanceMatrix.setUsage(DynamicDrawUsage),
       (s.instanceColor = new InstancedBufferAttribute(
         new Float32Array(t * 3).fill(1),
@@ -68,7 +68,7 @@ var $1 = class {
       (s.castShadow = !1),
       (s.receiveShadow = !0),
       (s.name = "fx_debris"));
-    let o = () => new Float32Array(t);
+    const o = () => new Float32Array(t);
     ((this.px = o()),
       (this.py = o()),
       (this.pz = o()),
@@ -100,7 +100,7 @@ var $1 = class {
       (this.mesh.visible = !1));
   }
   add(e, t, n, s, o, r, a, l, c, u, h, f, p, d) {
-    let v = this.next;
+    const v = this.next;
     ((this.next = (v + 1) % this.cap),
       (this.px[v] = e),
       (this.py[v] = t),
@@ -108,7 +108,7 @@ var $1 = class {
       (this.vx[v] = s),
       (this.vy[v] = o),
       (this.vz[v] = r));
-    let g = Math.random() - 0.5,
+    const g = Math.random() - 0.5,
       x = Math.random() - 0.5,
       y = Math.random() - 0.5,
       b = Math.hypot(g, x, y) || 1;
@@ -124,7 +124,7 @@ var $1 = class {
       (this.life[v] = p),
       (this.floor[v] = d),
       (this.state[v] = 1));
-    let m = this.mesh.instanceColor.array;
+    const m = this.mesh.instanceColor.array;
     ((m[v * 3] = u),
       (m[v * 3 + 1] = h),
       (m[v * 3 + 2] = f),
@@ -136,10 +136,10 @@ var $1 = class {
       s = 0,
       o = !1;
     for (let r = 0; r < this.cap; r++) {
-      let a = t[r];
+      const a = t[r];
       if (!a) continue;
       this.age[r] += e;
-      let l = this.life[r] - this.age[r];
+      const l = this.life[r] - this.age[r];
       if (l <= 0) {
         ((t[r] = 0), ws.makeScale(0, 0, 0), ws.toArray(n, r * 16), (o = !0));
         continue;
@@ -151,7 +151,7 @@ var $1 = class {
           (this.py[r] += this.vy[r] * e),
           (this.pz[r] += this.vz[r] * e),
           (this.ang[r] += this.spin[r] * e));
-        let u =
+        const u =
           this.floor[r] + Math.min(this.sx[r], this.sy[r], this.sz[r]) * 0.5;
         this.py[r] < u &&
           this.vy[r] < 0 &&
@@ -163,7 +163,7 @@ var $1 = class {
               (this.vz[r] *= 0.55),
               (this.spin[r] *= 0.5)));
       }
-      let c = l < 0.5 ? l / 0.5 : 1;
+      const c = l < 0.5 ? l / 0.5 : 1;
       (Wb.set(this.ax[r], this.ay[r], this.az[r]),
         Oo.setFromAxisAngle(Wb, this.ang[r]),
         X1.set(this.px[r], this.py[r], this.pz[r]),
@@ -178,21 +178,21 @@ var $1 = class {
   }
 };
 
-var wv = {
+const wv = {
   pos: new Vector3(),
   surface: "concrete",
 };
 
-var YR = new Vector3(0, -1, 0);
+const YR = new Vector3(0, -1, 0);
 
-var Gb = new Vector3();
+const Gb = new Vector3();
 
-var qb = new Quaternion();
+const qb = new Quaternion();
 
-var G1 = new Euler();
+const G1 = new Euler();
 
 function $R() {
-  let t = [
+  const t = [
       [0, 0],
       [0.006076, 0],
       [0.0062, 0.0012],
@@ -212,7 +212,7 @@ function $R() {
   return (n.computeVertexNormals(), n);
 }
 
-var Z1 = class {
+const Z1 = class {
   constructor(e, t = 60) {
     ((this.G = e), (this.cap = t), (this.next = 0));
     let n;
@@ -227,13 +227,13 @@ var Z1 = class {
         roughness: 0.3,
         metalness: 1,
       }));
-    let s = (this.mesh = new InstancedMesh($R(), n, t));
+    const s = (this.mesh = new InstancedMesh($R(), n, t));
     (s.instanceMatrix.setUsage(DynamicDrawUsage),
       (s.frustumCulled = !1),
       (s.castShadow = !1),
       (s.receiveShadow = !0),
       (s.name = "fx_shells"));
-    let o = () => new Float32Array(t);
+    const o = () => new Float32Array(t);
     ((this.px = o()),
       (this.py = o()),
       (this.pz = o()),
@@ -263,10 +263,10 @@ var Z1 = class {
     ((this.mesh.instanceMatrix.needsUpdate = !0), (this.mesh.visible = !1));
   }
   _floorAt(e) {
-    let t = this.G.physics;
+    const t = this.G.physics;
     if (((this.floor[e] = 0), (this.surface[e] = "concrete"), t && t.raycast)) {
       Gb.set(this.px[e], this.py[e] + 0.25, this.pz[e]);
-      let n = t.raycast(Gb, YR, 6);
+      const n = t.raycast(Gb, YR, 6);
       n
         ? ((this.floor[e] = n.point.y),
           (this.surface[e] = n.surface || "concrete"))
@@ -274,7 +274,7 @@ var Z1 = class {
     }
   }
   add(e, t) {
-    let n = this.next;
+    const n = this.next;
     ((this.next = (n + 1) % this.cap),
       (this.px[n] = e.x),
       (this.py[n] = e.y),
@@ -303,7 +303,7 @@ var Z1 = class {
       s = 0,
       o = !1;
     for (let r = 0; r < this.cap; r++) {
-      let a = t[r];
+      const a = t[r];
       if (!a) continue;
       (s++, (this.age[r] += e));
       let l = 1;
@@ -312,7 +312,7 @@ var Z1 = class {
           (this.px[r] += this.vx[r] * e),
           (this.py[r] += this.vy[r] * e),
           (this.pz[r] += this.vz[r] * e));
-        let c = this.wx[r],
+        const c = this.wx[r],
           u = this.wy[r],
           h = this.wz[r],
           f = this.qx[r],
@@ -329,10 +329,10 @@ var Z1 = class {
           (this.qy[r] = y * A),
           (this.qz[r] = b * A),
           (this.qw[r] = m * A));
-        let _ = this.floor[r] + 0.0065;
+        const _ = this.floor[r] + 0.0065;
         if (this.py[r] < _ && this.vy[r] < 0) {
           this.py[r] = _;
-          let M = this.bounces[r]++;
+          const M = this.bounces[r]++;
           (M < 2 &&
             (wv.pos.set(this.px[r], this.py[r], this.pz[r]),
             (wv.surface = this.surface[r]),
@@ -376,7 +376,7 @@ var Z1 = class {
   }
 };
 
-var ZR = {
+const ZR = {
   bullet_metal: 0.25,
   bullet_concrete: 0.34,
   bullet_wood: 0.24,
@@ -385,12 +385,12 @@ var ZR = {
   bullet_glass: 0.3,
 };
 
-var Yb = 14;
+const Yb = 14;
 
-var j1 = class {
+const j1 = class {
   constructor(e, t = 160) {
     ((this.cap = t), (this.next = 0), (this.count = 0));
-    let n = (this.atlas = Hb(256)),
+    const n = (this.atlas = Hb(256)),
       s = new BufferGeometry();
     ((this.pos = new BufferAttribute(new Float32Array(t * 12), 3)),
       this.pos.setUsage(DynamicDrawUsage),
@@ -405,9 +405,9 @@ var j1 = class {
       s.setAttribute("normal", this.nor),
       s.setAttribute("uv", this.uv),
       s.setAttribute("color", this.col));
-    let o = new Uint16Array(t * 6);
+    const o = new Uint16Array(t * 6);
     for (let l = 0; l < t; l++) {
-      let c = l * 4,
+      const c = l * 4,
         u = l * 6;
       ((o[u] = c),
         (o[u + 1] = c + 1),
@@ -417,7 +417,7 @@ var j1 = class {
         (o[u + 5] = c + 3));
     }
     s.setIndex(new BufferAttribute(o, 1));
-    let r = new MeshStandardMaterial({
+    const r = new MeshStandardMaterial({
       map: n.map,
       roughnessMap: n.orm,
       metalnessMap: n.orm,
@@ -432,7 +432,7 @@ var j1 = class {
     });
     (n.nrm && ((r.normalMap = n.nrm), (r.normalScale = new Vector2(1, 1))),
       (r.name = "fx_decals"));
-    let a = (this.mesh = new Mesh(s, r));
+    const a = (this.mesh = new Mesh(s, r));
     ((a.frustumCulled = !1),
       (a.castShadow = !1),
       (a.receiveShadow = !0),
@@ -441,7 +441,7 @@ var j1 = class {
       (a.name = "fx_decals"),
       (a.visible = !1),
       (this.uvs = {}));
-    for (let l in da) this.uvs[l] = da[l].map((c) => n.uv(c));
+    for (const l in da) this.uvs[l] = da[l].map((c) => n.uv(c));
   }
   clear() {
     (this.col.array.fill(0),
@@ -452,7 +452,7 @@ var j1 = class {
       (this.mesh.visible = !1));
   }
   add(e, t, n, s, o = 1, r = 1) {
-    let a = this.uvs[n] || this.uvs.bullet_concrete,
+    const a = this.uvs[n] || this.uvs.bullet_concrete,
       l = a[(Math.random() * a.length) | 0],
       c = (s || ZR[n] || 0.25) * (0.85 + Math.random() * 0.3) * 0.5,
       u = this.next;
@@ -466,9 +466,9 @@ var j1 = class {
     Math.abs(f) > 0.9
       ? ((v = 1), (g = 0), (x = 0))
       : ((v = -p), (g = 0), (x = h));
-    let y = v * h + g * f + x * p;
+    const y = v * h + g * f + x * p;
     ((v -= h * y), (g -= f * y), (x -= p * y));
-    let b = Math.hypot(v, g, x) || 1;
+    const b = Math.hypot(v, g, x) || 1;
     ((v /= b), (g /= b), (x /= b));
     let m = f * x - p * g,
       A = p * v - h * x,
@@ -526,7 +526,7 @@ var j1 = class {
         (K[ie + F * 4 + 3] = r));
     if (this.count >= this.cap)
       for (let F = 0; F < Yb; F++) {
-        let X = (this.next + F) % this.cap,
+        const X = (this.next + F) % this.cap,
           ne = (this.baseA[X] * (F + 1)) / (Yb + 1),
           re = X * 16;
         K[re + 3] = K[re + 7] = K[re + 11] = K[re + 15] = ne;

@@ -1,18 +1,18 @@
 import { Matrix4, ShaderChunk, Vector3 } from "../vendor/three-r180.js";
 import { SUN_LIGHT } from "../core/config.js";
 
-var SHADOW_SHADER_MARKER = "// SALTLINE_SHADOW";
+const SHADOW_SHADER_MARKER = "// SALTLINE_SHADOW";
 
-var xf = null;
+let xf = null;
 
 function Gy(i, e, t, n, s) {
-  let o = SUN_LIGHT.dir.clone().normalize(),
+  const o = SUN_LIGHT.dir.clone().normalize(),
     r = e.clone().add(t).multiplyScalar(0.5);
   (i.target.position.copy(r),
     i.position.copy(r).addScaledVector(o, 200),
     i.updateMatrixWorld(!0),
     i.target.updateMatrixWorld(!0));
-  let a = new Matrix4().lookAt(i.position, r, new Vector3(0, 1, 0));
+  const a = new Matrix4().lookAt(i.position, r, new Vector3(0, 1, 0));
   (a.setPosition(i.position), a.invert());
   let l = new Vector3(),
     c = 1 / 0,
@@ -39,7 +39,7 @@ function Gy(i, e, t, n, s) {
     v(n, s, (y) => {
       p = Math.min(p, -y.z);
     }));
-  let g = i.shadow.camera,
+  const g = i.shadow.camera,
     x = 1;
   return (
     (g.left = c - x),
@@ -58,7 +58,7 @@ function Gy(i, e, t, n, s) {
 }
 
 function installSoftShadows(i, { taps: e = 16, searchTaps: t = 8 } = {}) {
-  let n = ShaderChunk.shadowmap_pars_fragment;
+  const n = ShaderChunk.shadowmap_pars_fragment;
   xf === null && (xf = n);
   let s = xf,
     o = s.indexOf("float getShadow("),
@@ -71,7 +71,7 @@ function installSoftShadows(i, { taps: e = 16, searchTaps: t = 8 } = {}) {
       ),
       !1
     );
-  let l = `
+  const l = `
 	${SHADOW_SHADER_MARKER}
 	const vec2 SL_FRUSTUM = vec2( ${i.width.toFixed(3)}, ${i.height.toFixed(3)} );   // metres across the shadow map
 	const float SL_DEPTH = ${i.depth.toFixed(3)};                                       // metres across the depth range
@@ -135,6 +135,6 @@ function Xy() {
   xf !== null && (ShaderChunk.shadowmap_pars_fragment = xf);
 }
 
-var Yy = SHADOW_SHADER_MARKER;
+const Yy = SHADOW_SHADER_MARKER;
 
 export { Gy, installSoftShadows, Xy, Yy, SHADOW_SHADER_MARKER };

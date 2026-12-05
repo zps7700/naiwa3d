@@ -37,7 +37,7 @@ function Ab(i, e, t, n) {
     (h = ((h % n) + n) % n),
     (f = ((f % n) + n) % n),
     (p = ((p % n) + n) % n));
-  let d = F1(u, f, t),
+  const d = F1(u, f, t),
     v = F1(h, f, t),
     g = F1(u, p, t),
     x = F1(h, p, t);
@@ -58,22 +58,22 @@ function fs(i, e, t, n = 4, s = 0) {
   return o / a;
 }
 
-var So = (i) => (i < 0 ? 0 : i > 1 ? 1 : i);
+const So = (i) => (i < 0 ? 0 : i > 1 ? 1 : i);
 
-var fl = (i, e, t) => {
-  let n = So((t - i) / (e - i));
+const fl = (i, e, t) => {
+  const n = So((t - i) / (e - i));
   return n * n * (3 - 2 * n);
 };
 
-var wR = 0.385;
+const wR = 0.385;
 
-var Li = {
+const Li = {
   x0: -44,
   z0: -40,
   size: 80,
 };
 
-var Sb = [
+const Sb = [
   [-30.5, 6.6, 2.6, 1.7, 0.24],
   [-19.5, 5.2, 7.5, 1.5, 0.27],
   [-11.5, 7, 5, 1.2, 0.24],
@@ -102,9 +102,9 @@ var Sb = [
   [-31, 18, 3, 4, 0.18],
 ];
 
-var Tb = 1;
+const Tb = 1;
 
-var ER = 0.02;
+const ER = 0.02;
 
 function SR(i, e) {
   let t =
@@ -112,14 +112,14 @@ function SR(i, e) {
     (fs(i / 8.5, e / 8.5, 11, 4) - 0.47) * 0.3 +
     (fs(i / 2.4, e / 2.4, 23, 3) - 0.5) * 0.14;
   for (let n = 0; n < Sb.length; n++) {
-    let s = Sb[n],
+    const s = Sb[n],
       o = (i - s[0]) / (s[2] * Tb),
       r = (e - s[1]) / (s[3] * Tb),
       a = o * o + r * r;
     a < 9 && (t -= (s[4] + ER) * Math.exp(-a * a));
   }
   if (i > -37 && i < 29) {
-    let n = 0.5 + 0.5 * Ab(i / 6, 3.1, 5),
+    const n = 0.5 + 0.5 * Ab(i / 6, 3.1, 5),
       s = (e - 4.9) / 0.5,
       o = (e - 7.1) / 0.5,
       r = (e - 15.4) / 0.5,
@@ -139,13 +139,13 @@ function SR(i, e) {
 }
 
 function Rb(i) {
-  let e = new Uint8Array(i * i * 4),
+  const e = new Uint8Array(i * i * 4),
     { x0: t, z0: n, size: s } = Li,
     o = s / i;
   for (let r = 0; r < i; r++) {
-    let a = n + (r + 0.5) * o;
+    const a = n + (r + 0.5) * o;
     for (let l = 0; l < i; l++) {
-      let c = t + (l + 0.5) * o,
+      const c = t + (l + 0.5) * o,
         u = (r * i + l) * 4,
         h = SR(c, a);
       ((e[u] = Math.round(So(0.5 + (h - wR) * 2.5) * 255)),
@@ -154,7 +154,7 @@ function Rb(i) {
             0.5 + (fs(c / 5.5, a / 5.5, 41, 3) - 0.5) * 1.5 + (0.5 - h) * 0.9,
           ) * 255,
         )));
-      let f =
+      const f =
         fl(0.6, 0.78, fs(c / 1.4, a / 1.4, 77, 4)) *
         fl(0.47, 0.62, fs(c / 9, a / 9, 91, 2));
       ((e[u + 2] = Math.round(So(f) * 255)),
@@ -173,7 +173,7 @@ function U1(i, e, t, n, s) {
     r = ((n - Li.z0) / Li.size) * e - 0.5;
   ((o = o < 0 ? 0 : o > e - 1.001 ? e - 1.001 : o),
     (r = r < 0 ? 0 : r > e - 1.001 ? e - 1.001 : r));
-  let a = o | 0,
+  const a = o | 0,
     l = r | 0,
     c = o - a,
     u = r - l,
@@ -187,13 +187,13 @@ function U1(i, e, t, n, s) {
 }
 
 function Cb(i) {
-  let e = new Uint8Array(i * i * 4),
+  const e = new Uint8Array(i * i * 4),
     t = new Uint8Array(i * i * 4),
     n = new Float32Array(i * i),
     s = new Float32Array(i * i);
   for (let r = 0; r < i; r++)
     for (let a = 0; a < i; a++) {
-      let l = a / i,
+      const l = a / i,
         c = r / i,
         u = r * i + a,
         h =
@@ -211,10 +211,10 @@ function Cb(i) {
         (n[u] = h),
         (s[u] = fs(l * 9, c * 9, 71, 4, 9)));
     }
-  let o = (r) => (r + i) % i;
+  const o = (r) => (r + i) % i;
   for (let r = 0; r < i; r++)
     for (let a = 0; a < i; a++) {
-      let l = r * i + a,
+      const l = r * i + a,
         c = (n[r * i + o(a + 1)] - n[r * i + o(a - 1)]) * 2.2,
         u = (n[o(r + 1) * i + a] - n[o(r - 1) * i + a]) * 2.2,
         h = (s[r * i + o(a + 2)] - s[r * i + o(a - 2)]) * 9,
@@ -231,7 +231,7 @@ function Cb(i) {
 }
 
 function N1(i, e, { repeat: t = !0, aniso: n = 1 } = {}) {
-  let s = new DataTexture(i, e, e, RGBAFormat, UnsignedByteType);
+  const s = new DataTexture(i, e, e, RGBAFormat, UnsignedByteType);
   return (
     (s.wrapS = s.wrapT = t ? RepeatWrapping : ClampToEdgeWrapping),
     (s.magFilter = LinearFilter),
@@ -244,7 +244,7 @@ function N1(i, e, { repeat: t = !0, aniso: n = 1 } = {}) {
   );
 }
 
-var fa = {
+const fa = {
   x0: -40,
   z0: -30,
   w: 70,
@@ -252,11 +252,11 @@ var fa = {
 };
 
 function Pb(i, e = 1) {
-  let t = document.createElement("canvas");
+  const t = document.createElement("canvas");
   t.width = t.height = i;
-  let n = t.getContext("2d");
+  const n = t.getContext("2d");
   ((n.fillStyle = "#000"), n.fillRect(0, 0, i, i));
-  let s = i / fa.w,
+  const s = i / fa.w,
     o = i / fa.h;
   (n.setTransform(s, 0, 0, o, -fa.x0 * s, -fa.z0 * o),
     (n.globalCompositeOperation = "lighter"));
@@ -306,8 +306,8 @@ function Pb(i, e = 1) {
       (n.fillText(A, H, 0),
         (n.globalCompositeOperation = "source-over"),
         (n.fillStyle = "#000"));
-      for (let O of A) {
-        let q = n.measureText(O).width;
+      for (const O of A) {
+        const q = n.measureText(O).width;
         (" I1".includes(O) || n.fillRect(H + q * 0.36, -60, 4.5, 120),
           (H += q));
       }
@@ -315,7 +315,7 @@ function Pb(i, e = 1) {
     },
     v = (A, _, M, E, w, S = 1.1, z = 0.14) => {
       (n.save(), n.beginPath(), n.rect(A, _, M - A, E - _), n.clip());
-      let H = M - A + (E - _);
+      const H = M - A + (E - _);
       for (let O = 0; O < H; O += S) h(A + O, _, A + O - (E - _), E, z, w);
       (n.restore(), f(A, _, M, E, 0.15, w));
     },
@@ -368,7 +368,7 @@ function Pb(i, e = 1) {
     h(-29, -8.8, -7, -8.8, 0.12, a));
   for (let A = -28; A < -7.5; A += 2.2) h(A, -10.2, A + 0.9, -8.8, 0.1, a);
   for (let A = -7.5; A < 2; A += 2.2) h(-30.4, A, -29, A + 0.9, 0.1, a);
-  let x = [
+  const x = [
       [-22.5, -10.3],
       [-5.3, 6.9],
       [10.5, 16.6],
@@ -376,11 +376,11 @@ function Pb(i, e = 1) {
     y = (A, _, M, E, w, S) => {
       x.forEach((z, H) => {
         if (S && H === 1) return;
-        let O = H === 2 ? 1 : 2,
+        const O = H === 2 ? 1 : 2,
           q = _ - A > 4 ? 2 : 1;
         for (let U = 0; U < O; U++)
           for (let T = 0; T < q; T++) {
-            let D = z[0] + ((z[1] - z[0]) * U) / O,
+            const D = z[0] + ((z[1] - z[0]) * U) / O,
               C = z[0] + ((z[1] - z[0]) * (U + 1)) / O,
               G = A + ((_ - A) * T) / q,
               j = A + ((_ - A) * (T + 1)) / q;
@@ -393,7 +393,7 @@ function Pb(i, e = 1) {
     y(0.86, 3.3, "C0", -0.15, 0, !1),
     y(8.7, 13.64, "B0", 14.75, Math.PI, !0),
     y(18.9, 23.84, "A0", 17.85, 0, !1));
-  for (let A of [-10.3, -5.3, 6.9, 10.5])
+  for (const A of [-10.3, -5.3, 6.9, 10.5])
     h(
       A + (A === -10.3 || A === 6.9 ? 0.35 : -0.35),
       -6.3,
@@ -425,9 +425,9 @@ function Pb(i, e = 1) {
       a,
     );
   n.lineCap = "round";
-  let b = (A, _, M, E, w, S) => {
-    for (let z of [-0.95, 0.95])
-      for (let H of [-0.16, 0.16])
+  const b = (A, _, M, E, w, S) => {
+    for (const z of [-0.95, 0.95])
+      for (const H of [-0.16, 0.16])
         ((n.strokeStyle = `rgba(0,0,255,${S})`),
           (n.lineWidth = 0.26),
           n.beginPath(),
@@ -441,7 +441,7 @@ function Pb(i, e = 1) {
           n.stroke());
   };
   for (let A = 0; A < 46; A++) {
-    let _ = u() < 0.68 ? 6 : 16.3,
+    const _ = u() < 0.68 ? 6 : 16.3,
       M = _ + (u() - 0.5) * 2.6,
       E = -36 + u() * 40,
       w = 8 + u() * 26;
@@ -455,7 +455,7 @@ function Pb(i, e = 1) {
     );
   }
   for (let A = 0; A < 12; A++) {
-    let _ = u() < 0.5 ? 6 : 16.3,
+    const _ = u() < 0.5 ? 6 : 16.3,
       M = u() < 0.5 ? -1 : 1,
       E = 0.12 + u() * 0.2;
     ((n.strokeStyle = `rgba(0,0,255,${E})`),
@@ -466,7 +466,7 @@ function Pb(i, e = 1) {
       n.stroke());
   }
   for (let A = 0; A < 60; A++) {
-    let _ = -34 + u() * 62,
+    const _ = -34 + u() * 62,
       M = -8 + u() * 34,
       E = 0.6 + u() * 2.5,
       w = (u() - 0.5) * 0.5;
@@ -477,7 +477,7 @@ function Pb(i, e = 1) {
       n.lineTo(_ + Math.cos(w) * E, M + Math.sin(w) * E),
       n.stroke());
   }
-  let m = new CanvasTexture(t);
+  const m = new CanvasTexture(t);
   return (
     (m.flipY = !1),
     (m.colorSpace = NoColorSpace),

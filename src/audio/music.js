@@ -21,14 +21,14 @@ import {
   vt,
 } from "./synthesis.js";
 
-var MUSIC_TIMING = {
+const MUSIC_TIMING = {
   bpm: 100,
   bar: 2.4,
   loopBars: 8,
   sr: 32e3,
 };
 
-var Cv = [
+const Cv = [
   {
     root: 38,
     tones: [0, 3, 7, 12, 10],
@@ -52,7 +52,7 @@ var Cv = [
 ];
 
 function Jb(i, e, t, n, s, o, r) {
-  let a = Math.round((t + s) * i),
+  const a = Math.round((t + s) * i),
     l = new Float32Array(a),
     c = [r(), r(), r()],
     u = [1 - o, 1, 1 + o * 1.1];
@@ -63,7 +63,7 @@ function Jb(i, e, t, n, s, o, r) {
       ((c[v] += (e * u[v]) / i),
         (c[v] -= Math.floor(c[v])),
         (p += 2 * c[v] - 1));
-    let d =
+    const d =
       f < t
         ? 1 - Math.exp(-f / n)
         : (1 - Math.exp(-t / n)) * Math.exp(-(f - t) / (s * 0.3));
@@ -73,14 +73,14 @@ function Jb(i, e, t, n, s, o, r) {
 }
 
 function* G8(i, e) {
-  let t = MUSIC_TIMING.bar * 8,
+  const t = MUSIC_TIMING.bar * 8,
     n = Math.round(t * i),
     s = function* (o) {
-      let r = new Float32Array(n);
+      const r = new Float32Array(n);
       for (let a = 0; a < 4; a++) {
-        let l = Cv[a],
+        const l = Cv[a],
           c = a * 4.8;
-        for (let [u, h] of [
+        for (const [u, h] of [
           [0, 1],
           [7, 0.6],
           [12, 0.5],
@@ -126,12 +126,12 @@ function n_(i, e, t) {
     l = 0,
     c = 0;
   for (let u = 0; u < n; u++) {
-    let h = u / i;
+    const h = u / i;
     ((o += e / i),
       (o -= Math.floor(o)),
       (r += (e * 0.5) / i),
       (r -= Math.floor(r)));
-    let f = 2 * o - 1 + 0.4 * (r < 0.5 ? 1 : -1);
+    const f = 2 * o - 1 + 0.4 * (r < 0.5 ? 1 : -1);
     ((u & 15) === 0 &&
       (c = 1 - Math.exp((-vt * (300 + 2600 * t * Math.exp(-h / 0.06))) / i)),
       (a += (f - a) * c),
@@ -142,7 +142,7 @@ function n_(i, e, t) {
 }
 
 function* q8(i) {
-  let e = MUSIC_TIMING.bar * 8,
+  const e = MUSIC_TIMING.bar * 8,
     t = new Float32Array(Math.round(e * i)),
     n = [0, 0, 2, 0, 1, 0, 2, 0, 3, 0, 2, 0, 1, 0, 4, 2],
     s = [
@@ -150,7 +150,7 @@ function* q8(i) {
       0.8, 0.6,
     ];
   for (let o = 0; o < 128; o++) {
-    let r = Cv[(o >> 5) & 3],
+    const r = Cv[(o >> 5) & 3],
       a = o & 15,
       l = n_(i, Ns(r.base + r.tones[n[a]]), s[a]);
     (Us(t, l, o * 0.15, 0.5 * (0.5 + 0.5 * s[a]), i),
@@ -161,7 +161,7 @@ function* q8(i) {
 }
 
 function* X8(i, e) {
-  let t = MUSIC_TIMING.bar * 4,
+  const t = MUSIC_TIMING.bar * 4,
     n = new Float32Array(Math.round(t * i)),
     s = () =>
       Q1(
@@ -197,7 +197,7 @@ function* X8(i, e) {
         hp: 6500,
       });
   for (let a = 0; a < 4; a++) {
-    let l = a * 2.4;
+    const l = a * 2.4;
     (Us(n, s(), l, 1, i),
       Us(n, o(104), l + 1.5, 0.55, i),
       a % 2 === 1 && Us(n, s(), l + 2.1, 0.6, i));
@@ -211,7 +211,7 @@ function* X8(i, e) {
       );
     yield;
   }
-  for (let [a, l] of [
+  for (const [a, l] of [
     [12, 120],
     [13, 104],
     [14, 88],
@@ -230,7 +230,7 @@ function $c(i, e, t) {
     l = 0,
     c = null;
   for (let u = 0; u < n; u++) {
-    let h = u / i,
+    const h = u / i,
       f = u / n,
       p = Math.pow(Math.sin(Math.PI * Math.pow(f, 0.8)), 1.5),
       d = 1 + 0.004 * Math.sin(vt * 5.1 * h) * Math.min(1, h);
@@ -239,7 +239,7 @@ function $c(i, e, t) {
       (r += (e * 1.004 * d) / i),
       (r -= Math.floor(r)),
       (u & 31) === 0 && (c = Av("lp", 240 + 1700 * p * p, 1.1, i)));
-    let v = 2 * o - 1 + (2 * r - 1),
+    const v = 2 * o - 1 + (2 * r - 1),
       g = c[0] * v + a;
     ((a = c[1] * v - c[3] * g + l),
       (l = c[2] * v - c[4] * g),
@@ -249,11 +249,11 @@ function $c(i, e, t) {
 }
 
 function* Y8(i) {
-  let e = MUSIC_TIMING.bar * 8,
+  const e = MUSIC_TIMING.bar * 8,
     t = new Float32Array(Math.round(e * i));
   for (let n = 0; n < 4; n++) {
-    let s = Cv[n];
-    for (let [o, r] of [
+    const s = Cv[n];
+    for (const [o, r] of [
       [12, 1],
       [19, 0.7],
       [24 + s.tones[1], 0.5],
@@ -265,7 +265,7 @@ function* Y8(i) {
 }
 
 function Pf(i, e, t) {
-  let n = dn(i, t, [
+  const n = dn(i, t, [
       [e, t * 0.3, 1],
       [e * 2.003, t * 0.18, 0.4],
       [e * 3.01, t * 0.1, 0.18],
@@ -278,22 +278,22 @@ function Pf(i, e, t) {
 }
 
 function* $8(i) {
-  let e = MUSIC_TIMING.bar * 8,
+  const e = MUSIC_TIMING.bar * 8,
     t = new Float32Array(Math.round(e * i)),
     n = (s, o, r) => {
-      let a = Pf(i, Ns(o), 3.2);
+      const a = Pf(i, Ns(o), 3.2);
       (Us(t, a, s, r, i),
         Us(t, a, s + 0.45, r * 0.28, i),
         Us(t, a, s + 0.9, r * 0.1, i));
     };
-  for (let [s, o] of [
+  for (const [s, o] of [
     [0, 62],
     [0.9, 69],
     [1.8, 70],
     [3, 65],
   ])
     (n(s, o, 0.5), yield);
-  for (let [s, o] of [
+  for (const [s, o] of [
     [0, 62],
     [0.9, 69],
     [1.8, 72],
@@ -304,25 +304,25 @@ function* $8(i) {
 }
 
 function* Z8(i) {
-  let e = St(i, 2.8);
+  const e = St(i, 2.8);
   ([57, 62, 65, 69].forEach((t, n) => {
     (Se(e, Pf(i, Ns(t), 1.6), n * 0.15, 0.45 + n * 0.08, i),
       Se(e, n_(i, Ns(t), 1), n * 0.15, 0.3, i));
   }),
     Se(e, ei(i, 0.8, 73.4, 36.7, 0.1, 0.25, 0.002), 0.45, 0.7, i));
-  for (let t of [50, 57, 62, 64])
+  for (const t of [50, 57, 62, 64])
     (Se(e, $c(i, Ns(t), 2.2), 0.45, 0.14, i), yield);
   return e;
 }
 
 function* j8(i) {
-  let e = St(i, 4.2);
+  const e = St(i, 4.2);
   (Se(e, ei(i, 1, 73.4, 36.7, 0.1, 0.3, 0.002), 0, 0.9, i),
     Se(e, ei(i, 1, 73.4, 36.7, 0.1, 0.3, 0.002), 0.6, 0.7, i));
-  for (let t of [50, 57, 62, 65]) (Se(e, $c(i, Ns(t), 1.5), 0, 0.16, i), yield);
-  for (let t of [48, 55, 60, 64])
+  for (const t of [50, 57, 62, 65]) (Se(e, $c(i, Ns(t), 1.5), 0, 0.16, i), yield);
+  for (const t of [48, 55, 60, 64])
     (Se(e, $c(i, Ns(t), 1.4), 0.6, 0.16, i), yield);
-  for (let t of [50, 57, 62, 65, 69])
+  for (const t of [50, 57, 62, 65, 69])
     (Se(e, $c(i, Ns(t), 2.9), 1.2, 0.17, i), yield);
   return (
     [62, 65, 69, 74].forEach((t, n) =>
@@ -333,9 +333,9 @@ function* j8(i) {
 }
 
 function* J8(i) {
-  let e = St(i, 6);
+  const e = St(i, 6);
   Se(e, ei(i, 1.4, 73.4, 36.7, 0.15, 0.4, 0.003), 0, 0.9, i);
-  for (let [t, n] of [
+  for (const [t, n] of [
     [38, 1],
     [50, 0.8],
     [57, 0.7],
@@ -354,7 +354,7 @@ function* J8(i) {
 }
 
 function K8(i, e) {
-  let t = St(i, 3.8),
+  const t = St(i, 3.8),
     n = t.length,
     s = [0, 0, 0];
   for (let o = 0; o < n; o++) {
@@ -386,8 +386,8 @@ function K8(i, e) {
 }
 
 function Q8(i, e) {
-  let t = (n, s) => {
-    let o = St(i, 1.4),
+  const t = (n, s) => {
+    const o = St(i, 1.4),
       r = [
         [0.062, 0.55],
         [0.089, 0.42],
@@ -396,7 +396,7 @@ function Q8(i, e) {
         [0.178, 0.2],
         [0.243, 0.1],
       ];
-    for (let [l, c] of r)
+    for (const [l, c] of r)
       Se(
         o,
         at(i, n, 0.01, 0.0018, {
@@ -407,7 +407,7 @@ function Q8(i, e) {
         c * Xt(n, 0.6, 1.15),
         i,
       );
-    let a = Qn(i, 1.3, n);
+    const a = Qn(i, 1.3, n);
     return (
       tn(a, "hp", 300, 0.7, i),
       di(a, "lp", Vo(6e3, 900, 0.6), 0.7, i),
@@ -419,14 +419,14 @@ function Q8(i, e) {
 }
 
 function eC(i, e) {
-  let t = (n, s) => {
-    let o = St(i, 2.2),
+  const t = (n, s) => {
+    const o = St(i, 2.2),
       r = Qn(i, 2.18, n);
     (di(r, "lp", Vo(5200, 650, 0.5), 0.7, i),
       Se(o, lo(r, i, co(0.33, 0.006)), 0.012, 0.3, i));
-    let a = Qn(i, 2.1, n);
+    const a = Qn(i, 2.1, n);
     (tn(a, "lp", 260, 0.7, i), Se(o, lo(a, i, co(0.4, 0.01)), 0.012, 0.5, i));
-    for (let [l, c] of [
+    for (const [l, c] of [
       [0.018, 0.7],
       [0.031, 0.55],
       [0.047, 0.45],

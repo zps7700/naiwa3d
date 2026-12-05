@@ -76,14 +76,14 @@ const COL_MATS = {
 };
 
 function localFrame(t, ox, oy, oz, ry) {
-  let c = Math.cos(ry),
+  const c = Math.cos(ry),
     s = Math.sin(ry),
     buf = new Group();
   buf.name = "house-block";
   buf.position.set(ox, oy, oz);
   buf.rotation.y = ry;
   t.staticRoot.add(buf);
-  let put = (mesh) => {
+  const put = (mesh) => {
     // bake the local transform into the geometry, then hand it to the builder's
     // own add() at world origin so batching sees a plain mesh. The frame group
     // carries the world placement, so the mesh itself must stay at identity:
@@ -98,7 +98,7 @@ function localFrame(t, ox, oy, oz, ry) {
   return {
     group: buf,
     box(mat, w, h, d, x, y, z, o = {}) {
-      let m = createMesh(new (t.THREE.BoxGeometry)(w, h, d), t.M(mat), {
+      const m = createMesh(new (t.THREE.BoxGeometry)(w, h, d), t.M(mat), {
         cast: o.cast !== false,
         recv: o.recv !== false,
       });
@@ -127,7 +127,7 @@ function localFrame(t, ox, oy, oz, ry) {
       return put(m);
     },
     geo(mat, g, x, y, z, o = {}) {
-      let m = createMesh(g, t.M(mat), { cast: o.cast !== false, recv: o.recv !== false });
+      const m = createMesh(g, t.M(mat), { cast: o.cast !== false, recv: o.recv !== false });
       m.position.set(x || 0, y || 0, z || 0);
       if (o.r) m.rotation.set(o.r[0] || 0, o.r[1] || 0, o.r[2] || 0);
       return put(m);
@@ -147,14 +147,14 @@ function localFrame(t, ox, oy, oz, ry) {
 // are in world metres so the pantile pattern keeps its size on every roof.
 // ---------------------------------------------------------------------------
 function roofSlope(p) {
-  let n = p.n || 12,
+  const n = p.n || 12,
     m = p.m || 6,
     span = Math.max(p.x1 - p.x0, 0.001),
     pos = [],
     uv = [],
     idx = [];
   for (let i = 0; i <= n; i++) {
-    let s = i / n,
+    const s = i / n,
       e = (s - 1) * (s - 1),
       w = Math.max(0, 1 - s * 2.6),
       kick = p.lift * (e * 0.72 + w * w * 0.55),
@@ -163,7 +163,7 @@ function roofSlope(p) {
       y = p.yEave + (p.yRidge - p.yEave) * s + kick - sag,
       wob = Math.sin(s * 21.3 + p.seed) * 0.008;
     for (let j = 0; j <= m; j++) {
-      let f = j / m,
+      const f = j / m,
         x = p.x0 + span * f,
         // slight barrel across the slope so it is not a flat plane
         b = Math.sin(f * PI) * 0.05;
@@ -173,7 +173,7 @@ function roofSlope(p) {
   }
   for (let i = 0; i < n; i++)
     for (let j = 0; j < m; j++) {
-      let a = i * (m + 1) + j,
+      const a = i * (m + 1) + j,
         b = a + 1,
         c = a + m + 1,
         d = c + 1;
@@ -182,7 +182,7 @@ function roofSlope(p) {
       if (p.zRidge > p.zEave) idx.push(a, c, b, b, c, d);
       else idx.push(a, b, c, b, d, c);
     }
-  let g = new BufferGeometry();
+  const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
@@ -194,7 +194,7 @@ function roofSlope(p) {
 // Displacing the surface with a cosine in X costs only vertices, and the relief
 // is what makes the roof read as tile under a raking moon instead of as card.
 function roofSlopeTiled(p) {
-  let pitch = p.pitch ?? 0.26,
+  const pitch = p.pitch ?? 0.26,
     span = Math.max(p.x1 - p.x0, 0.001),
     n = p.n ?? Math.max(10, Math.ceil(p.pitch ? 10 : 12)),
     // 列数原来按"每垄 4 个采样点"给（span/pitch*4），一块 5 m 的坡面就是 77 列 × 11 行，
@@ -206,7 +206,7 @@ function roofSlopeTiled(p) {
     uv = [],
     idx = [];
   for (let i = 0; i <= n; i++) {
-    let s = i / n,
+    const s = i / n,
       e = (s - 1) * (s - 1),
       w = Math.max(0, 1 - s * 2.6),
       kick = p.lift * (e * 0.72 + w * w * 0.55),
@@ -215,7 +215,7 @@ function roofSlopeTiled(p) {
       y0 = p.yEave + (p.yRidge - p.yEave) * s + kick - sag,
       wob = Math.sin(s * 21.3 + p.seed) * 0.006;
     for (let j = 0; j <= m; j++) {
-      let f = j / m,
+      const f = j / m,
         x = p.x0 + span * f,
         // two tile pitches of relief, tapering to nothing at the very edge so the
         // eave line stays straight
@@ -226,7 +226,7 @@ function roofSlopeTiled(p) {
   }
   for (let i = 0; i < n; i++)
     for (let j = 0; j < m; j++) {
-      let a = i * (m + 1) + j,
+      const a = i * (m + 1) + j,
         b = a + 1,
         c = a + m + 1,
         d = c + 1;
@@ -234,25 +234,25 @@ function roofSlopeTiled(p) {
       else idx.push(a, b, c, b, d, c);
     }
   // 瓦当: a stud at every tile ridge on the eave edge, baked into the same mesh
-  let capR = pitch * 0.34,
+  const capR = pitch * 0.34,
     zEdge = p.zEave,
     yEdge = p.yEave,
     k0 = Math.ceil(p.x0 / pitch),
     k1 = Math.floor(p.x1 / pitch);
   for (let k = k0; k <= k1; k++) {
-    let x = k * pitch;
+    const x = k * pitch;
     if (x < p.x0 + 0.02 || x > p.x1 - 0.02) continue;
-    let t = Math.sign(p.zRidge - p.zEave) * 0.055,
+    const t = Math.sign(p.zRidge - p.zEave) * 0.055,
       base = pos.length / 3;
     // a low 6-gon disc facing down the slope
     for (let q = 0; q < 6; q++) {
-      let a1 = (q / 6) * PI * 2,
+      const a1 = (q / 6) * PI * 2,
         a2 = ((q + 1) / 6) * PI * 2;
       pos.push(x + Math.cos(a1) * capR, yEdge + Math.sin(a1) * capR, zEdge + t, x + Math.cos(a2) * capR, yEdge + Math.sin(a2) * capR, zEdge + t, x, yEdge, zEdge - t * 0.6);
       uv.push(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
     }
     for (let q = 0; q < 6; q++) {
-      let a = base + q * 3;
+      const a = base + q * 3;
       if (p.zRidge > p.zEave) idx.push(a, a + 2, a + 1);
       else idx.push(a, a + 1, a + 2);
     }
@@ -261,11 +261,11 @@ function roofSlopeTiled(p) {
   // sheet has a zero-thickness edge, and from any distance that edge is a black
   // knife line against the sky ???which is exactly what "房顶上的黑条" looks like.
   // A real eave is one tile course plus a drip lip, so give it 0.15 m of depth.
-  let rim = p.rim ?? 0.15,
+  const rim = p.rim ?? 0.15,
     // row 0 is the eave: s=0 puts z at zEave, and the 瓦当 studs are hung there too
     eaveRow = 0;
   for (let j = 0; j < m; j++) {
-    let a = eaveRow * (m + 1) + j,
+    const a = eaveRow * (m + 1) + j,
       b = a + 1,
       ax = pos[a * 3],
       ay = pos[a * 3 + 1],
@@ -273,13 +273,13 @@ function roofSlopeTiled(p) {
       bx = pos[b * 3],
       by = pos[b * 3 + 1],
       bz = pos[b * 3 + 2];
-    let top = pos.length / 3;
+    const top = pos.length / 3;
     pos.push(ax, ay, az, bx, by, bz, ax, ay - rim, az, bx, by - rim, bz);
     uv.push(ax, ay, bx, by, ax, ay - rim, bx, by - rim);
     if (p.zRidge > p.zEave) idx.push(top, top + 1, top + 2, top + 1, top + 3, top + 2);
     else idx.push(top, top + 2, top + 1, top + 1, top + 2, top + 3);
   }
-  let g = new BufferGeometry();
+  const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
@@ -291,9 +291,9 @@ function roofSlopeTiled(p) {
     ny = 0;
   for (let i = 0; i < nrm.count; i++) ny += nrm.getY(i);
   if (ny < 0) {
-    let ia = g.getIndex().array;
+    const ia = g.getIndex().array;
     for (let i = 0; i < ia.length; i += 3) {
-      let t = ia[i + 1];
+      const t = ia[i + 1];
       ia[i + 1] = ia[i + 2];
       ia[i + 2] = t;
     }
@@ -306,12 +306,12 @@ function roofSlopeTiled(p) {
 // Triangle wall that closes the end of a gable roof (山墙). Without it the roof
 // reads as an open lid: you see straight into the roof void from the ends.
 function gableEndGeometry(w, d, yEave, yRidge) {
-  let hw = w / 2,
+  const hw = w / 2,
     hd = d / 2,
     pos = [-hw, yEave, -hd, -hw, yEave, hd, -hw, yRidge, 0, hw, yEave, -hd, hw, yEave, hd, hw, yRidge, 0];
-  let uv = [0, yEave, d, yEave, d / 2, yRidge, 0, yEave, d, yEave, d / 2, yRidge];
-  let idx = [0, 1, 2, 5, 4, 3];
-  let g = new BufferGeometry();
+  const uv = [0, yEave, d, yEave, d / 2, yRidge, 0, yEave, d, yEave, d / 2, yRidge];
+  const idx = [0, 1, 2, 5, 4, 3];
+  const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
@@ -321,7 +321,7 @@ function gableEndGeometry(w, d, yEave, yRidge) {
 
 // Two-slope 硬山 roof in the local frame: ridge along X.
 function addRoof(F, o) {
-  let halfW = o.w / 2 + (o.eaveX ?? 0.55),
+  const halfW = o.w / 2 + (o.eaveX ?? 0.55),
     zF = o.d / 2 + (o.eaveZ ?? 0.7),
     // 脊线必须在 z=0（屋脊就在中间）。原来写成
     // `o.d/2 - inset`，两片瓦面各自到 z=±(d/2-inset) 就停下，
@@ -338,8 +338,8 @@ function addRoof(F, o) {
     // slabs hovering over white boxes.
     yE = o.y + 0.05 - 1.27 * lift,
     yR = o.y + o.rise;
-  for (let side of [1, -1]) {
-    let g = roofSlopeTiled({
+  for (const side of [1, -1]) {
+    const g = roofSlopeTiled({
       x0: -halfW,
       x1: halfW,
       zEave: side * zF,
@@ -354,7 +354,7 @@ function addRoof(F, o) {
     F.geo("roof_tile", g);
   }
   // gable in-fill: plaster triangle from eave line to ridge at both ends
-  for (let sx of [-1, 1]) if (o.gable !== false) F.geo(o.gableMat || "plaster_stained", gableEndGeometry(o.w - 0.02, o.d - 0.02, o.y, yR - 0.02), sx * (o.w / 2 - 0.01), 0, 0);
+  for (const sx of [-1, 1]) if (o.gable !== false) F.geo(o.gableMat || "plaster_stained", gableEndGeometry(o.w - 0.02, o.d - 0.02, o.y, yR - 0.02), sx * (o.w / 2 - 0.01), 0, 0);
   // ridge: a low capping course that stays inside the roof plank width. Anything
   // that overhangs the gable or stands taller than 0.15 m reads as a black bar
   // lying on the tiles from street level.
@@ -362,21 +362,21 @@ function addRoof(F, o) {
   // eave fascia: a slim board along the tile edge. It used to be a 0.2 m timber
   // board plus two 0.44 m tall band boards at the gable ends, and from any
   // distance those read as black planks floating off the roof.
-  for (let side of [1, -1])
+  for (const side of [1, -1])
     F.box("roof_ridge", o.w + 0.6, 0.13, 0.1, 0, o.y + 0.02, side * (zF + 0.01), { cast: false });
   // exposed rafter tails under the eave
-  let nb = Math.max(3, Math.round(o.w / 0.85));
+  const nb = Math.max(3, Math.round(o.w / 0.85));
   for (let i = 0; i <= nb; i++)
-    for (let side of [1, -1])
+    for (const side of [1, -1])
       F.box("timber", 0.07, 0.09, 0.5, -o.w / 2 + (i / nb) * o.w, o.y - 0.12, side * (zF - 0.22), { cast: false });
   // purlin + brackets: the tails used to end in mid-air, which read as loose
   // planks stacked under the tile. A beam the tails sit on, plus a 檐檩 from the
   // wall face up to it, ties the roof to the building at no distance cost.
-  for (let side of [1, -1]) {
+  for (const side of [1, -1]) {
     F.box("timber_red", o.w + 1.2, 0.17, 0.19, 0, o.y - 0.23, side * (zF - 0.3), { cast: false });
-    let nq = Math.max(2, Math.round(o.w / 1.6));
+    const nq = Math.max(2, Math.round(o.w / 1.6));
     for (let i = 0; i <= nq; i++) {
-      let x = -o.w / 2 + (i / nq) * o.w;
+      const x = -o.w / 2 + (i / nq) * o.w;
       F.box("timber", 0.13, 0.44, 0.13, x, o.y - 0.43, side * (o.d / 2 + 0.14), {
         r: [side * 0.62, 0, 0],
         cast: false,
@@ -388,7 +388,7 @@ function addRoof(F, o) {
 // 花窗: recessed warm paper behind a timber lattice. `f` = direction of the
 // facade normal (+1 / -1) along local Z.
 function addWindow(F, x, y, w, h, zf, f) {
-  let z = zf + f * 0.03,
+  const z = zf + f * 0.03,
     paper = "window_paper";
   // sill + head
   F.box("timber", w + 0.22, 0.1, 0.16, x, y + h / 2 + 0.05, z);
@@ -398,7 +398,7 @@ function addWindow(F, x, y, w, h, zf, f) {
   // glow
   F.box(paper, w, h, 0.015, x, y, zf + f * 0.005, { cast: false, recv: false });
   // lattice
-  let cols = Math.max(2, Math.round(w / 0.2)),
+  const cols = Math.max(2, Math.round(w / 0.2)),
     rows = Math.max(2, Math.round(h / 0.26));
   for (let i = 1; i < cols; i++)
     F.box("timber", 0.022, h, 0.05, x - w / 2 + (i / cols) * w, y, z + f * 0.04, { cast: false });
@@ -517,7 +517,7 @@ function shopHouse(t, lot) {
   // 外墙：前墙（???+ 两窗）、后墙（门）、两侧山???
   // 门窗洞：门居中，两侧按剩余宽度塞槛窗。原来用 w/4 定位并要???
   // fx-winW/2 > doorW/2+0.3??? m 面宽时几乎必然不成立 ???整排店铺没有窗???
-  let sideRoom = w / 2 - doorW / 2 - 0.42,
+  const sideRoom = w / 2 - doorW / 2 - 0.42,
     winOpen = sideRoom > 0.78,
     winW2 = winOpen ? Math.min(1.02, sideRoom - 0.34) : 0,
     // 窗要紧贴山墙侧，不能挤在门洞边上——贴着门就成了"门口堵窗???
@@ -568,7 +568,7 @@ function shopHouse(t, lot) {
   wallZ(F, { x: w / 2, z0: -zf, z1: zf, h, mat: shellMat });
   // 铺子之间留了 0.7 m 间距，两片山墙之间会透出一条竖直暗缝。各向外???0.3 m
   // 填充墙（只补在院内深度，不侵占街道），缝就堵上了???
-  for (let sgn of [-1, 1])
+  for (const sgn of [-1, 1])
     F.box(shellMat, 0.3, h - 0.1, d - 0.4, sgn * (w / 2 + 0.15), (h - 0.1) / 2, 0, { cast: false });
   // 前后墙的室内内皮：只贴三面侧墙会让前墙敞开???
   // 于是门罩、挂落、横披的背面直接从屋里透出来（截图里那些横竖栏杆）???
@@ -585,7 +585,7 @@ function shopHouse(t, lot) {
   });
   // 室内抹灰内皮：三面各???2 cm 细颗粒抹灰，屋里近看不再是大块墨渍???
   // 必须凸出墙内表面 1 cm，否则和墙皮共面直接 z-fighting???
-  for (let sgn of [-1, 1])
+  for (const sgn of [-1, 1])
     F.box(innerMat, 0.02, h - 0.1, d - 0.3, sgn * (w / 2 - 0.12 - 0.011), (h - 0.1) / 2, 0, {
       cast: false,
     });
@@ -593,11 +593,11 @@ function shopHouse(t, lot) {
   // 既把后门糊死，又和前一块几乎共??????看到的就是那层条纹冷调的外壳色???
   // 墙体碰撞：门洞两侧各一片，山墙整片
   const wallCol = (lx0, lz0, lx1, lz1, y0, y1, m) => {
-    let a = F.world(lx0, lz0),
+    const a = F.world(lx0, lz0),
       b = F.world(lx1, lz1);
     t.col(Math.min(a[0], b[0]), y0, Math.min(a[1], b[1]), Math.max(a[0], b[0]), y1, Math.max(a[1], b[1]), m);
   };
-  let ht = 0.28;
+  const ht = 0.28;
   wallCol(-w / 2, zf - ht / 2, -doorW / 2, zf + ht / 2, 0, h, shellMat);
   wallCol(doorW / 2, zf - ht / 2, w / 2, zf + ht / 2, 0, h, shellMat);
   wallCol(-w / 2, -zf - ht / 2, backZ - doorW / 2, -zf + ht / 2, 0, h, shellMat);
@@ -611,7 +611,7 @@ function shopHouse(t, lot) {
   // ---- 楼板 + 楼梯：楼梯贴右山墙沿 Z 上行，楼板在楼梯上方开???----
   // 楼梯紧贴右山墙：墙内表面???w/2-0.12，梯???1.15 ???半边 0.575???
   // ???0.70 让梯子外侧离墙只???5 cm，不再读???悬在墙边的一叠板"???
-  let sx = w / 2 - 0.7,
+  const sx = w / 2 - 0.7,
     stairW = 1.15,
     zA = -zf + 0.45,
     zB = zf - 1.35,
@@ -619,7 +619,7 @@ function shopHouse(t, lot) {
     steps = Math.max(6, Math.ceil(upperFloorY / 0.19)),
     run = runLen / steps;
   for (let i = 1; i < floors; i++) {
-    let fy = upperFloorY + (i - 1) * 2.62;
+    const fy = upperFloorY + (i - 1) * 2.62;
     floorSlab(t, F, {
       x0: -w / 2 + 0.12,
       x1: w / 2 - 0.12,
@@ -652,36 +652,36 @@ function shopHouse(t, lot) {
   // 60% 的铺子点灯、40% 打烊（窗纸暗）。整条街不再是清一色的亮灯箱。
   const litShop = rnd() < 0.6;
   if (frontOps.length > 1) {
-    for (let s of [-1, 1])
+    for (const s of [-1, 1])
       windowSet(t, F, { lx: s * fx, lz: zf, dir: facing, w: winW, h: winH, y0: winY, lit: litShop });
   }
   // 立面装饰：门框上的招子与檐下挂落（原有部分保留）
-  let openW = doorW;
+  const openW = doorW;
   // ---- facade ----
   // floor bands + corner posts
   for (let i = 1; i < floors; i++) F.box("timber", w + 0.12, 0.2, d + 0.12, 0, h1 + (i - 1) * 2.62, 0);
   // 官式檐口: 彩画额枋 + 平板???+ 斗拱, tucked under the roof so the eave reads as
   // a bracket-bearing frame instead of a box with a hat
-  let eY = h - 0.62;
+  const eY = h - 0.62;
   caihuaBeam(F, { w: w + 0.06, h: 0.32, d: 0.2, z: zf + facing * 0.04, y: eY - 0.2, along: "x" });
   caihuaBeam(F, { w: w + 0.06, h: 0.32, d: 0.2, z: -zf - facing * 0.04, y: eY - 0.2, along: "x" });
-  for (let sx of [-1, 1])
+  for (const sx of [-1, 1])
     caihuaBeam(F, { w: d, h: 0.3, d: 0.18, x: (sx * w) / 2, y: eY - 0.2, along: "z" });
   F.box("timber", w + 0.18, 0.1, d + 0.18, 0, eY - 0.02, 0, { cast: false });
-  let nb = Math.max(3, Math.round(w / 1.06));
+  const nb = Math.max(3, Math.round(w / 1.06));
   for (let i = 0; i <= nb; i++) {
-    let dx = -w / 2 + (w * i) / nb;
+    const dx = -w / 2 + (w * i) / nb;
     dougong(F, { x: dx, y: eY + 0.03, z: zf + facing * 0.02, dir: facing, s: 0.85, d: 0.4 });
     dougong(F, { x: dx, y: eY + 0.03, z: -zf - facing * 0.02, dir: -facing, s: 0.85, d: 0.4 });
   }
-  for (let sx of [-1, 1])
-    for (let sz of [-1, 1])
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
       F.box("timber", 0.26, h, 0.26, (sx * w) / 2 - sx * 0.03, h / 2, (sz * d) / 2 - sz * 0.03);
   // ---- facade ----
   // 开间分界柱。bays 为双数时分界柱正好落???x=0，而门洞也在正中，
   // 于是柱子竖在门洞中央，从外面看就是一???T"字。落在门洞里的柱位跳过???
   for (let i = 0; i <= bays; i++) {
-    let px = -w / 2 + i * bay;
+    const px = -w / 2 + i * bay;
     if (Math.abs(px) < doorW / 2 + 0.14) continue;
     // 檐柱：保持灰木本色（红漆柱在灰白立面上太跳，用户不要墙上的红???
     F.box("timber", 0.24, h1 + 0.4, 0.22, px, (h1 + 0.4) / 2, zf + facing * 0.08);
@@ -690,7 +690,7 @@ function shopHouse(t, lot) {
   // 台明：立面根部一???0.12 高的石活，替掉光秃秃的白墙脚（不是台阶，不挡人）
   F.box("stone_paving", w + 0.3, 0.12, 0.34, 0, 0.06, zf + facing * 0.15, { cast: false });
   // 槛墙压条：木格心与下部墙身之间的石压线——门洞两侧各一段，不横穿门???
-  for (let s of [-1, 1]) {
+  for (const s of [-1, 1]) {
     const pw = w / 2 - doorW / 2 - 0.05;
     F.box("stone_kerb", pw, 0.07, 0.1, s * (doorW / 2 + 0.05 + pw / 2), 1.0, zf + facing * 0.2, {
       cast: false,
@@ -708,7 +708,7 @@ function shopHouse(t, lot) {
   // 挂落只挂在窗楣上方，横跨门洞的那一段直接跳过—???
   // 它正好横在门前，把门切成两半，还挡视线???
   for (let i = 0; i < bays; i++) {
-    let hx0 = -w / 2 + i * bay + 0.16,
+    const hx0 = -w / 2 + i * bay + 0.16,
       hx1 = -w / 2 + (i + 1) * bay - 0.16;
     if (hx0 < doorW / 2 + 0.05 && hx1 > -doorW / 2 - 0.05) continue; // 与门洞相???
     hangLuo(F, { x0: hx0, x1: hx1, y: doorH + 0.04, z: zf + facing * 0.14, h: 0.34 });
@@ -718,10 +718,10 @@ function shopHouse(t, lot) {
   // 原来这里只有 bays>2 的铺子才有、而且是偏在一侧的一块空白红板。
   {
     // 匾额整体下移 0.14 m：原来 pb=doorH+0.34，匾顶被门头出檐压住，字上半截看不全。
-    let pb = doorH + 0.20;
+    const pb = doorH + 0.20;
     F.box("lacquer_red", 1.72, 0.52, 0.07, 0, pb, zf + facing * 0.23);
-    let pw = F.world(0, zf + facing * 0.315);
-    let pm = createMesh(new PlaneGeometry(1.58, 0.42), plaqueMaterial(t, SHOP_CHARS[Math.floor(rnd() * SHOP_CHARS.length)]), {
+    const pw = F.world(0, zf + facing * 0.315);
+    const pm = createMesh(new PlaneGeometry(1.58, 0.42), plaqueMaterial(t, SHOP_CHARS[Math.floor(rnd() * SHOP_CHARS.length)]), {
       cast: false,
       recv: true,
     });
@@ -731,22 +731,22 @@ function shopHouse(t, lot) {
   }
   // upper floors: lit lattice windows behind a timber rail
   for (let fl = 1; fl < floors; fl++) {
-    let y0 = h1 + (fl - 1) * 2.62;
+    const y0 = h1 + (fl - 1) * 2.62;
     for (let i = 0; i < bays; i++) {
-      let cx = -w / 2 + (i + 0.5) * bay;
+      const cx = -w / 2 + (i + 0.5) * bay;
       if (fl > 1 && i % 2 === 1) continue; // top floor is sparser
       addWindow(F, cx, y0 + 1.32, bay - 0.66, 1.2, zf, facing);
     }
     F.box("timber", w + 0.16, 0.1, 0.2, 0, y0 + 0.28, zf + facing * 0.14);
     F.box("timber", w + 0.16, 0.07, 0.14, 0, y0 + 1.0, zf + facing * 0.14);
-    let rails = Math.max(4, Math.round(w / 0.55));
+    const rails = Math.max(4, Math.round(w / 0.55));
     for (let i = 0; i <= rails; i++)
       F.box("timber", 0.06, 0.72, 0.06, -w / 2 + (i / rails) * w, y0 + 0.64, zf + facing * 0.14, { cast: false });
   }
   // ---- side walls: one window per floor so alleys are not dead ----
-  for (let sx of [-1, 1]) {
+  for (const sx of [-1, 1]) {
     for (let fl = 0; fl < Math.min(floors, 2); fl++) {
-      let y = fl === 0 ? h1 * 0.58 : h1 + 1.3;
+      const y = fl === 0 ? h1 * 0.58 : h1 + 1.3;
       F.box("window_paper", 0.03, 1.05, Math.min(1.5, d * 0.3), (sx * w) / 2 + sx * 0.05, y, 0.4, {
         cast: false,
         recv: false,
@@ -762,7 +762,7 @@ function shopHouse(t, lot) {
   {
     // 雨棚原来比立面窄 0.15 m、脊端只压进墙 0.02 m，转角处漏出细缝，
     // 从下往上看是一条亮线。这里两侧各外扩 0.1 m、脊端压进墙里 0.12 m。
-    let cw = w + 0.2,
+    const cw = w + 0.2,
       zE = zf + facing * 1.5,
       zR = zf - facing * 0.12;
     F.geo(
@@ -799,10 +799,10 @@ function shopHouse(t, lot) {
   // 从街上仰视就是一片斜插在空中的薄板。平檐口反而干净。
   addRoof(F, { w, d, y: h, rise: 2.05 + rnd() * 0.5, inset: 0.45, lift: 0, seed: rnd() * 6, gable: false });
   // gable ends: stepped plaster wedges under the tiles
-  for (let sx of [-1, 1]) {
-    let x = (sx * w) / 2;
+  for (const sx of [-1, 1]) {
+    const x = (sx * w) / 2;
     for (let k = 0; k < 4; k++) {
-      let f = k / 4,
+      const f = k / 4,
         ww = d * (1 - f) * 0.9,
         yy = h + 0.15 + f * 1.35;
       if (ww < 0.3) break;
@@ -812,7 +812,7 @@ function shopHouse(t, lot) {
   }
   // ---- collisions: rotate the footprint for the water-facing rows
   {
-    let quarter = Math.abs(Math.sin(ry)) > 0.5,
+    const quarter = Math.abs(Math.sin(ry)) > 0.5,
       cw = quarter ? d + 0.24 : w + 0.24,
       cd = quarter ? w + 0.24 : d + 0.24;
     // back wall + party walls instead of one solid block
@@ -834,18 +834,18 @@ function shopHouse(t, lot) {
 // be, reads as a red box at any distance.
 // ---------------------------------------------------------------------------
 function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
-  let T = t.THREE;
+  const T = t.THREE;
   // 吊绳必须真的连到???横杆上。以前绳长固???0.26*s，绳顶停???y+0.49*s —???半空???
   // 什么都没接住，灯笼看起来是"挂在天上"；而灯笼位置给高了的时候，绳顶又会???
   // 横杆里穿出去（bridge landing 那对就是绳穿木、灯顶卡进横杆）???
   // 现在把支撑面高度 o.top 传进来，灯笼会自己下移，绳顶正好压在它下???2 cm???
   // o.hang 只用来指定绳长（默认 0.30*s）???
-  let hang = (o.hang ?? 0.3) * s;
+  const hang = (o.hang ?? 0.3) * s;
   // 灯顶（宝盖顶上的小珠）相对灯心的高度；吊绳从这里起，o.top 也按它反推。
-  let yCrown = 0.386 * s;
+  const yCrown = 0.386 * s;
   if (o.top != null) y = o.top - 0.02 - hang - yCrown;
-  let put = (geo, mat, yy, extra, scaleY) => {
-    let m = createMesh(geo, t.M(mat), { cast: false, recv: false });
+  const put = (geo, mat, yy, extra, scaleY) => {
+    const m = createMesh(geo, t.M(mat), { cast: false, recv: false });
     m.position.set(x, yy, z);
     if (scaleY) m.scale.y = scaleY;
     if (extra) extra(m);
@@ -868,7 +868,7 @@ function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
   // 每个棱面各自受光，远看就是纸灯的分瓣???
   // 原来???压扁的球 + 8 根竖红条"：球???y 方向被压???0.168，而竖条做???±0.17???
   // 条子从球的上下两端戳出去，悬在轮廓外，看上去就是灯笼上插了几根红木棍???
-  let lampProf = [
+  const lampProf = [
     new Vector2(0.0, 0.19),
     new Vector2(0.062, 0.178),
     new Vector2(0.118, 0.134),
@@ -925,10 +925,10 @@ function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
   // 穗：7 股丝绦，上粗下细、根部收紧成一把，末端各挂一粒小金珠。
   // 0.0045 的等径细杆在 3 m 距离上就是几根红铁丝，必须根部粗、末端细才像绦子。
   for (let k = 0; k < 7; k++) {
-    let a = (k / 7) * Math.PI * 2 + 0.22;
-    let dx = Math.cos(a),
+    const a = (k / 7) * Math.PI * 2 + 0.22;
+    const dx = Math.cos(a),
       dz = Math.sin(a);
-    let seg = new T.CylinderGeometry(0.011 * s, 0.0055 * s, 0.15 * s, 5, 1);
+    const seg = new T.CylinderGeometry(0.011 * s, 0.0055 * s, 0.15 * s, 5, 1);
     put(seg, "lantern_red", y - 0.395 * s, (m) => {
       m.position.x = x + dx * 0.022 * s;
       m.position.z = z + dz * 0.022 * s;
@@ -945,7 +945,7 @@ function addLantern(t, x, y, z, s = 1, light = false, o = {}) {
     // Register the spot instead of owning a light: a handful of pooled lights
     // follows the player (see render/lanternpool.js), so 30 lanterns no longer
     // mean 30 lights in every fragment shader.
-    let spots = t.G.lanternSpots || (t.G.lanternSpots = []);
+    const spots = t.G.lanternSpots || (t.G.lanternSpots = []);
     spots.push([x, y - 0.06 * s, z]);
   }
 }
@@ -971,7 +971,7 @@ const EDGE_P = 2.2;
 // the four hip ridges all sample it, so they can never drift apart.
 //   s = 0 at the eave ring, 1 at the apex; edge = 1 at a corner, 0 mid-side.
 function hipPoint(o, ex, ez, s, edge) {
-  let lift = o.lift ?? 0.75,
+  const lift = o.lift ?? 0.75,
     sag = o.sag ?? 0.16,
     yE = o.y,
     yA = o.y + o.rise,
@@ -994,7 +994,7 @@ function hipPoint(o, ex, ez, s, edge) {
 }
 
 function hipRoofGeometry(o) {
-  let n = o.n || 9,
+  const n = o.n || 9,
     m = o.m || 16,
     hw = o.w / 2 + (o.eaveX ?? 0.6),
     hd = o.d / 2 + (o.eaveZ ?? 0.6),
@@ -1002,31 +1002,31 @@ function hipRoofGeometry(o) {
     yA = o.y + o.rise,
     lift = o.lift ?? 0.75,
     sag = o.sag ?? 0.16;
-  let pos = [],
+  const pos = [],
     uv = [],
     idx = [];
   // eave ring in order: the four corners with the segment between them
-  let corners = [
+  const corners = [
     [-hw, -hd],
     [hw, -hd],
     [hw, hd],
     [-hw, hd],
   ];
-  let C = corners.length,
+  const C = corners.length,
     pitch = o.pitch ?? 0.27,
     tileAmp = o.tileAmp ?? 0.015;
   for (let side = 0; side < C; side++) {
-    let a = corners[side],
+    const a = corners[side],
       b = corners[(side + 1) % C];
     // tile courses: one ridge per `pitch`, so the segment count follows the side
     // length instead of the old fixed `m`
-    let sideLen = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    const sideLen = Math.hypot(b[0] - a[0], b[1] - a[1]),
       per = Math.max(6, Math.min(56, Math.round(sideLen / (pitch * 0.5))));
-    let base = pos.length / 3;
+    const base = pos.length / 3;
     for (let i = 0; i <= n; i++) {
-      let s = i / n;
+      const s = i / n;
       for (let j = 0; j <= per; j++) {
-        let t = j / per,
+        const t = j / per,
           // corner weighting: 1 at the ends of this side, 0 in the middle
           edge = Math.pow(Math.abs(t * 2 - 1), EDGE_P),
           ex = a[0] + (b[0] - a[0]) * t,
@@ -1039,7 +1039,7 @@ function hipRoofGeometry(o) {
         // 筒瓦 corrugation, running up the slope and dying out at the apex. It
         // must reach exactly zero at the corners, otherwise the four slopes
         // split apart along the hips and leave a hole.
-        let arc = t * sideLen;
+        const arc = t * sideLen;
         py += tileAmp * Math.cos((arc / pitch) * PI * 2) * Math.pow(1 - s, 1.15) * (1 - edge);
         pos.push(px, py, pz);
         uv.push(px, pz + Math.sqrt(px * px + pz * pz) * 0.35);
@@ -1047,7 +1047,7 @@ function hipRoofGeometry(o) {
     }
     for (let i = 0; i < n; i++)
       for (let j = 0; j < per; j++) {
-        let p = base + i * (per + 1) + j,
+        const p = base + i * (per + 1) + j,
           q = p + 1,
           r = p + per + 1,
           w = r + 1;
@@ -1057,9 +1057,9 @@ function hipRoofGeometry(o) {
   // 檐口: the eave ring is the only place where the tile sheet is a naked edge,
   // so give it real depth by extruding the s=0 ring down. Without this the roof
   // reads as a black blade from below and from across the canal.
-  let rim = o.rim ?? 0.16;
+  const rim = o.rim ?? 0.16;
   for (let side = 0; side < C; side++) {
-    let a = corners[side],
+    const a = corners[side],
       b = corners[(side + 1) % C],
       sideLen = Math.hypot(b[0] - a[0], b[1] - a[1]),
       per = Math.max(6, Math.min(56, Math.round(sideLen / (pitch * 0.5))));
@@ -1069,7 +1069,7 @@ function hipRoofGeometry(o) {
         d1 = 0,
         d2 = 0;
       for (let k = 0; k < 2; k++) {
-        let t = (j + k) / per,
+        const t = (j + k) / per,
           edge = Math.pow(Math.abs(t * 2 - 1), EDGE_P),
           ex = a[0] + (b[0] - a[0]) * t,
           ez = a[1] + (b[1] - a[1]) * t,
@@ -1097,7 +1097,7 @@ function hipRoofGeometry(o) {
           d1 = rd;
         }
       }
-      let base = pos.length / 3,
+      const base = pos.length / 3,
         mx = (p1[0] + p2[0]) / 2,
         mz = (p1[2] + p2[2]) / 2,
         rd = (d1 + d2) / 2;
@@ -1108,14 +1108,14 @@ function hipRoofGeometry(o) {
       // round. A valley sample is dark and matte, which is what 檐口???should be.
       uv.push(0.0, 0.6, 0.0, 0.6, 0.0, 0.6, 0.0, 0.6);
       // winding: outward is away from the roof axis, so test the quad normal
-      let nx = (p2[1] - p1[1]) * rd,
+      const nx = (p2[1] - p1[1]) * rd,
         nz = (p2[0] - p1[0]) * rd;
-      let outward = nx * mx + nz * mz;
+      const outward = nx * mx + nz * mz;
       if (outward >= 0) idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
       else idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
     }
   }
-  let g = new BufferGeometry();
+  const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
@@ -1125,9 +1125,9 @@ function hipRoofGeometry(o) {
     sum = 0;
   for (let i = 0; i < nrm.count; i++) sum += nrm.getY(i);
   if (sum < 0) {
-    let ind = g.getIndex().array;
+    const ind = g.getIndex().array;
     for (let i = 0; i < ind.length; i += 3) {
-      let t = ind[i];
+      const t = ind[i];
       ind[i] = ind[i + 2];
       ind[i + 2] = t;
     }
@@ -1143,7 +1143,7 @@ function hipRoofGeometry(o) {
 // from a 0.15 m cap at the eave to a stub at the apex (the 宝顶 covers the top).
 // One geometry for all four hips = one draw call per roof.
 function hipRidgeGeometry(o) {
-  let hw = o.w / 2 + (o.eaveX ?? 0.6),
+  const hw = o.w / 2 + (o.eaveX ?? 0.6),
     hd = o.d / 2 + (o.eaveZ ?? 0.6),
     K = o.ridgeSeg ?? 10,
     w0 = o.ridgeW ?? 0.15,
@@ -1151,8 +1151,8 @@ function hipRidgeGeometry(o) {
     pos = [],
     uv = [],
     idx = [];
-  for (let cx of [-1, 1])
-    for (let cz of [-1, 1]) {
+  for (const cx of [-1, 1])
+    for (const cz of [-1, 1]) {
       let dl = Math.hypot(cx * hw, cz * hd) || 1,
         // horizontal perpendicular to this corner's radial direction
         nx = (-cz * hd) / dl,
@@ -1162,7 +1162,7 @@ function hipRidgeGeometry(o) {
         prev = null;
       for (let k = 0; k <= K; k++) {
         // denser near the eave, where the corner lift makes the curve turn hardest
-        let s = Math.pow(k / K, 0.85),
+        const s = Math.pow(k / K, 0.85),
           p = hipPoint(o, cx * hw, cz * hd, s, 1),
           w = w0 * (1 - 0.55 * s) + 0.015,
           hh = h0 * (1 - 0.6 * s) + 0.015;
@@ -1170,9 +1170,9 @@ function hipRidgeGeometry(o) {
         prev = p;
         pts.push({ p, w, hh, len });
       }
-      let base = pos.length / 3;
+      const base = pos.length / 3;
       for (let k = 0; k <= K; k++) {
-        let q = pts[k],
+        const q = pts[k],
           p = q.p,
           // bury the foot a little so the 筒瓦 corrugation never pokes through it
           yb = p[1] - 0.035;
@@ -1190,14 +1190,14 @@ function hipRidgeGeometry(o) {
         uv.push(0, q.len * 0.9, 0.07, q.len * 0.9, 0.14, q.len * 0.9);
       }
       for (let k = 0; k < K; k++) {
-        let a = base + k * 3,
+        const a = base + k * 3,
           b = a + 3;
         idx.push(a, b, a + 1, a + 1, b, b + 1); // left slope
         idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); // right slope
       }
       idx.push(base, base + 1, base + 2); // eave end cap
     }
-  let g = new BufferGeometry();
+  const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
@@ -1206,9 +1206,9 @@ function hipRidgeGeometry(o) {
     sum = 0;
   for (let i = 0; i < nrm.count; i++) sum += nrm.getY(i);
   if (sum < 0) {
-    let ind = g.getIndex().array;
+    const ind = g.getIndex().array;
     for (let i = 0; i < ind.length; i += 3) {
-      let t = ind[i];
+      const t = ind[i];
       ind[i] = ind[i + 2];
       ind[i + 2] = t;
     }
@@ -1236,7 +1236,7 @@ function addPavilionRoof(F, o) {
   // 垂脊 / 戗脊: the four hips get a real cap. A bare tile bed folds along a razor
   // line at each corner, which at any distance reads as origami, not as 攒尖.
   F.geo("roof_ridge", hipRidgeGeometry(o));
-  let hw = o.w / 2 + (o.eaveX ?? 0.6),
+  const hw = o.w / 2 + (o.eaveX ?? 0.6),
     hd = o.d / 2 + (o.eaveZ ?? 0.6),
     yE = o.y,
     yA = o.y + o.rise;
@@ -1263,7 +1263,7 @@ function addPavilionRoof(F, o) {
   // 宝顶: turned on a lathe ???须弥???(drum) / 宝瓶 (bulging body) / ???(bead) /
   // 刹尖 (spike). It replaced three stacked boxes, which read as a box on a stick
   // from every angle, and it is the thing that signs the roof as 攒尖.
-  let fs = Math.min(1.2, Math.max(0.72, (o.w + o.d) * 0.1)),
+  const fs = Math.min(1.2, Math.max(0.72, (o.w + o.d) * 0.1)),
     prof = [
       [0.0, 0.0], [0.3, 0.0], [0.33, 0.06], [0.3, 0.12], [0.18, 0.17],
       [0.15, 0.23], [0.22, 0.34], [0.24, 0.42], [0.19, 0.52], [0.11, 0.6],
@@ -1278,7 +1278,7 @@ function addPavilionRoof(F, o) {
 // off the near bank. Four timber columns carry a pyramid roof with a gilt finial.
 // ---------------------------------------------------------------------------
 function buildWaterPavilion(t) {
-  let cx = 21.4,
+  const cx = 21.4,
     cz = -13.2,
     w = 4.6,
     d = 4.6,
@@ -1288,16 +1288,16 @@ function buildWaterPavilion(t) {
   // stone deck on piers, just above the water line
   F.box("stone_wall", w + 0.9, 0.34, d + 0.9, 0, 0.62, 0);
   F.box("stone_paving", w + 0.7, 0.08, d + 0.7, 0, 0.83, 0);
-  for (let sx of [-1, 1])
-    for (let sz of [-1, 1]) F.box("stone_wall", 0.5, 1.6, 0.5, (sx * w) / 2, -0.2, (sz * d) / 2);
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) F.box("stone_wall", 0.5, 1.6, 0.5, (sx * w) / 2, -0.2, (sz * d) / 2);
   // 台基 with a 须弥???waist, then the timber frame stacked the way a 官式
   // pavilion actually is: ??????额枋 ???平板??????斗拱 ???挑檐?????????
-  let yBase = stoneBase(F, { w: w + 0.36, d: d + 0.36, y: 0.87, h: 0.3, top: "stone_deck" });
-  let colH = 2.92,
+  const yBase = stoneBase(F, { w: w + 0.36, d: d + 0.36, y: 0.87, h: 0.3, top: "stone_deck" });
+  const colH = 2.92,
     yTop = yBase + colH; // top of the columns = underside of the architrave
-  for (let sx of [-1, 1])
-    for (let sz of [-1, 1]) {
-      let px = sx * hw,
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      const px = sx * hw,
         pz = sz * hd;
       // 柱础: a square 柱顶???with a stepped drum under each column
       F.box("stone_kerb", 0.4, 0.16, 0.4, px, yBase + 0.08, pz, { bevel: 0.03 });
@@ -1305,29 +1305,29 @@ function buildWaterPavilion(t) {
       F.box("lacquer_red", 0.3, colH, 0.3, px, yBase + 0.18 + colH / 2, pz);
     }
   // 额枋 on all four sides, 平板???above it
-  for (let sz of [-1, 1]) caihuaBeam(F, { w: w, h: 0.32, d: 0.22, z: sz * hd, y: yTop + 0.16, along: "x" });
-  for (let sx of [-1, 1]) caihuaBeam(F, { w: d, h: 0.32, d: 0.22, x: sx * hw, y: yTop + 0.16, along: "z" });
-  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.06, 0.14, 0.3, 0, yTop + 0.39, sz * hd);
-  for (let sx of [-1, 1]) F.box("lacquer_red", 0.3, 0.14, d + 0.06, sx * hw, yTop + 0.39, 0);
+  for (const sz of [-1, 1]) caihuaBeam(F, { w: w, h: 0.32, d: 0.22, z: sz * hd, y: yTop + 0.16, along: "x" });
+  for (const sx of [-1, 1]) caihuaBeam(F, { w: d, h: 0.32, d: 0.22, x: sx * hw, y: yTop + 0.16, along: "z" });
+  for (const sz of [-1, 1]) F.box("lacquer_red", w + 0.06, 0.14, 0.3, 0, yTop + 0.39, sz * hd);
+  for (const sx of [-1, 1]) F.box("lacquer_red", 0.3, 0.14, d + 0.06, sx * hw, yTop + 0.39, 0);
   // 斗拱 every ~0.92 m, facing out of each side
-  let nd = Math.max(3, Math.round(w / 0.92));
-  for (let sz of [-1, 1])
+  const nd = Math.max(3, Math.round(w / 0.92));
+  for (const sz of [-1, 1])
     for (let i = 0; i <= nd; i++) {
-      let px = -hw + (w * i) / nd;
+      const px = -hw + (w * i) / nd;
       dougong(F, { x: px, y: yTop + 0.46, z: sz * (hd + 0.02), dir: sz, s: 1, d: 0.44 });
     }
-  for (let sx of [-1, 1])
+  for (const sx of [-1, 1])
     for (let i = 0; i <= nd; i++) {
       // the z-facing sets are the same unit turned a quarter turn; build them by
       // rotating the frame's boxes around the column line
-      let pz = -hd + (d * i) / nd;
+      const pz = -hd + (d * i) / nd;
       dougong(F, { x: sx * (hw + 0.02), y: yTop + 0.46, z: pz, dir: 1, s: 1, d: 0.44 });
     }
   // 挑檐??? the purlin the bracket sets carry
-  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.52, 0.15, 0.17, 0, yTop + 1.02, sz * (hd + 0.24));
-  for (let sx of [-1, 1]) F.box("lacquer_red", 0.17, 0.15, d + 0.52, sx * (hw + 0.24), yTop + 1.02, 0);
+  for (const sz of [-1, 1]) F.box("lacquer_red", w + 0.52, 0.15, 0.17, 0, yTop + 1.02, sz * (hd + 0.24));
+  for (const sx of [-1, 1]) F.box("lacquer_red", 0.17, 0.15, d + 0.52, sx * (hw + 0.24), yTop + 1.02, 0);
   // 挂落 under the architrave on the two long sides
-  for (let sz of [-1, 1])
+  for (const sz of [-1, 1])
     hangLuo(F, { x0: -hw + 0.16, x1: hw - 0.16, y: yTop - 0.06, z: sz * (hd - 0.04), h: 0.44 });
   // 寻杖栏杆只该在临水的南北两侧（世???±z），东西两侧必须留空给连廊登台???
   // 这里原来有三层错误叠在一起：
@@ -1375,7 +1375,7 @@ function buildWaterPavilion(t) {
 // water. Base hall, balcony, upper hall and two pagoda roofs with swept eaves.
 // ---------------------------------------------------------------------------
 function buildTower(t) {
-  let x = 35.2,
+  const x = 35.2,
     z = -13.0,
     w = 7.2,
     d = 6.4,
@@ -1395,28 +1395,28 @@ function buildTower(t) {
   F.box("window_paper", 1.84, 2.1, 0.03, 0, 1.85, d / 2 - 0.34, { cast: false, recv: false });
   F.box("lacquer_red", 2.4, 0.55, 0.08, 0, 3.5, d / 2 + 0.12);
   // 官式外檐: 彩画额枋 + 平板???on all four sides, right under the skirt roof
-  let eaveY = 0.86 + h1;
-  for (let sz of [-1, 1])
+  const eaveY = 0.86 + h1;
+  for (const sz of [-1, 1])
     caihuaBeam(F, { w, h: 0.34, d: 0.2, z: (sz * d) / 2, y: eaveY - 0.19, along: "x" });
-  for (let sx of [-1, 1])
+  for (const sx of [-1, 1])
     caihuaBeam(F, { w: d, h: 0.34, d: 0.2, x: (sx * w) / 2, y: eaveY - 0.19, along: "z" });
-  for (let sz of [-1, 1]) F.box("lacquer_red", w + 0.04, 0.12, 0.24, 0, eaveY + 0.02, (sz * d) / 2);
-  for (let sx of [-1, 1]) F.box("lacquer_red", 0.24, 0.12, d + 0.04, (sx * w) / 2, eaveY + 0.02, 0);
+  for (const sz of [-1, 1]) F.box("lacquer_red", w + 0.04, 0.12, 0.24, 0, eaveY + 0.02, (sz * d) / 2);
+  for (const sx of [-1, 1]) F.box("lacquer_red", 0.24, 0.12, d + 0.04, (sx * w) / 2, eaveY + 0.02, 0);
   // balcony slab + 寻杖栏杆 (waist-high timber rail, the way a tower gallery is railed)
   F.box("timber", w + 1.0, 0.22, d + 1.0, 0, 0.86 + h1, 0);
-  let bw = (w + 1.0) / 2,
+  const bw = (w + 1.0) / 2,
     bd = (d + 1.0) / 2,
     by = 0.86 + h1 + 0.11;
-  for (let sz of [-1, 1]) {
+  for (const sz of [-1, 1]) {
     xunZhangRail(F, { x0: -bw + 0.1, x1: bw - 0.1, z: sz * bd, y: by, h: 0.94, post: 1.05 });
     // 栏杆没有碰撞体，玩家能直接从栏杆穿进水里。碰撞必须写在循环体**里面**，
     // 而且要放在这里：colBox 是 town.js 的顶层自由函数，classical.js 里拿不到。
-    let rc = F.world(0, sz * bd);
+    const rc = F.world(0, sz * bd);
     colBox(t, rc[0], by + 0.47, rc[1], (bw - 0.1) * 2, 0.94, 0.30, "timber_red", { y0: by });
   }
-  for (let sx of [-1, 1]) {
+  for (const sx of [-1, 1]) {
     xunZhangRail(F, { x0: -bd + 0.1, x1: bd - 0.1, z: sx * bw, y: by, h: 0.94, post: 1.05, along: "z" });
-    let rc2 = F.world(0, sx * bw);
+    const rc2 = F.world(0, sx * bw);
     colBox(t, rc2[0], by + 0.47, rc2[1], 0.30, 0.94, (bd - 0.1) * 2, "timber_red", { y0: by });
   }
   // upper hall, narrower so the balcony reads
@@ -1445,8 +1445,8 @@ function buildTower(t) {
   // 横穿过去**（用户截图里那盏被横杆穿了的灯就是它）。栏杆是一条连续构件，
   // 灯挂在栏杆内侧的任何高度都会被穿。改成挂到腰檐底下、栏杆平面以外：
   // 檐口???= (0.86+h1-0.84) + 1.27*0.55，灯身垂在檐下、墙外，四周只有空气???
-  let skirtEave = 0.86 + h1 - 0.84 + 1.27 * 0.55;
-  for (let sx of [-1, 1])
+  const skirtEave = 0.86 + h1 - 0.84 + 1.27 * 0.55;
+  for (const sx of [-1, 1])
     addLantern(t, x + sx * 3.9, 0, z, 1.25, sx > 0, { top: skirtEave, hang: 0.34 });
   colBox(t, x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });
 }
@@ -1457,44 +1457,44 @@ function buildTower(t) {
 function buildCorridor(t) {
   // one frame for the whole run: local +x is the length (world +z), local +z is
   // the width (world +x), so every part shares the same axis as the roof
-  let LEN = 17.4,
+  const LEN = 17.4,
     WID = 3.2,
     F = localFrame(t, 32.4, 0, 17.3, PI / 2),
     bays = 5,
     bayW = LEN / bays,
     colH = 2.45,
     hw = WID / 2;
-  let posts = [];
+  const posts = [];
   for (let i = 0; i <= bays; i++) posts.push(-LEN / 2 + i * bayW);
   // ???+ 柱础
-  for (let px of posts)
-    for (let sz of [-1, 1]) {
+  for (const px of posts)
+    for (const sz of [-1, 1]) {
       F.box("stone_kerb", 0.36, 0.14, 0.36, px, 0.07, sz * (hw - 0.12), { bevel: 0.02 });
       F.box("lacquer_red", 0.24, colH, 0.24, px, 0.14 + colH / 2, sz * (hw - 0.12));
     }
   // 彩画额枋 + 平板???along both long sides
-  for (let sz of [-1, 1]) {
+  for (const sz of [-1, 1]) {
     caihuaBeam(F, { w: LEN + 0.3, h: 0.3, d: 0.18, z: sz * (hw - 0.12), y: colH - 0.15, along: "x" });
     F.box("lacquer_red", LEN + 0.3, 0.11, 0.22, 0, colH + 0.05, sz * (hw - 0.12));
   }
-  for (let sx of [-1, 1])
+  for (const sx of [-1, 1])
     caihuaBeam(F, { w: WID, h: 0.3, d: 0.18, x: sx * (LEN / 2), y: colH - 0.15, along: "z" });
   // 斗拱 row on both long sides, then 挑檐???
-  let nd = Math.round(LEN / 0.87);
-  for (let sz of [-1, 1])
+  const nd = Math.round(LEN / 0.87);
+  for (const sz of [-1, 1])
     for (let i = 0; i <= nd; i++)
       dougong(F, { x: -LEN / 2 + (LEN * i) / nd, y: colH + 0.12, z: sz * (hw - 0.1), dir: sz, s: 0.92, d: 0.4 });
-  for (let sz of [-1, 1]) F.box("lacquer_red", LEN + 0.44, 0.14, 0.16, 0, colH + 0.66, sz * (hw + 0.14));
+  for (const sz of [-1, 1]) F.box("lacquer_red", LEN + 0.44, 0.14, 0.16, 0, colH + 0.66, sz * (hw + 0.14));
   // 挂落 between the posts + 寻杖栏杆 along the water side only, so the street
   // side stays open to walk through
   for (let i = 0; i < bays; i++) {
-    let x0 = posts[i] + 0.14,
+    const x0 = posts[i] + 0.14,
       x1 = posts[i + 1] - 0.14;
     hangLuo(F, { x0, x1, y: colH - 0.3, z: -(hw - 0.1), h: 0.38 });
   }
   xunZhangRail(F, { x0: -LEN / 2 + 0.1, x1: LEN / 2 - 0.1, z: -(hw - 0.1), y: 0, h: 0.86, post: bayW / 2 });
   {
-    let rc3 = F.world(0, -(hw - 0.1));
+    const rc3 = F.world(0, -(hw - 0.1));
     colBox(t, rc3[0], 0.43, rc3[1], LEN - 0.2, 0.86, 0.30, "timber_red", { y0: 0 });
   }
   // bench facing the water
@@ -1523,7 +1523,7 @@ function buildCorridor(t) {
 // ringed by a stone balustrade that frames the canal on the extraction side.
 // ---------------------------------------------------------------------------
 function buildTerrace(t) {
-  let x0 = 30.4,
+  const x0 = 30.4,
     x1 = 37.4,
     z0 = 4.6,
     z1 = 13.6,
@@ -1533,10 +1533,10 @@ function buildTerrace(t) {
   // steps down to the bridge on the west side: two treads, each set back and up.
   // The old pair of slabs was nested the wrong way round, so the outer slab was
   // buried inside the inner one and the stair read as one crude 0.34 m face.
-  let sdz = z1 - z0 - 3.2,
+  const sdz = z1 - z0 - 3.2,
     sdc = (z0 + z1) / 2;
   for (let i = 0; i < 2; i++) {
-    let xa = x0 - 0.72 + i * 0.36,
+    const xa = x0 - 0.72 + i * 0.36,
       yt = 0.16 + (i + 1) * 0.09;
     t.slab("stone_paving", xa, 0, z0 + 1.6, xa + 0.36, yt, z1 - 1.6, {});
     // 滴水???nosing: a proud strip on the tread edge, so the riser catches a
@@ -1558,7 +1558,7 @@ function buildTerrace(t) {
     t.box("stone_kerb", 0.38, 0.06, 0.38, x1 - 0.15, h + 0.98, z);
     t.box("stone_kerb", 0.2, 0.06, 0.2, x1 - 0.15, h + 1.04, z);
   }
-  for (let [y, thick] of [
+  for (const [y, thick] of [
     [h + 0.92, 0.16],
     [h + 0.52, 0.1],
   ]) {
@@ -1569,7 +1569,7 @@ function buildTerrace(t) {
   // a pair of lantern posts at the bridge landing. The comment promised posts but
   // there were none ???the lanterns hung off nothing, so give them a real post with
   // a short cross arm and hang the lantern under it.
-  for (let dz of [1.2, 6.0]) {
+  for (const dz of [1.2, 6.0]) {
     t.cyl("timber", 0.075, 2.9, x0 + 1.0, 1.45, z0 + dz, { seg: 7 });
     t.box("timber", 0.86, 0.08, 0.08, x0 + 0.66, 2.9, z0 + dz, { cast: false });
     addLantern(t, x0 + 0.36, 0, z0 + dz, 1.05, dz < 2, { top: 2.9 });
@@ -1582,9 +1582,9 @@ function buildTerrace(t) {
 // in three runs above the tile line, it is the silhouette that makes a Jiangnan
 // street read as one at a glance.
 function addHorseHeadGable(t, x, zc, d, hEave, rise, stained) {
-  let wall = stained ? "plaster_stained" : "plaster";
+  const wall = stained ? "plaster_stained" : "plaster";
   for (let k = 0; k < 3; k++) {
-    let f = k / 3,
+    const f = k / 3,
       hh = hEave + rise * (1 - f * 0.72),
       dz = d * (1 - f * 0.42);
     t.box(wall, 0.46, hh, dz, x, hh / 2, zc, { cast: true });
@@ -1603,9 +1603,9 @@ function addHorseHeadGable(t, x, zc, d, hEave, rise, stained) {
 let SPILL_TEX = null;
 function spillTexture() {
   if (SPILL_TEX) return SPILL_TEX;
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = c.height = 128;
-  let g = c.getContext("2d"),
+  const g = c.getContext("2d"),
     grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0.0, "rgba(255,214,150,0.95)");
   grad.addColorStop(0.28, "rgba(255,168,84,0.55)");
@@ -1620,7 +1620,7 @@ function spillTexture() {
 }
 
 function addSpill(t, x, z, r, opacity) {
-  let m = new (t.THREE.MeshBasicMaterial)({
+  const m = new (t.THREE.MeshBasicMaterial)({
     map: spillTexture(),
     transparent: true,
     opacity: opacity ?? 0.42,
@@ -1629,7 +1629,7 @@ function addSpill(t, x, z, r, opacity) {
     toneMapped: true,
   });
   m.name = "lantern_spill";
-  let mesh = createMesh(new PlaneGeometry(r * 2, r * 2), m, { cast: false, recv: false });
+  const mesh = createMesh(new PlaneGeometry(r * 2, r * 2), m, { cast: false, recv: false });
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, 0.018 + Math.random() * 0.004, z);
   mesh.renderOrder = 3;
@@ -1645,10 +1645,10 @@ function addSpill(t, x, z, r, opacity) {
 let MIST_TEX = null;
 function mistTexture() {
   if (MIST_TEX) return MIST_TEX;
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = 256;
   c.height = 128;
-  let g = c.getContext("2d"),
+  const g = c.getContext("2d"),
     grad = g.createRadialGradient(128, 64, 0, 128, 64, 126);
   grad.addColorStop(0.0, "rgba(196,214,230,0.85)");
   grad.addColorStop(0.45, "rgba(176,198,220,0.42)");
@@ -1663,7 +1663,7 @@ function mistTexture() {
 }
 
 function buildStreetMist(t) {
-  let spots = [
+  const spots = [
     [-26, 6.0, 9, 0.10],
     [-18, 5.2, 11, 0.12],
     [-9, 5.0, 13, 0.10],
@@ -1672,8 +1672,8 @@ function buildStreetMist(t) {
     [13.4, 4.6, 8, 0.10],
     [-30, 3.0, 7, 0.13],
   ];
-  for (let [x, z, w, op] of spots) {
-    let m = new (t.THREE.MeshBasicMaterial)({
+  for (const [x, z, w, op] of spots) {
+    const m = new (t.THREE.MeshBasicMaterial)({
       map: mistTexture(),
       transparent: true,
       opacity: op,
@@ -1682,7 +1682,7 @@ function buildStreetMist(t) {
       side: 2,
     });
     m.name = "street_mist";
-    let mesh = createMesh(new PlaneGeometry(w + 8, 5.2), m, { cast: false, recv: false });
+    const mesh = createMesh(new PlaneGeometry(w + 8, 5.2), m, { cast: false, recv: false });
     mesh.position.set(x, 2.1, z);
     mesh.renderOrder = 4;
     (t.dynRoot || t.staticRoot).add(mesh);
@@ -1697,7 +1697,7 @@ function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
 
 function craftTownProps(t) {
   // banner flags: cheap vertical colour that breaks up the long empty lane
-  let flags = [
+  const flags = [
     [-24.5, 2.4, 0],
     [-15.0, 8.2, 1],
     [-4.0, 2.0, 0],
@@ -1705,12 +1705,12 @@ function craftTownProps(t) {
     [11.6, 4.2, 0],
   ];
   for (let i = 0; i < flags.length; i++) {
-    let [x, z, alt] = flags[i];
+    const [x, z, alt] = flags[i];
     t.cyl("timber", 0.075, 4.4, x, 2.2, z, { seg: 8 });
     t.box("timber", 0.07, 0.07, 0.86, x, 4.1, z + 0.43, { cast: true });
     t.box(alt ? "lacquer_red" : "paint_orange", 0.035, 1.55, 0.6, x, 3.24, z + 0.66, { cast: false });
     // 布幡正面贴一张写字贴图：整条街的"信息量"全靠招牌。
-    let bm = createMesh(new PlaneGeometry(0.58, 1.5), bannerMaterial(t, BANNER_CHARS[i % BANNER_CHARS.length], alt), {
+    const bm = createMesh(new PlaneGeometry(0.58, 1.5), bannerMaterial(t, BANNER_CHARS[i % BANNER_CHARS.length], alt), {
       cast: false,
       recv: false,
     });
@@ -1723,24 +1723,24 @@ function craftTownProps(t) {
   }
 
   // a stone well under the old wall
-  let wx = -6.4,
+  const wx = -6.4,
     wz = 15.4;
   t.cyl("stone_kerb", 0.82, 0.86, wx, 0.43, wz, { seg: 14 });
   t.cyl("steel_dark", 0.7, 0.05, wx, 0.87, wz, { seg: 14 });
-  for (let sx of [-1, 1]) t.box("timber", 0.12, 1.9, 0.12, wx + sx * 0.72, 1.5, wz - 0.6, { cast: true });
+  for (const sx of [-1, 1]) t.box("timber", 0.12, 1.9, 0.12, wx + sx * 0.72, 1.5, wz - 0.6, { cast: true });
   t.box("roof_tile", 1.9, 0.12, 0.95, wx, 2.5, wz - 0.6, { cast: true });
   t.box("timber", 1.5, 0.07, 0.07, wx, 2.2, wz - 0.6, { cast: false });
   colBox(t, wx, 0.5, wz, 1.7, 1.0, 1.7, "concrete");
 
   // planters with clipped shrubs, flanking the lane
-  let pots = [
+  const pots = [
     [-19.0, 1.6],
     [-2.2, 16.4],
     [8.4, 1.8],
     [13.0, 17.0],
   ];
   for (let pi = 0; pi < pots.length; pi++) {
-    let [x, z] = pots[pi];
+    const [x, z] = pots[pi];
     t.box("stone_kerb", 1.05, 0.62, 1.05, x, 0.31, z, { cast: true });
     // a soil pan inside the rim, then the shrub: two stacked green boxes read as
     // a cube, so the clump is built from cones with leaf cards breaking the line
@@ -1840,11 +1840,11 @@ function buildRedRailing(t) {
   ];
   for (const [z0, z1] of bays) {
     const x = 16.05;
-    let len = z1 - z0,
+    const len = z1 - z0,
       n = Math.max(2, Math.round(len / 1.9));
     // top and bottom rails follow the quay in long sticks
     for (let i = 0; i < n; i++) {
-      let za = z0 + (i * len) / n,
+      const za = z0 + (i * len) / n,
         zb = z0 + ((i + 1) * len) / n,
         zc = (za + zb) / 2,
         w = zb - za - 0.16;
@@ -1852,13 +1852,13 @@ function buildRedRailing(t) {
       t.box("lacquer_red", 0.09, 0.07, w, x, 0.44, zc, { cast: false });
       // three balusters per bay
       for (let k = 1; k <= 3; k++) {
-        let zz = za + ((zb - za) * k) / 4;
+        const zz = za + ((zb - za) * k) / 4;
         t.box("lacquer_red", 0.055, 0.56, 0.055, x, 0.72, zz, { cast: false });
       }
     }
     // newel posts
     for (let i = 0; i <= n; i++) {
-      let z = z0 + (i * len) / n;
+      const z = z0 + (i * len) / n;
       t.box("stone_kerb", 0.26, 0.22, 0.26, x, 0.11, z, { cast: false });
       t.box("lacquer_red", 0.14, 1.06, 0.14, x, 0.62, z, { cast: false });
       // ?ͷ: a stepped cap. It used to be one flat 7 cm slab, which vanished at
@@ -1935,10 +1935,10 @@ function buildCanalEnds(t) {
 }
 
 export function craftTown(t) {
-  let town = new Group();
+  const town = new Group();
   town.name = "water-town";
   t.staticRoot.add(town);
-  let before = t.staticRoot.children.length;
+  const before = t.staticRoot.children.length;
 
   buildStreet(t);
   buildMarketHall(t);
@@ -1971,7 +1971,7 @@ export function craftTown(t) {
 // street: two rows of shop houses facing each other across a stone lane
 // ---------------------------------------------------------------------------
 function buildStreet(t) {
-  let north = [
+  const north = [
     { x: -31.0, w: 5.4, d: 6.2, floors: 2, h1: 3.4 },
     { x: -24.6, w: 6.0, d: 6.8, floors: 3, h1: 3.7 },
     { x: -17.6, w: 6.2, d: 6.0, floors: 2, h1: 3.3, stained: 1 },
@@ -1983,7 +1983,7 @@ function buildStreet(t) {
   for (let i = 0; i < north.length; i++)
     shopHouse(t, { ...north[i], z: -9.6, facing: 1, seed: 11 + i * 17 });
 
-  let south = [
+  const south = [
     { x: -32.0, w: 5.0, d: 5.8, floors: 2, h1: 3.3, stained: 1 },
     { x: -25.8, w: 5.8, d: 6.4, floors: 2, h1: 3.5 },
     { x: -18.8, w: 6.4, d: 6.2, floors: 2, h1: 3.4 },
@@ -1996,12 +1996,12 @@ function buildStreet(t) {
     shopHouse(t, { ...south[i], z: 19.6, facing: -1, seed: 41 + i * 23 });
 
   // stepped gables at every party wall: the street's skyline
-  for (let row of [
+  for (const row of [
     { list: north, z: -9.6, f: 1 },
     { list: south, z: 19.6, f: -1 },
   ])
     for (let i = 0; i < row.list.length - 1; i++) {
-      let a = row.list[i],
+      const a = row.list[i],
         b = row.list[i + 1],
         hA = (a.h1 ?? 3.4) + ((a.floors ?? 2) - 1) * 2.62,
         hB = (b.h1 ?? 3.4) + ((b.floors ?? 2) - 1) * 2.62;
@@ -2009,7 +2009,7 @@ function buildStreet(t) {
     }
 
   // kerbs along the lane
-  for (let z of [-6.3, 16.3]) t.slab("stone_kerb", -40, 0, z - 0.16, 16, 0.14, z + 0.16, { bevel: 0.02 });
+  for (const z of [-6.3, 16.3]) t.slab("stone_kerb", -40, 0, z - 0.16, 16, 0.14, z + 0.16, { bevel: 0.02 });
   // a shallow step along one side, for the rain to catch
   t.slab("stone_wall", -40, 0, 16.6, 16, 0.1, 17.2, { bevel: 0.01 });
 
@@ -2020,23 +2020,23 @@ function buildStreet(t) {
   // and the west railing stopped either side of the bridge, so both sides were
   // open at the water. Low stone parapets close the gaps and give the quay the
   // edge it was missing visually.
-  let qy = 0.56,
+  const qy = 0.56,
     qw = 0.42;
-  for (let [z0, z1] of [
+  for (const [z0, z1] of [
     [-30, -2.9],
     [4.7, 30],
   ]) {
-    let zc = (z0 + z1) / 2,
+    const zc = (z0 + z1) / 2,
       zd = z1 - z0;
     t.box("stone_wall", qw, qy, zd, 30.05, 0.22 + qy / 2, zc, { bevel: 0.01 });
     t.box("stone_paving", qw + 0.18, 0.13, zd, 30.05, 0.22 + qy + 0.065, zc, { bevel: 0.02 });
     colBox(t, 30.05, 0.22 + qy / 2, zc, qw, qy, zd, "stone_wall", { y0: 0.22 });
   }
-  for (let [z0, z1] of [
+  for (const [z0, z1] of [
     [-6.2, -2.9],
     [4.7, 10.4],
   ]) {
-    let zc = (z0 + z1) / 2,
+    const zc = (z0 + z1) / 2,
       zd = z1 - z0;
     t.box("stone_wall", qw, qy, zd, 16.0, qy / 2, zc, { bevel: 0.01 });
     t.box("stone_paving", qw + 0.18, 0.13, zd, 16.0, qy + 0.065, zc, { bevel: 0.02 });
@@ -2049,7 +2049,7 @@ function buildStreet(t) {
   // because the boundary existed only as a number in WORLD_BOUNDS. The street
   // now ends in a courtyard wall with a tiled coping and a blind gate, so the
   // limit is something you can see and lean on.
-  let ex = -39.6,
+  const ex = -39.6,
     ez0 = -14.4,
     ez1 = 19.0,
     ezc = (ez0 + ez1) / 2,
@@ -2061,7 +2061,7 @@ function buildStreet(t) {
   // freestanding paifang at x=-37.2 (buildGate), whose opening spans z 0.9..9.5
   t.box("timber", 0.1, 2.3, 1.7, ex + 0.33, 1.15, -2.2, { bevel: 0.01 });
   t.box("lacquer_red", 0.06, 0.12, 1.9, ex + 0.38, 2.42, -2.2, { bevel: 0.01 });
-  for (let sz of [-1, 1])
+  for (const sz of [-1, 1])
     t.box("stone_paving", 0.5, 0.34, 0.34, ex + 0.55, 0.17, -2.2 + sz * 1.05, { bevel: 0.02 });
   // stone bench and a planter, so the terminus reads as a lived-in corner
   t.box("stone_paving", 0.7, 0.36, 2.4, ex + 0.9, 0.18, -5.0, { bevel: 0.02 });
@@ -2073,7 +2073,7 @@ function buildStreet(t) {
 // market hall over objective B: a timber colonnade with a tiled roof
 // ---------------------------------------------------------------------------
 function buildMarketHall(t) {
-  let x0 = -1.0,
+  const x0 = -1.0,
     x1 = 12.4,
     z0 = -30,
     z1 = -11.4,
@@ -2087,8 +2087,8 @@ function buildMarketHall(t) {
   t.slab("stone_paving", x0 - 0.6, 0, z0 - 0.6, x1 + 0.6, 0.14, z1 + 0.6, { bevel: 0.02 });
   // rows of columns along both long sides, plus interior columns
   for (let i = 0; i <= 4; i++) {
-    let z = z0 + 0.9 + (i / 4) * (d - 1.8);
-    for (let x of [x0 + 0.35, cx, x1 - 0.35]) {
+    const z = z0 + 0.9 + (i / 4) * (d - 1.8);
+    for (const x of [x0 + 0.35, cx, x1 - 0.35]) {
       t.box("stone_wall", 0.46, 0.38, 0.46, x, 0.19, z, { bevel: 0.03 });
       t.box("timber_red", 0.34, eave, 0.34, x, eave / 2, z, { bevel: 0.02 });
     }
@@ -2096,12 +2096,12 @@ function buildMarketHall(t) {
     t.box("timber_red", w, 0.3, 0.26, cx, eave - 0.15, z);
     t.box("timber", w, 0.16, 0.14, cx, eave - 0.75, z, { cast: false });
     // bracket blocks
-    for (let x of [x0 + 0.35, cx, x1 - 0.35])
+    for (const x of [x0 + 0.35, cx, x1 - 0.35])
       t.box("timber_red", 0.7, 0.18, 0.3, x, eave - 0.32, z);
   }
   // long walls on the short ends, with a big doorway through each
-  for (let side of [-1, 1]) {
-    let zz = side > 0 ? z1 : z0;
+  for (const side of [-1, 1]) {
+    const zz = side > 0 ? z1 : z0;
     t.box("plaster", w, eave, 0.4, cx, eave / 2, zz);
     t.box("interior_dark", 4.2, 3.4, 0.5, cx, 1.7, zz, { cast: false, recv: false });
     t.box("window_paper", 3.8, 3.0, 0.03, cx, 1.7, zz - side * 0.16, { cast: false, recv: false });
@@ -2111,32 +2111,32 @@ function buildMarketHall(t) {
   // exposed rafters so the interior reads as an interior.
   t.box("timber", w + 0.4, 0.14, d + 0.4, cx, eave + 0.02, cz, { cast: false, recv: true });
   for (let i = 0; i <= 8; i++) {
-    let z = z0 + (i / 8) * d;
+    const z = z0 + (i / 8) * d;
     t.box("timber", w + 0.2, 0.18, 0.14, cx, eave - 0.12, z, { cast: false });
   }
   for (let k = -1; k <= 1; k++) {
     t.box("timber_red", 0.2, 0.22, d, cx + k * 3.4, eave - 0.26, cz, { cast: false });
   }
   // the roof itself: two long slopes
-  let F = localFrame(t, cx, 0, cz, 0);
+  const F = localFrame(t, cx, 0, cz, 0);
   addRoof(F, { w: w + 1.6, d: d + 1.6, y: eave, rise: ridge - eave, inset: 0.7, lift: 0, sag: 0.14, seed: 3.3, eaveX: 0.8, eaveZ: 0.95 });
   // ridge finials
-  for (let s of [-1, 1]) F.box("roof_ridge", 0.5, 0.9, 0.5, s * (w / 2 + 0.8), ridge + 0.6, 0);
+  for (const s of [-1, 1]) F.box("roof_ridge", 0.5, 0.9, 0.5, s * (w / 2 + 0.8), ridge + 0.6, 0);
   // hanging lanterns down the centre line
   for (let i = 0; i < 5; i++) {
-    let z = z0 + 2.2 + (i / 4) * (d - 4.4);
+    const z = z0 + 2.2 + (i / 4) * (d - 4.4);
     t.box("timber", 0.03, 0.9, 0.03, cx, eave - 1.25, z, { cast: false });
     addLantern(t, cx, eave - 1.9, z, 1.25, true, { top: eave - 0.8 });
     addSpill(t, cx, z, 3.4, 0.30);
   }
   // market stalls: low tables with baskets, adding cover inside
-  let rnd = rngFrom(77);
+  const rnd = rngFrom(77);
   for (let i = 0; i < 6; i++) {
-    let x = x0 + 2.0 + (i % 3) * 3.6,
+    const x = x0 + 2.0 + (i % 3) * 3.6,
       z = z0 + 3.2 + Math.floor(i / 3) * 5.6;
     t.box("timber", 2.0, 0.12, 1.0, x, 0.86, z);
-    for (let sx of [-1, 1])
-      for (let sz of [-1, 1])
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
         t.box("timber", 0.1, 0.86, 0.1, x + sx * 0.9, 0.43, z + sz * 0.42, { cast: false });
     t.box("tarp", 1.6, 0.5, 0.7, x, 1.15, z, { r: [0.08, rnd() * 0.3, 0] });
     colBox(t, x, 0.5, z, 2.0, 1.4, 1.0, "concrete", { y0: 0 });
@@ -2145,8 +2145,8 @@ function buildMarketHall(t) {
     t.box("window_paper", 0.11, 0.2, 0.11, x + 0.62, 1.17, z + 0.3, { cast: false, recv: false });
     addSpill(t, x + 0.62, z + 0.3, 1.5, 0.22);
   }
-  for (let side of [-1, 1]) {
-    let zz = side > 0 ? z1 - 1.6 : z0 + 1.6;
+  for (const side of [-1, 1]) {
+    const zz = side > 0 ? z1 - 1.6 : z0 + 1.6;
     t.cyl("timber_red", 0.11, 2.6, cx + side * 1.2, 1.3, zz, { seg: 8 });
     // 灯笼原来就挂在柱子正上方（同一???x/z），柱顶从灯身收口处戳出来一截，
     // 看上去就???灯笼上插了根小木???。改成柱子挑一条横臂，灯笼挂在臂端???
@@ -2236,14 +2236,14 @@ const BR = {
 // deck profile: sin^1.25 keeps the crown round while the approaches stay under
 // ~15 degrees, the grade a capsule climbs without snapping to a step.
 function bridgeDeckY(x) {
-  let u = (x - BR.x0) / (BR.x1 - BR.x0);
+  const u = (x - BR.x0) / (BR.x1 - BR.x0);
   if (!(u > 0)) return BR.endY;
   if (u >= 1) return BR.endY;
   return BR.endY + (BR.crownY - BR.endY) * Math.pow(Math.sin(PI * u), 1.25);
 }
 
 function buildBridge(t) {
-  let cx = BR.cx,
+  const cx = BR.cx,
     cz = BR.cz,
     hw = BR.halfW,
     x0 = BR.x0,
@@ -2261,16 +2261,16 @@ function buildBridge(t) {
   // over the arch, back along the bed, up the west end. The arch is a notch in
   // the outline (not a hole) so the soffit and the abutment faces come out of
   // the same extrusion and the opening is genuinely open underneath.
-  let prof = new Shape();
+  const prof = new Shape();
   prof.moveTo(x0, deck(x0));
   for (let i = 1; i <= SEG; i++) {
-    let x = x0 + (span * i) / SEG;
+    const x = x0 + (span * i) / SEG;
     prof.lineTo(x, deck(x));
   }
   prof.lineTo(x1, bedY);
   prof.lineTo(cx + ah, bedY);
   for (let i = 0; i <= 30; i++) {
-    let a = (PI * i) / 30;
+    const a = (PI * i) / 30;
     prof.lineTo(cx + ah * Math.cos(a), sy + rise * Math.sin(a));
   }
   prof.lineTo(cx - ah, bedY);
@@ -2291,16 +2291,16 @@ function buildBridge(t) {
   // rides the same curve as the collider, 5 mm proud of the masonry, with a
   // slight camber so the moon lays a highlight down the middle of the deck
   // instead of a flat grey ribbon.
-  let paveHalf = hw - 0.48,
+  const paveHalf = hw - 0.48,
     COLS = 4,
     pos = [],
     uv = [],
     idx = [];
   for (let i = 0; i <= SEG; i++) {
-    let x = x0 + (span * i) / SEG,
+    const x = x0 + (span * i) / SEG,
       y = deck(x) + 0.005;
     for (let j = 0; j <= COLS; j++) {
-      let v = (j / COLS - 0.5) * 2 * paveHalf,
+      const v = (j / COLS - 0.5) * 2 * paveHalf,
         camber = 0.05 * (1 - (v / paveHalf) ** 2);
       pos.push(x, y + camber, cz + v);
       uv.push(x, cz + v);
@@ -2308,10 +2308,10 @@ function buildBridge(t) {
   }
   for (let i = 0; i < SEG; i++)
     for (let j = 0; j < COLS; j++) {
-      let a = i * (COLS + 1) + j;
+      const a = i * (COLS + 1) + j;
       idx.push(a, a + 1, a + COLS + 1, a + 1, a + COLS + 2, a + COLS + 1);
     }
-  let pgeo = new BufferGeometry();
+  const pgeo = new BufferGeometry();
   pgeo.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3));
   pgeo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   pgeo.setIndex(idx);
@@ -2321,12 +2321,12 @@ function buildBridge(t) {
   // ---- ѹ? + ʯ? + ? ------------------------------------------------
   // both sides, every piece rotated to the deck slope, so the parapet follows
   // the hump instead of leaving a staircase of horizontal boxes.
-  for (let side of [-1, 1]) {
-    let zk = cz + side * (hw - 0.23),
+  for (const side of [-1, 1]) {
+    const zk = cz + side * (hw - 0.23),
       zr = cz + side * 3.37,
       zs = cz + side * (hw + 0.1);
     for (let i = 0; i < SEG; i++) {
-      let xa = x0 + (span * i) / SEG,
+      const xa = x0 + (span * i) / SEG,
         xb = x0 + (span * (i + 1)) / SEG,
         ya = deck(xa),
         yb = deck(xb),
@@ -2360,12 +2360,12 @@ function buildBridge(t) {
   // ---- ?: newel posts every ~1.58 m, plus the four at the feet ---------
   // 1.58 m 一根望柱 + 0.4 m 宽的柱帽，从岸上看是一排"城垛"。收到 2.2 m 一根、
   // 柱帽 0.36×0.40，柱间的栏板才读得出来。
-  let nPost = Math.max(2, Math.round((span - 0.84) / 2.2)),
+  const nPost = Math.max(2, Math.round((span - 0.84) / 2.2)),
     step = (span - 0.84) / nPost;
-  for (let side of [-1, 1]) {
-    let zr = cz + side * 3.37;
+  for (const side of [-1, 1]) {
+    const zr = cz + side * 3.37;
     for (let i = 0; i <= nPost; i++) {
-      let x = x0 + 0.42 + step * i,
+      const x = x0 + 0.42 + step * i,
         y = deck(x) + 0.3;
       t.box("stone_kerb", 0.3, 1.06, 0.36, x, y + 0.53, zr, { bevel: 0.02 });
       t.box("stone_kerb", 0.36, 0.09, 0.4, x, y + 1.1, zr, { bevel: 0.02 });
@@ -2377,8 +2377,8 @@ function buildBridge(t) {
   // ?ļ?Ѿ?Ĺ?ɾ?ʯ?
 
   // ---- ?ͷ: lantern posts on the two west newels ------------------------
-  for (let side of [-1, 1]) {
-    let zr = cz + side * 3.37,
+  for (const side of [-1, 1]) {
+    const zr = cz + side * 3.37,
       y = deck(x0 + 0.42) + 0.3; // newel cap height
     // post, cantilever arm, and a short hanger: the lantern has to hang from
     // something, otherwise it is one more thing floating in mid air
@@ -2392,9 +2392,9 @@ function buildBridge(t) {
   // walkable: one ramp per 0.5 m, continuous across every join. Nothing here
   // produces a riser, so the capsule never enters the step-climb branch, which
   // is what the old per-segment boxes were doing 46 times on the way up.
-  let zIn = 3.18;
+  const zIn = 3.18;
   for (let i = 0; i < SEG; i++) {
-    let xa = x0 + (span * i) / SEG,
+    const xa = x0 + (span * i) / SEG,
       xb = x0 + (span * (i + 1)) / SEG;
     t.G.physics.addRamp(
       xa,
@@ -2415,20 +2415,20 @@ function buildBridge(t) {
   // deck ramps only describe the walking surface, so without these the capsule
   // walks straight through the stone mass when it comes at the bridge from the
   // water. Tops stop just under the lowest deck point so they never lift a step.
-  for (let [ax0, ax1] of [
+  for (const [ax0, ax1] of [
     [x0, cx - ah],
     [cx + ah, x1],
   ]) {
-    let aw = ax1 - ax0;
+    const aw = ax1 - ax0;
     if (aw < 0.4) continue;
     colBox(t, (ax0 + ax1) / 2, -1.88, cz, aw, 4.04, zIn * 2, "stone_wall", { y0: -3.9 });
   }
 
   // balustrade: a wall you lean on, not a fence you walk through
-  for (let side of [-1, 1]) {
-    let zc = cz + side * 3.37;
+  for (const side of [-1, 1]) {
+    const zc = cz + side * 3.37;
     for (let i = 0; i < SEG; i++) {
-      let xa = x0 + (span * i) / SEG,
+      const xa = x0 + (span * i) / SEG,
         xb = x0 + (span * (i + 1)) / SEG;
       colBox(
         t,
@@ -2464,12 +2464,12 @@ function buildBridge(t) {
 // gate: 石牌?at the west end, behind the player's spawn
 // ---------------------------------------------------------------------------
 function buildGate(t) {
-  let cx = -37.2,
+  const cx = -37.2,
     cz = 5.2,
     w = 9.4,
     h = 6.0;
-  for (let s of [-1, 1]) {
-    let z = cz + s * (w / 2 - 0.4);
+  for (const s of [-1, 1]) {
+    const z = cz + s * (w / 2 - 0.4);
     t.box("stone_wall", 1.0, h, 1.0, cx, h / 2, z, { bevel: 0.05 });
     t.box("stone_kerb", 1.7, 0.4, 1.7, cx, 0.2, z, { bevel: 0.04 });
     t.box("stone_kerb", 1.4, 0.2, 1.4, cx, h - 0.1, z, { bevel: 0.03 });
@@ -2479,7 +2479,7 @@ function buildGate(t) {
   // ???
   t.box("lacquer_red", 0.12, 0.72, 2.4, cx + 0.52, h - 1.0, cz, { bevel: 0.01 });
   // the roof is a ridge along Z here, so build it in a rotated frame
-  let F = localFrame(t, cx, 0, cz, PI / 2);
+  const F = localFrame(t, cx, 0, cz, PI / 2);
   addRoof(F, { w: w - 1.0, d: 2.2, y: h + 0.05, rise: 1.5, inset: 0.3, lift: 0.4, sag: 0.06, seed: 4.4, eaveX: 0.55, eaveZ: 0.5 });
 }
 
@@ -2487,16 +2487,16 @@ function buildGate(t) {
 // far town: silhouette layers beyond the playable edge
 // ---------------------------------------------------------------------------
 function buildFarTown(t) {
-  let rnd = rngFrom(2468);
+  const rnd = rngFrom(2468);
   for (let i = 0; i < 40; i++) {
-    let x = -44 + rnd() * 58,
+    const x = -44 + rnd() * 58,
       z = 27 + rnd() * 26,
       w = 3 + rnd() * 4.5,
       h = 3.5 + rnd() * 4.5,
       dep = 3 + rnd() * 3.5;
     if (x > 36 || x < -40) continue;
     t.box("plaster_stained", w, h, dep, x, h / 2, z, { cast: false });
-    let F = localFrame(t, x, 0, z, 0);
+    const F = localFrame(t, x, 0, z, 0);
     // far town silhouette: at 17 degrees of pitch these read as flat lids with a
     // bar on top, so the pitch is pushed to something a roof can be seen through.
     // The roof depth has to be the BOX's depth: a fixed d:3.5 on a 3..6.5 m deep
@@ -2506,7 +2506,7 @@ function buildFarTown(t) {
   }
   // far bank houses across the canal: proper shop houses turned to face the water
   for (let i = 0; i < 9; i++) {
-    let z = -27 + i * 6.4,
+    const z = -27 + i * 6.4,
       _skip = Math.abs(z + 13) < 11,
       h = 4.5 + ((i * 7) % 5);
     if (_skip) continue;
@@ -2524,7 +2524,7 @@ function buildFarTown(t) {
     });
     // the two nearest the bridge landing now hang over the new deck: skip them
     // rather than leave them floating in the middle of the shot
-    let lz = z - 2.0;
+    const lz = z - 2.0;
     if (lz < BR.cz - BR.halfW - 1 || lz > BR.cz + BR.halfW + 1) {
       // these used to hang at x=30.6 with nothing above them: the shop houses
       // they belong to stand 15 m further east, so over the canal they read as
@@ -2543,14 +2543,14 @@ function buildFarTown(t) {
 // street lamps: the map's real light sources
 // ---------------------------------------------------------------------------
 function buildLamps(t) {
-  let spots = [
+  const spots = [
     [-33.0, 12.6], [-27.0, 1.4], [-20.4, 11.8], [-14.0, 2.2],
     [-7.4, 12.4], [-1.0, 1.0], [7.8, 15.8], [11.4, 2.8],
     [3.0, -15.0], [10.0, -23.0], [3.0, -27.0],
     [17.2, 10.4], [30.6, -8.4], [30.6, 12.0],
   ];
   for (let i = 0; i < spots.length; i++) {
-    let [x, z] = spots[i];
+    const [x, z] = spots[i];
     // stone foot, square timber post, carved bracket arm and a hanging lantern
     t.box("stone_kerb", 0.52, 0.26, 0.52, x, 0.13, z, { bevel: 0.03 });
     t.box("stone_kerb", 0.42, 0.14, 0.42, x, 0.32, z, { bevel: 0.02 });

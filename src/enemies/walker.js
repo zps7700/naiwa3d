@@ -1,7 +1,7 @@
 import { Mesh, PlaneGeometry, Vector3 } from "../vendor/three-r180.js";
 import { DRONE_MODEL, pm } from "./models.js";
 
-var WALKER_TUNING = {
+const WALKER_TUNING = {
   hp: 45,
   boltDamage: 7,
   boltSpeed: 70,
@@ -23,29 +23,29 @@ var WALKER_TUNING = {
   explodeDamage: 30,
 };
 
-var Pn = WALKER_TUNING;
+const Pn = WALKER_TUNING;
 
-var $o = new Vector3();
+const $o = new Vector3();
 
-var iz = new Vector3();
+const iz = new Vector3();
 
-var Bs = new Vector3();
+const Bs = new Vector3();
 
-var Co = new Vector3();
+const Co = new Vector3();
 
-var sz = new Vector3();
+const sz = new Vector3();
 
-var ou = new Vector3();
+const ou = new Vector3();
 
-var Hf = new Vector3(0, 1, 0);
+const Hf = new Vector3(0, 1, 0);
 
-var J_ = new Vector3(0, -1, 0);
+const J_ = new Vector3(0, -1, 0);
 
-var ym = [8, 4, 0.7];
+const ym = [8, 4, 0.7];
 
-var UC = [14, 1, 0.35];
+const UC = [14, 1, 0.35];
 
-var K_ = (i, e) => {
+const K_ = (i, e) => {
   let t = (i - e) % (Math.PI * 2);
   return (
     t > Math.PI ? (t -= Math.PI * 2) : t < -Math.PI && (t += Math.PI * 2),
@@ -53,10 +53,10 @@ var K_ = (i, e) => {
   );
 };
 
-var bl = (i, e, t) => (i < e ? e : i > t ? t : i);
+const bl = (i, e, t) => (i < e ? e : i > t ? t : i);
 
 function createWalker(i, e, t, n) {
-  let s = i.G,
+  const s = i.G,
     o = i.rng,
     r = t.lensBase.clone(),
     a = pm(
@@ -80,7 +80,7 @@ function createWalker(i, e, t, n) {
     ),
     l = a.bones;
   ((a.group.rotation.order = "YXZ"), (a.group.visible = !1));
-  let c = s.mats.label("G-" + String(n + 11), {
+  const c = s.mats.label("G-" + String(n + 11), {
       color: "black",
       font: "stencil",
       distress: 0.35,
@@ -89,12 +89,12 @@ function createWalker(i, e, t, n) {
     h = Math.min(0.045, u / (c.aspect || 3)),
     f = new PlaneGeometry(u, h);
   (f.rotateX(-Math.PI / 2), f.rotateY(Math.PI));
-  let p = new Mesh(f, c.material);
+  const p = new Mesh(f, c.material);
   (p.position.set(0, 0.0985, -0.085),
     (p.castShadow = !1),
     (p.receiveShadow = !0),
     l.body.add(p));
-  let d = {
+  const d = {
     id: 0,
     type: "gull",
     pos: a.group.position,
@@ -231,7 +231,7 @@ function createWalker(i, e, t, n) {
       }
     },
     _raycast(y, b, m, A) {
-      let E = y.x - d.pos.x,
+      const E = y.x - d.pos.x,
         w = (y.y - d.pos.y + 0.03) * 2.3,
         S = y.z - d.pos.z,
         z = b.x,
@@ -242,7 +242,7 @@ function createWalker(i, e, t, n) {
         T = E * E + w * w + S * S - 0.5 * 0.5,
         D = U * U - q * T;
       if (D < 0) return !1;
-      let C = (-U - Math.sqrt(D)) / q;
+      const C = (-U - Math.sqrt(D)) / q;
       return C < 0 || C > m || C >= A.dist
         ? !1
         : ((A.dist = C),
@@ -308,7 +308,7 @@ function createWalker(i, e, t, n) {
       A = d.dieT > 5 || d.pos.y < -3;
     if (!A && b > 0.01) {
       Bs.copy(d.vel).multiplyScalar(1 / b);
-      let _ = s.physics.raycast(d.pos, Bs, m + 0.3);
+      const _ = s.physics.raycast(d.pos, Bs, m + 0.3);
       _ && (d.pos.copy(_.point).addScaledVector(_.normal, 0.2), (A = !0));
     }
     (A || d.pos.addScaledVector(d.vel, y),
@@ -341,7 +341,7 @@ function createWalker(i, e, t, n) {
         i.retire(d)));
   }
   function x(y) {
-    let b = s.player,
+    const b = s.player,
       m = i.t;
     (d.fwd.set(Math.sin(d.yaw), 0, Math.cos(d.yaw)),
       d.sensor.set(0, -0.17, 0.27).applyAxisAngle(Hf, d.yaw).add(d.pos),
@@ -354,7 +354,7 @@ function createWalker(i, e, t, n) {
       S;
     if (A && b) {
       M = Pn.maxSpeed;
-      let P = d.atk !== "idle";
+      const P = d.atk !== "idle";
       ((d.flipT -= y),
         d.flipT <= 0 &&
           ((d.flipT = 3 + o() * 5),
@@ -395,23 +395,23 @@ function createWalker(i, e, t, n) {
         (S - d.pos.z) * 2.2 - d.vel.z * 2.4,
       ),
       (d.feeler = (d.feeler + 1) % 3));
-    let z = Math.hypot(d.vel.x, d.vel.z);
+    const z = Math.hypot(d.vel.x, d.vel.z);
     if (d.feeler === 0 && z > 0.6) {
       Bs.set(d.vel.x / z, 0, d.vel.z / z);
-      let P = 2.2 + z * 0.5,
+      const P = 2.2 + z * 0.5,
         V = s.physics.raycast(d.pos, Bs, P);
       if (V) {
-        let Y = 1 - V.dist / P;
+        const Y = 1 - V.dist / P;
         (d.avoid.copy(V.normal).multiplyScalar(26 * Y),
           (d.avoid.y += 9 * Y),
           Y > 0.5 && ((d.orbitDir = -d.orbitDir), (d.flipT = 2.5)));
       }
     } else if (d.feeler === 1) {
-      let P = s.physics.raycast(d.pos, J_, 2.4);
+      const P = s.physics.raycast(d.pos, J_, 2.4);
       P && !d.hoverFixed && (d.avoid.y += (2.4 - P.dist) * 10);
     } else if (d.feeler === 2 && ((d.ceilT -= y * 3), d.ceilT <= 0)) {
       d.ceilT = 0.35;
-      let P = s.physics.raycast(d.pos, Hf, 4);
+      const P = s.physics.raycast(d.pos, Hf, 4);
       d.ceil = P ? d.pos.y + P.dist - 1.3 : 1e9;
     }
     (Co.add(d.avoid),
@@ -420,18 +420,18 @@ function createWalker(i, e, t, n) {
         ((Co.x += Math.sin(m * 7.3 + d.phase) * 5),
         (Co.z += Math.cos(m * 6.1 + d.phase) * 5),
         (Co.y += Math.sin(m * 9.7) * 3)));
-    let H = Co.length();
+    const H = Co.length();
     (H > Pn.accel && Co.multiplyScalar(Pn.accel / H),
       d.vel.addScaledVector(Co, y));
     let O = d.vel.length();
     O > M && (d.vel.multiplyScalar(M / O), (O = M));
     for (let P = 0; P < 3; P++) {
-      let V = P === 0 ? d.vel.x : P === 1 ? d.vel.y : d.vel.z;
+      const V = P === 0 ? d.vel.x : P === 1 ? d.vel.y : d.vel.z;
       if (Math.abs(V) < 0.02) continue;
-      let Y = V > 0 ? 1 : -1,
+      const Y = V > 0 ? 1 : -1,
         L = P === 1 ? 0.35 : 0.62;
       Bs.set(P === 0 ? Y : 0, P === 1 ? Y : 0, P === 2 ? Y : 0);
-      let Z = s.physics.raycast(d.pos, Bs, Math.abs(V) * y + L);
+      const Z = s.physics.raycast(d.pos, Bs, Math.abs(V) * y + L);
       Z &&
         (d.vel.setComponent(P, -V * 0.25),
         d.avoid.setComponent(P, d.avoid.getComponent(P) - Y * 8),
@@ -439,15 +439,15 @@ function createWalker(i, e, t, n) {
           d.pos.setComponent(P, d.pos.getComponent(P) - Y * (L - Z.dist)));
     }
     if ((d.pos.addScaledVector(d.vel, y), !d.hoverFixed)) {
-      let P = s.physics.groundHeight(d.pos.x, d.pos.z, d.pos.y + 0.5) + 1.1;
+      const P = s.physics.groundHeight(d.pos.x, d.pos.z, d.pos.y + 0.5) + 1.1;
       d.pos.y < P && ((d.pos.y = P), d.vel.y < 0 && (d.vel.y = 0));
     }
     let q = d.yaw;
     if ((A || d.mode === "search" || d.mode === "investigate") && b) {
-      let P = A && d.noSeeT < 1.5 ? b.pos : d.lastKnown;
+      const P = A && d.noSeeT < 1.5 ? b.pos : d.lastKnown;
       q = Math.atan2(P.x - d.pos.x, P.z - d.pos.z);
     } else z > 0.4 && (q = Math.atan2(d.vel.x, d.vel.z));
-    let U = K_(q, d.yaw);
+    const U = K_(q, d.yaw);
     d.yaw += bl(U, -3.2 * y, 3.2 * y);
     let T = Math.cos(d.yaw),
       D = Math.sin(d.yaw),
@@ -458,7 +458,7 @@ function createWalker(i, e, t, n) {
     _ &&
       ((j += Math.sin(m * 11 + d.phase) * 0.1),
       (N += Math.cos(m * 8.7 + d.phase * 2) * 0.13));
-    let Q = 1 - Math.exp(-7 * y);
+    const Q = 1 - Math.exp(-7 * y);
     ((d.pitch += (j - d.pitch) * Q),
       (d.roll += (N - d.roll) * Q),
       a.group.rotation.set(d.pitch, d.yaw, d.roll),
@@ -466,12 +466,12 @@ function createWalker(i, e, t, n) {
         Math.sin(m * 2.1 + d.phase) * 0.045 +
         Math.sin(m * 3.7 + d.phase * 1.7) * 0.018),
       (d.thr += (1 + bl(Co.y * 0.03, -0.25, 0.4) + z * 0.02 - d.thr) * Q));
-    let K = 41 * d.thr * y;
+    const K = 41 * d.thr * y;
     ((l.rotor0.rotation.y += K),
       (l.rotor1.rotation.y -= K * 1.03),
       (l.rotor2.rotation.y -= K * 0.98),
       (l.rotor3.rotation.y += K * 1.01));
-    let ie = (m * 0.9 + d.phase * 0.1) % 1,
+    const ie = (m * 0.9 + d.phase * 0.1) % 1,
       F = ie < 0.05 || (ie > 0.13 && ie < 0.18) ? 1 : 1e-4;
     if (
       (l.strobeR.scale.setScalar(F),
@@ -489,7 +489,7 @@ function createWalker(i, e, t, n) {
         ));
     else {
       d.sweep += y;
-      let P = d.yaw + Math.sin(d.sweep * 0.5 + d.phase) * 0.9;
+      const P = d.yaw + Math.sin(d.sweep * 0.5 + d.phase) * 0.9;
       ou.set(
         d.pos.x + Math.sin(P) * 5,
         d.pos.y - (d.hoverFixed ? 1.6 : 5),
@@ -497,7 +497,7 @@ function createWalker(i, e, t, n) {
       );
     }
     $o.copy(ou).sub(d.sensor);
-    let X = $o.x * T - $o.z * D,
+    const X = $o.x * T - $o.z * D,
       ne = $o.x * D + $o.z * T,
       re = $o.y,
       $ = Math.atan2(X, ne),
@@ -508,7 +508,7 @@ function createWalker(i, e, t, n) {
       (l.gimbalYaw.rotation.y = d.gy),
       (l.ball.rotation.x = d.gp - d.pitch),
       (l.gun.rotation.x = bl(d.gp, -0.2, 1.3) - d.pitch));
-    let ee = A ? UC : ym,
+    const ee = A ? UC : ym,
       B = 1 + d.flare * 3.2 + (A ? 0 : Math.sin(m * 3 + d.phase) * 0.15);
     for (let P = 0; P < 3; P++)
       d.lensC[P] += (ee[P] - d.lensC[P]) * (1 - Math.exp(-8 * y));
@@ -547,7 +547,7 @@ function createWalker(i, e, t, n) {
           : ((d.atk = "idle"), i.releaseToken(d)));
     else if (d.atk === "burst" && ((d.atkT -= y), (d.flare = 1), d.atkT <= 0)) {
       if (((d.atkT = Pn.burstGap), d.shots--, b)) {
-        let P = d.muzzle.distanceTo(b.pos),
+        const P = d.muzzle.distanceTo(b.pos),
           V = P / Pn.boltSpeed;
         (ou.set(
           b.pos.x + b.vel.x * V * d.lead,
@@ -555,7 +555,7 @@ function createWalker(i, e, t, n) {
           b.pos.z + b.vel.z * V * d.lead,
         ),
           Bs.copy(ou).sub(d.muzzle).normalize());
-        let Y =
+        const Y =
           (Pn.spreadFar + (Pn.spreadNear - Pn.spreadFar) * d.exposure) *
           (1 + i.playerSpeed * 0.45) *
           (_ ? 1.5 : 1);

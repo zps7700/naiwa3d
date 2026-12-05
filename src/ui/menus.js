@@ -1,9 +1,9 @@
 // DOM menus, persisted settings and controls panels.
 import { PLAYER_DIMENSIONS, QUALITY_PRESETS } from "../core/config.js";
 
-var SETTINGS_KEY = "saltline.settings.v1";
+const SETTINGS_KEY = "saltline.settings.v1";
 
-var DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = {
   quality: "auto",
   sens: 1,
   invertY: !1,
@@ -12,7 +12,7 @@ var DEFAULT_SETTINGS = {
   view: "first",
 };
 
-var QUALITY_NAMES = ["低", "中", "高", "极致"],
+const QUALITY_NAMES = ["低", "中", "高", "极致"],
   QUALITY_IDS = ["low", "medium", "high", "ultra"],
   QUALITY_LABELS = {
     low: "低",
@@ -22,11 +22,11 @@ var QUALITY_NAMES = ["低", "中", "高", "极致"],
   };
 
 function loadSettings() {
-  let i = {
+  const i = {
     ...DEFAULT_SETTINGS,
   };
   try {
-    let e = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"),
+    const e = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"),
       t = e && QUALITY_NAMES.indexOf(e.quality);
     e &&
       typeof e == "object" &&
@@ -48,7 +48,7 @@ function saveSettings(i) {
   } catch {}
 }
 
-var KEYBOARD_CONTROLS_HTML = `
+const KEYBOARD_CONTROLS_HTML = `
   <dl class="keys">
     <div><dt>移动</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
     <div><dt>视角</dt><dd>鼠标</dd></div>
@@ -64,7 +64,7 @@ var KEYBOARD_CONTROLS_HTML = `
     <div><dt>暂停</dt><dd><kbd>Esc</kbd> 或 <kbd>P</kbd></dd></div>
   </dl>`;
 
-var TOUCH_CONTROLS_HTML = `
+const TOUCH_CONTROLS_HTML = `
   <dl class="keys">
     <div><dt>移动</dt><dd>左拇指，任意位置</dd></div>
     <div><dt>视角</dt><dd>在右侧拖动</dd></div>
@@ -77,7 +77,7 @@ var TOUCH_CONTROLS_HTML = `
   </dl>`;
 
 function createMenus(context, e) {
-  let t = document.getElementById("ui"),
+  const t = document.getElementById("ui"),
     n = loadSettings(),
     s = document.createElement("div");
   ((s.className = "menu"),
@@ -207,7 +207,7 @@ function createMenus(context, e) {
           !context.params.q &&
           n.quality !== (context.quality && context.quality.name)))
     ) {
-      let T = QUALITY_PRESETS[n.quality];
+      const T = QUALITY_PRESETS[n.quality];
       if (T)
         try {
           context.render && context.render.setQuality
@@ -223,11 +223,11 @@ function createMenus(context, e) {
     }
   }
   function g() {
-    let U =
+    const U =
       n.quality === "auto"
         ? context.quality && context.quality.name
         : n.quality;
-    for (let D of r(".seg button"))
+    for (const D of r(".seg button"))
       D.setAttribute("aria-pressed", String(D.dataset.q === U));
     ((u.value = n.sens),
       (h.value = Math.round(n.volume * 100)),
@@ -235,10 +235,10 @@ function createMenus(context, e) {
       (o('[data-o="sens"]').textContent = n.sens.toFixed(2) + "\xD7"),
       (o('[data-o="vol"]').textContent = Math.round(n.volume * 100) + "%"),
       (o('[data-o="fov"]').textContent = Math.round(n.fov) + "\xB0"));
-    let T = o('[data-act="invert"]');
+    const T = o('[data-act="invert"]');
     (T.setAttribute("aria-pressed", String(n.invertY)),
       (T.querySelector("span").textContent = n.invertY ? "开" : "关"));
-    let D = o('[data-act="view"]');
+    const D = o('[data-act="view"]');
     (D.setAttribute("aria-pressed", String(n.view === "third")),
       (D.querySelector("span").textContent =
         n.view === "third" ? "第三人称" : "第一人称"),
@@ -256,7 +256,7 @@ function createMenus(context, e) {
     f.addEventListener("input", () => {
       ((n.fov = +f.value), v("fov"), g(), saveSettings(n));
     }));
-  let x = o('[data-row="fs"]'),
+  const x = o('[data-row="fs"]'),
     y = o("#fs-t"),
     b = () =>
       document.fullscreenElement || document.webkitFullscreenElement || null,
@@ -277,13 +277,13 @@ function createMenus(context, e) {
         );
         return;
       }
-      let U = (m.requestFullscreen || m.webkitRequestFullscreen).call(m);
+      const U = (m.requestFullscreen || m.webkitRequestFullscreen).call(m);
       U && U.catch && U.catch(_);
     } catch {
       _();
     }
   }
-  let E = () => {
+  const E = () => {
     y.textContent = b() ? "退出全屏" : "进入全屏";
   };
   (document.addEventListener("fullscreenchange", E),
@@ -308,12 +308,12 @@ function createMenus(context, e) {
         !0);
   }
   function z(U) {
-    for (let T of r(".tab"))
+    for (const T of r(".tab"))
       T.setAttribute("aria-selected", String(T.dataset.tab === U));
-    for (let T of r(".panel-b")) T.hidden = T.dataset.pane !== U;
+    for (const T of r(".panel-b")) T.hidden = T.dataset.pane !== U;
   }
   function H() {
-    let U = s.querySelector(`.m-screen[data-s="${p}"] .btn.primary`);
+    const U = s.querySelector(`.m-screen[data-s="${p}"] .btn.primary`);
     if (U)
       try {
         U.focus({
@@ -322,7 +322,7 @@ function createMenus(context, e) {
       } catch {}
   }
   (s.addEventListener("click", (U) => {
-    let T = U.target.closest("button");
+    const T = U.target.closest("button");
     if (!T || !s.contains(T)) return;
     if ((context.events.emit("ui:click", {}), T.dataset.q)) {
       ((n.quality = T.dataset.q), v("quality"), g(), saveSettings(n));
@@ -332,7 +332,7 @@ function createMenus(context, e) {
       z(T.dataset.tab);
       return;
     }
-    let D = T.dataset.act;
+    const D = T.dataset.act;
     D === "settings"
       ? w("settings")
       : D === "controls"
@@ -351,7 +351,7 @@ function createMenus(context, e) {
               : D && e[D] && e[D](U);
   }),
     s.addEventListener("mouseover", (U) => {
-      let T = U.target.closest("button");
+      const T = U.target.closest("button");
       T &&
         U.relatedTarget &&
         !T.contains(U.relatedTarget) &&
@@ -364,11 +364,11 @@ function createMenus(context, e) {
           (S(), U.stopPropagation(), U.preventDefault()),
         U.code === "Tab" && !a.hidden)
       ) {
-        let T = [...a.querySelectorAll("button, input")].filter(
+        const T = [...a.querySelectorAll("button, input")].filter(
           (G) => G.offsetParent !== null,
         );
         if (!T.length) return;
-        let D = T[0],
+        const D = T[0],
           C = T[T.length - 1];
         U.shiftKey && document.activeElement === D
           ? (C.focus(), U.preventDefault())
@@ -378,10 +378,10 @@ function createMenus(context, e) {
       }
     }));
   context.events.on("player:view", ({ third: U }) => {
-    let T = U ? "third" : "first";
+    const T = U ? "third" : "first";
     T !== n.view && ((n.view = T), saveSettings(n), g());
   });
-  let O = (U) => (
+  const O = (U) => (
       (U = Math.max(0, Math.floor(U))),
       String(Math.floor(U / 60)).padStart(2, "0") +
         ":" +

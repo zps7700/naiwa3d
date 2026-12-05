@@ -4,7 +4,7 @@ import { PLAYER_DIMENSIONS, WORLD_BOUNDS } from "../core/config.js";
 import { clamp, damp, lerp, saturate, smoothstep } from "../core/math.js";
 import { buildMilkFrog } from "../characters/milk-frog.js";
 
-var PLAYER_MOVEMENT = {
+const PLAYER_MOVEMENT = {
   walk: 3.8,
   sprint: 6.4,
   crouch: 1.9,
@@ -47,7 +47,7 @@ var PLAYER_MOVEMENT = {
   pitchLimit: 1.5,
 };
 
-var JUMP_SPEED = Math.sqrt(
+const JUMP_SPEED = Math.sqrt(
   2 * PLAYER_MOVEMENT.gravity * PLAYER_MOVEMENT.jumpApex,
 );
 
@@ -118,7 +118,7 @@ function createPlayer(context) {
       view: 0,
       tuning: PLAYER_MOVEMENT,
       setView(F) {
-        let X = F ? 1 : 0;
+        const X = F ? 1 : 0;
         if (C.view === X) return;
         ((C.view = X), X && ensureViewBody());
         (applyViewVisibility(), context.events.emit("player:view", { third: !!X }));
@@ -127,7 +127,7 @@ function createPlayer(context) {
         C.setView(!C.view);
       },
       reset(F) {
-        let X = F ||
+        const X = F ||
           (context.level && context.level.playerStart) || {
             pos: new Vector3(),
             yaw: 0,
@@ -164,7 +164,7 @@ function createPlayer(context) {
           (z = 0),
           (C.hurtPulse = 0),
           D.copy(C.pos));
-        let ne = t();
+        const ne = t();
         ((ne.damage = 0), (ne.lowHealth = 0), (ne.ads = 0), K(0));
       },
       damage(F, X) {
@@ -189,7 +189,7 @@ function createPlayer(context) {
         C.alive && (C.health = Math.min(C.maxHealth, C.health + F));
       },
       addRecoil(F = 0, X = 0) {
-        let ne = PLAYER_MOVEMENT.recoilKeep;
+        const ne = PLAYER_MOVEMENT.recoilKeep;
         ((C.pitch = clamp(
           C.pitch + F * ne,
           -PLAYER_MOVEMENT.pitchLimit,
@@ -212,13 +212,13 @@ function createPlayer(context) {
     };
   context.events.on("explosion", (F) => {
     if (!F || !F.pos) return;
-    let X = C.eye.distanceTo(F.pos),
+    const X = C.eye.distanceTo(F.pos),
       ne = F.size || 1,
       re = saturate(1 - X / (14 + ne * 10)) * (0.35 + 0.35 * ne);
     re > 0.01 && C.addShake(re);
   });
   // ---- third-person view: lazy milk-frog body + boom behind the head
-  var VIEW = { dist: 2.9, lift: 0.16, blend: 9, minBody: 1.55 };
+  const VIEW = { dist: 2.9, lift: 0.16, blend: 9, minBody: 1.55 };
 
   function ensureViewBody() {
     if (viewBody) return viewBody;
@@ -231,20 +231,20 @@ function createPlayer(context) {
 
   function applyViewVisibility() {
     viewBody && (viewBody.group.visible = C.view === 1 && viewBoom > VIEW.minBody);
-    let F = context.weapon;
+    const F = context.weapon;
     F && F.root && (F.root.visible = C.view === 0);
   }
 
   function syncViewBody(F) {
-    let X = context.weapon;
+    const X = context.weapon;
     C.view && X && X.root && (X.root.visible = !1);
     if (!viewBody) return;
     // 贴墙时相机会被挤到身体里，近裁剪面会把奶蛙剖开（看起来就是“透明”），
     // 所以相机一旦进到身体附近就直接收起自己的身体。
-    let show = C.view === 1 && viewBoom > VIEW.minBody;
+    const show = C.view === 1 && viewBoom > VIEW.minBody;
     if (viewBody.group.visible !== show) viewBody.group.visible = show;
     if (!show) return;
-    let ne = viewBody,
+    const ne = viewBody,
       re = ne.group;
     (re.position.copy(C.pos), (re.rotation.y = C.yaw));
     re.scale.y = damp(re.scale.y, C.crouching ? 0.72 : 1, 9, F);
@@ -262,13 +262,13 @@ function createPlayer(context) {
   }
 
   function G() {
-    let F = context.physics && context.physics.boxes;
+    const F = context.physics && context.physics.boxes;
     if (!F) return !0;
-    let X = PLAYER_DIMENSIONS.radius * 0.9,
+    const X = PLAYER_DIMENSIONS.radius * 0.9,
       ne = C.pos.y + PLAYER_MOVEMENT.crouchHeight - 0.05,
       re = C.pos.y + PLAYER_MOVEMENT.standHeight;
     for (let $ = 0; $ < F.length; $++) {
-      let ue = F[$];
+      const ue = F[$];
       if (
         !ue.bulletOnly &&
         !(
@@ -285,7 +285,7 @@ function createPlayer(context) {
     return !0;
   }
   function j() {
-    let F = C.pos.x,
+    const F = C.pos.x,
       X = C.pos.z;
     try {
       if (
@@ -310,7 +310,7 @@ function createPlayer(context) {
     }
   }
   function N(F) {
-    let X = context.input,
+    const X = context.input,
       ne = context.weapon || {};
     if (
       (ne.stub || typeof ne.ads != "number"
@@ -321,7 +321,7 @@ function createPlayer(context) {
       ((z += F), Q(F), K(F), ie(F));
       return;
     }
-    let re = C.enabled;
+    const re = C.enabled;
     re && X.pressed("view") && C.toggleView();
     ((C.lookScale = lerp(1, PLAYER_MOVEMENT.adsLook, C.ads)),
       re &&
@@ -339,7 +339,7 @@ function createPlayer(context) {
       (o = C.crouching
         ? PLAYER_MOVEMENT.crouchHeight
         : PLAYER_MOVEMENT.standHeight));
-    let ue = re ? X.move.x : 0,
+    const ue = re ? X.move.x : 0,
       me = re ? X.move.y : 0,
       ee = ue * ue + me * me > 0.01,
       B =
@@ -359,7 +359,7 @@ function createPlayer(context) {
       : B && (P = PLAYER_MOVEMENT.sprint),
       (P = lerp(P, Math.min(P, PLAYER_MOVEMENT.ads), C.ads)),
       me < 0 && (P *= lerp(1, 0.82, -me)));
-    let V = Math.sin(C.yaw),
+    const V = Math.sin(C.yaw),
       Y = Math.cos(C.yaw);
     U.set(ue * Y - me * V, 0, -ue * V - me * Y).multiplyScalar(P);
     let L = C.onGround
@@ -372,7 +372,7 @@ function createPlayer(context) {
       Z = U.x - C.vel.x,
       J = U.z - C.vel.z;
     !C.onGround && !ee && ((Z = -C.vel.x), (J = -C.vel.z));
-    let oe = Math.hypot(Z, J),
+    const oe = Math.hypot(Z, J),
       fe = L * F;
     (oe <= fe || oe < 1e-6
       ? (C.onGround || ee) && ((C.vel.x = U.x), (C.vel.z = U.z))
@@ -396,7 +396,7 @@ function createPlayer(context) {
         })),
       (C.vel.y -= PLAYER_MOVEMENT.gravity * F * 0.5),
       C.vel.y < -40 && (C.vel.y = -40));
-    let le = C.vel.y,
+    const le = C.vel.y,
       R =
         context.physics.moveCapsule(
           C.pos,
@@ -407,7 +407,7 @@ function createPlayer(context) {
           l,
         ) || {};
     R.onGround || (C.vel.y -= PLAYER_MOVEMENT.gravity * F * 0.5);
-    let I = context.physics.bounds;
+    const I = context.physics.bounds;
     if (
       (I &&
         ((C.pos.x = clamp(C.pos.x, I.min.x + 0.4, I.max.x - 0.4)),
@@ -417,7 +417,7 @@ function createPlayer(context) {
       C.onGround)
     ) {
       if (!l && c > 0.12) {
-        let ce = Math.max(0, -le, u);
+        const ce = Math.max(0, -le, u);
         ((g.v -= Math.min(ce * PLAYER_MOVEMENT.landDip, 3.2)),
           ce > 7.5 && C.addShake(Math.min(0.5, (ce - 7.5) * 0.06)),
           context.events.emit("player:land", {
@@ -443,13 +443,13 @@ function createPlayer(context) {
         C.damage(12, null),
         context.events.emit("player:rescued", {})),
       (C.speed = Math.hypot(C.vel.x, C.vel.z)));
-    let se = C.crouching
+    const se = C.crouching
       ? PLAYER_MOVEMENT.stride.crouch
       : C.sprinting
         ? PLAYER_MOVEMENT.stride.sprint
         : PLAYER_MOVEMENT.stride.walk;
     if (C.onGround && C.speed > 0.5) {
-      let ce = h;
+      const ce = h;
       ((h += (C.speed * F) / se),
         Math.floor(h) > Math.floor(ce) &&
           context.events.emit("player:step", {
@@ -458,7 +458,7 @@ function createPlayer(context) {
             pos: C.pos,
           }));
     } else C.onGround && (h = damp(h, Math.round(h), 8, F));
-    let ae = C.onGround
+    const ae = C.onGround
       ? saturate(C.speed / PLAYER_MOVEMENT.walk) *
         (C.sprinting ? PLAYER_MOVEMENT.bobSprint : 1) *
         lerp(1, PLAYER_MOVEMENT.bobAds, C.ads) *
@@ -467,7 +467,7 @@ function createPlayer(context) {
     ((f = damp(f, ae, 9, F)),
       (d = -Math.cos(h * Math.PI * 2) * PLAYER_MOVEMENT.bobY * f),
       (p = Math.sin(h * Math.PI) * PLAYER_MOVEMENT.bobX * f));
-    let k = C.vel.x * Y - C.vel.z * V;
+    const k = C.vel.x * Y - C.vel.z * V;
     ((v = damp(
       v,
       (-k / PLAYER_MOVEMENT.sprint) *
@@ -491,7 +491,7 @@ function createPlayer(context) {
       (C.vel.z = damp(C.vel.z, 0, 5, F)),
       (C.vel.y -= PLAYER_MOVEMENT.gravity * F));
     try {
-      let X = context.physics.moveCapsule(
+      const X = context.physics.moveCapsule(
         C.pos,
         C.vel,
         F,
@@ -515,7 +515,7 @@ function createPlayer(context) {
       re = 0;
     if (C.alive) F > 0 ? (s = damp(s, X, PLAYER_MOVEMENT.eyeRate, F)) : (s = X);
     else {
-      let Z = smoothstep(0, 0.85, z),
+      const Z = smoothstep(0, 0.85, z),
         J = Z * Z;
       ((X = lerp(PLAYER_DIMENSIONS.eye, 0.22, J)),
         (s = damp(s, X, 18, F)),
@@ -523,7 +523,7 @@ function createPlayer(context) {
         (re = -0.25 * Z + 0.12 * Math.sin(Z * Math.PI)));
     }
     if (F > 0) {
-      let Z = -g.x * 150 - g.v * 17;
+      const Z = -g.x * 150 - g.v * 17;
       ((g.v += Z * F),
         (g.x += g.v * F),
         (g.x = clamp(g.x, -PLAYER_MOVEMENT.landDipMax, 0.05)),
@@ -536,13 +536,13 @@ function createPlayer(context) {
         (_ = Math.max(0, _ - PLAYER_MOVEMENT.shakeDecay * F)),
         (M += F));
     }
-    let $ = Math.sin(C.yaw),
+    const $ = Math.sin(C.yaw),
       ue = Math.cos(C.yaw);
     C.eye.set(C.pos.x + p * ue, C.pos.y + s + d + g.x, C.pos.z - p * $);
-    let me = clamp(C.pitch + b, -1.55, 1.55),
+    const me = clamp(C.pitch + b, -1.55, 1.55),
       ee = C.yaw + m;
     (T.set(me, ee, 0, "YXZ"), C.forward.set(0, 0, -1).applyEuler(T));
-    let B = _ * _,
+    const B = _ * _,
       P = M,
       V =
         B *
@@ -566,7 +566,7 @@ function createPlayer(context) {
       ),
       !context.params || !context.params.fov)
     ) {
-      let Z = lerp(
+      const Z = lerp(
         C.baseFov + (C.sprinting ? PLAYER_MOVEMENT.fovSprint : 0),
         PLAYER_MOVEMENT.fovAds,
         C.ads,
@@ -582,7 +582,7 @@ function createPlayer(context) {
       let Z = VIEW.dist;
       viewBack.copy(C.forward).multiplyScalar(-1);
       try {
-        let J = context.physics.raycast(viewPivot.copy(C.eye), viewBack, Z + 0.4);
+        const J = context.physics.raycast(viewPivot.copy(C.eye), viewBack, Z + 0.4);
         J && J.dist < Z && (Z = Math.max(0.35, J.dist - 0.3));
       } catch {}
       (Z *= viewBlend,
@@ -595,9 +595,9 @@ function createPlayer(context) {
   }
   function ie(F) {
     ((w = Math.max(0, w - F * 1.9)), (C.hurtPulse = w));
-    let X = C.alive ? smoothstep(0.55, 0.12, C.health / C.maxHealth) : 1;
+    const X = C.alive ? smoothstep(0.55, 0.12, C.health / C.maxHealth) : 1;
     S = damp(S, X, 4, F);
-    let ne = t();
+    const ne = t();
     ((ne.damage = w), (ne.lowHealth = S), (ne.ads = C.ads));
   }
   return C;

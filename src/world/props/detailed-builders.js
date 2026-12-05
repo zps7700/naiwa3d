@@ -29,16 +29,16 @@ import {
 } from "./detail-geometry.js";
 
 function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
-  let o = s
+  const o = s
       ? (u, h, f) => Ge(u, h, f, 0.004)
       : (u, h, f) => boxGeometry(u, h, f),
     r = () => {
-      let u = e.range(0.62, 1),
+      const u = e.range(0.62, 1),
         h = e.range(0.9, 1);
       return [u, u * (0.93 + 0.07 * h), u * (0.82 + 0.18 * h)];
     },
     a = (u = 0.003) => e.range(-u, u);
-  for (let [u, h] of [
+  for (const [u, h] of [
     [-0.45, 0.1],
     [0, 0.145],
     [0.45, 0.1],
@@ -52,7 +52,7 @@ function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
       },
       r(),
     );
-  let l = (u, h, f = 0.012) => [
+  const l = (u, h, f = 0.012) => [
     [-u / 2 + f, -h / 2],
     [u / 2 - f, -h / 2],
     [u / 2, -h / 2 + f],
@@ -62,8 +62,8 @@ function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
     [-u / 2, h / 2 - f],
     [-u / 2, -h / 2 + f],
   ];
-  for (let u of [-0.5275, 0, 0.5275])
-    for (let h of [-0.45, 0, 0.45])
+  for (const u of [-0.5275, 0, 0.5275])
+    for (const h of [-0.45, 0, 0.45])
       i.add(
         "wood_pallet",
         Mo(l(0.145, h === 0 ? 0.145 : 0.1), 0.078, {
@@ -76,7 +76,7 @@ function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
         },
         r().map((f) => f * 0.8),
       );
-  for (let u of [-0.5275, 0, 0.5275])
+  for (const u of [-0.5275, 0, 0.5275])
     i.add(
       "wood_pallet",
       o(0.145, 0.022, 1),
@@ -107,7 +107,7 @@ function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
     }),
     n)
   ) {
-    let u = i.G.mats.label("EUR", {
+    const u = i.G.mats.label("EUR", {
       color: "black",
       font: "sans",
       distress: 0.6,
@@ -123,7 +123,7 @@ function S1(i, e, { broken: t = !1, stamp: n = !0, bevel: s = !1 } = {}) {
 }
 
 function VA(i, e, t) {
-  let n = new Kn(i, "pallet", t);
+  const n = new Kn(i, "pallet", t);
   return (
     S1(n, n.rng, {
       broken: !!e.broken,
@@ -134,11 +134,11 @@ function VA(i, e, t) {
 }
 
 function WA(i, e) {
-  let t = new Kn(i, "pallet_stack", e.seed || 0),
+  const t = new Kn(i, "pallet_stack", e.seed || 0),
     n = t.rng,
     s = zi(e.count | 0 || 8, 1, 12);
   for (let o = 0; o < s; o++) {
-    let r = o === s - 1;
+    const r = o === s - 1;
     (t.push({
       p: [
         o ? n.range(-0.028, 0.028) : 0,
@@ -177,7 +177,7 @@ function E1(
     skids: a = !0,
   } = {},
 ) {
-  let l = i.rng,
+  const l = i.rng,
     c = i.G,
     u = 0.022,
     h = 0.07,
@@ -185,12 +185,12 @@ function E1(
     p = t - f,
     d = f + p / 2,
     v = (z = 1) => {
-      let H = l.range(0.7, 1) * z;
+      const H = l.range(0.7, 1) * z;
       return [H, H * l.range(0.92, 1), H * l.range(0.82, 0.95)];
     },
     g = s ? (z, H, O) => Ge(z, H, O, 0.004) : (z, H, O) => boxGeometry(z, H, O);
   if (a)
-    for (let z of [-(e / 2 - 0.13), 0, e / 2 - 0.13])
+    for (const z of [-(e / 2 - 0.13), 0, e / 2 - 0.13])
       i.add(
         "wood_pallet",
         Ge(0.09, f, n - 0.02, 0.006),
@@ -207,17 +207,17 @@ function E1(
     },
     0.25,
   );
-  let x = Math.max(3, Math.round(p / 0.125)),
+  const x = Math.max(3, Math.round(p / 0.125)),
     y = p / x;
   for (let z = 0; z < x; z++) {
-    let H = f + y * (z + 0.5);
-    for (let [O, q, U] of [
+    const H = f + y * (z + 0.5);
+    for (const [O, q, U] of [
       ["pz", e, n / 2 - u],
       ["nz", e, n / 2 - u],
       ["px", n, e / 2 - u],
       ["nx", n, e / 2 - u],
     ]) {
-      let T = U - l.range(0, 0.004),
+      const T = U - l.range(0, 0.004),
         D =
           O === "pz"
             ? [0, H, T]
@@ -237,7 +237,7 @@ function E1(
       );
     }
   }
-  let b = Math.max(3, Math.round(n / 0.13)),
+  const b = Math.max(3, Math.round(n / 0.13)),
     m = (n - 0.02) / b;
   for (let z = 0; z < b; z++)
     i.add(
@@ -249,10 +249,10 @@ function E1(
       },
       v(),
     );
-  let A = Math.atan2(p - 2 * h, e - 2 * h),
+  const A = Math.atan2(p - 2 * h, e - 2 * h),
     _ = Math.hypot(e - 2 * h, p - 2 * h);
-  for (let z of [1, -1]) {
-    let H = z * (n / 2 - u / 2);
+  for (const z of [1, -1]) {
+    const H = z * (n / 2 - u / 2);
     (i.add(
       "wood_pallet",
       g(e, h, u),
@@ -269,7 +269,7 @@ function E1(
         },
         v(0.85),
       ));
-    for (let U of [1, -1])
+    for (const U of [1, -1])
       i.add(
         "wood_pallet",
         g(h, p - 2 * h, u),
@@ -288,9 +288,9 @@ function E1(
         },
         v(0.8),
       );
-    let O = z * (e / 2 - u / 2),
+    const O = z * (e / 2 - u / 2),
       q = n - 2 * u;
-    for (let U of [1, -1])
+    for (const U of [1, -1])
       i.add(
         "wood_pallet",
         g(u, p, h),
@@ -341,15 +341,15 @@ function E1(
       },
       v(0.85),
     );
-  let M = 0.085,
+  const M = 0.085,
     E = () => {
-      let z = l.range(0.55, 0.9);
+      const z = l.range(0.55, 0.9);
       return [z, z * 0.9, z * 0.8];
     };
-  for (let z of [1, -1])
-    for (let H of [1, -1])
-      for (let O of s ? [1, 0] : [1]) {
-        let q = O ? t - M / 2 : f + M / 2,
+  for (const z of [1, -1])
+    for (const H of [1, -1])
+      for (const O of s ? [1, 0] : [1]) {
+        const q = O ? t - M / 2 : f + M / 2,
           U = E();
         (i.add(
           "steel_galv",
@@ -377,7 +377,7 @@ function E1(
               U,
             ));
       }
-  let w = n / 2 - u + 0.003,
+  const w = n / 2 - u + 0.003,
     S = Math.min(0.11, p * 0.15);
   (o &&
     (i.label(
@@ -434,7 +434,7 @@ function E1(
 }
 
 function GA(i, e) {
-  let t = new Kn(i, "crate_wood", e.seed || 0);
+  const t = new Kn(i, "crate_wood", e.seed || 0);
   return (
     E1(t, 1.1, 1, 0.9, {
       label:
@@ -448,13 +448,13 @@ function GA(i, e) {
 }
 
 function qA(i, e) {
-  let t = new Kn(i, "crate_stack", e.seed || 0),
+  const t = new Kn(i, "crate_stack", e.seed || 0),
     n = t.rng;
   E1(t, 1.2, 0.95, 1, {
     label: "HEAVY",
     code: "SLT 04" + (t.seed % 2),
   });
-  let s = {
+  const s = {
     x: n.range(-0.1, 0.02),
     z: n.range(-0.05, 0.05),
     th: (n() < 0.5 ? -1 : 1) * n.range(0.1, 0.16),
@@ -472,7 +472,7 @@ function qA(i, e) {
       code: "B4-204",
     }),
     t.pop());
-  let o = {
+  const o = {
     x: s.x + n.range(-0.05, 0.05),
     z: s.z + n.range(-0.04, 0.04),
     th: n.range(-0.12, 0.12),
@@ -488,12 +488,12 @@ function qA(i, e) {
       code: "",
     }),
     t.pop());
-  let r = (a, l, c, u, h) => {
-    let f = (a - l.x - h * u * Math.sin(c)) / Math.cos(c);
+  const r = (a, l, c, u, h) => {
+    const f = (a - l.x - h * u * Math.sin(c)) / Math.cos(c);
     return l.z - f * Math.sin(c) + h * u * Math.cos(c);
   };
-  for (let a of [-0.2, 0.17]) {
-    let c = [],
+  for (const a of [-0.2, 0.17]) {
+    const c = [],
       u = (h) => [
         [a, 0.09, h * 0.506],
         [a, 0.956, h * 0.506],
@@ -521,10 +521,10 @@ function qA(i, e) {
 }
 
 function XA(i, e) {
-  let t = new Kn(i, "ibc_tote", e.seed || 0),
+  const t = new Kn(i, "ibc_tote", e.seed || 0),
     n = t.rng,
     s = () => n.range(0.75, 1);
-  for (let y of [-0.44, 0, 0.44])
+  for (const y of [-0.44, 0, 0.44])
     t.add(
       "steel_galv",
       boxGeometry(1.2, 0.028, 0.1),
@@ -533,8 +533,8 @@ function XA(i, e) {
       },
       s(),
     );
-  for (let y of [-0.54, 0, 0.54])
-    for (let b of [-0.44, 0, 0.44])
+  for (const y of [-0.54, 0, 0.54])
+    for (const b of [-0.44, 0, 0.44])
       t.add(
         "steel_galv",
         Ge(0.12, 0.074, 0.1, 0.008),
@@ -543,7 +543,7 @@ function XA(i, e) {
         },
         s() * 0.85,
       );
-  for (let y of [-0.48, 0.48])
+  for (const y of [-0.48, 0.48])
     t.add(
       "steel_galv",
       Ge(1.2, 0.03, 0.04, 0.006),
@@ -552,7 +552,7 @@ function XA(i, e) {
       },
       s(),
     );
-  for (let y of [-0.58, 0.58])
+  for (const y of [-0.58, 0.58])
     t.add(
       "steel_galv",
       Ge(0.04, 0.03, 0.92, 0.006),
@@ -569,13 +569,13 @@ function XA(i, e) {
     },
     0.6,
   );
-  let o = 1.1,
+  const o = 1.1,
     r = 0.95,
     a = 0.9,
     l = 0.13 + r / 2,
     c = eo(o, r, a, 0.07, 8, 6, 8);
   (to(c, (y) => {
-    let b = y.x / (o / 2),
+    const b = y.x / (o / 2),
       m = y.y / (r / 2),
       A = y.z / (a / 2),
       _ = Math.cos(tt * m) * Math.cos(tt * A),
@@ -594,7 +594,7 @@ function XA(i, e) {
           0.012 * M - 0.01 * Math.max(0, 1 - Math.hypot(y.x, y.z) / 0.3)));
   }),
     gr(c));
-  let u = 0.13 + r * n.range(0.45, 0.8),
+  const u = 0.13 + r * n.range(0.45, 0.8),
     h = t.seed * 1.3,
     f = t.mat("plastic_grey", {
       color: 14278096,
@@ -606,7 +606,7 @@ function XA(i, e) {
       p: [0, l, 0],
     },
     (y, b, m) => {
-      let A = j3(u - 0.03, u + 0.03, b + 0.02 * gn(y * 3 + h, m * 3)),
+      const A = j3(u - 0.03, u + 0.03, b + 0.02 * gn(y * 3 + h, m * 3)),
         _ = 0.9 + 0.1 * gn(y * 6, b * 6 + h, m * 6);
       return [
         _ * (0.52 + 0.48 * A),
@@ -641,7 +641,7 @@ function XA(i, e) {
       0.9,
     ));
   for (let y = 0; y < 8; y++) {
-    let b = (y * At) / 4;
+    const b = (y * At) / 4;
     t.add(
       "plastic_red",
       boxGeometry(0.012, 0.04, 0.02),
@@ -652,14 +652,14 @@ function XA(i, e) {
       0.8,
     );
   }
-  let p = 0.575,
+  const p = 0.575,
     d = 0.475,
     v = 0.13,
     g = 1.1,
     x = 0.011;
-  for (let y of [0.2, 0.42, 0.64, 0.86, g]) {
-    let b = y === g ? 0.014 : x;
-    for (let m of [1, -1])
+  for (const y of [0.2, 0.42, 0.64, 0.86, g]) {
+    const b = y === g ? 0.014 : x;
+    for (const m of [1, -1])
       (t.add("steel_galv", vn([-p, y, m * d], [p, y, m * d], b, 5), null, s()),
         t.add(
           "steel_galv",
@@ -668,7 +668,7 @@ function XA(i, e) {
           s(),
         ));
   }
-  for (let y of [1, -1]) {
+  for (const y of [1, -1]) {
     for (let b = -0.46; b <= 0.461; b += 0.184)
       t.add(
         "steel_galv",
@@ -755,10 +755,10 @@ function XA(i, e) {
 }
 
 function Z3(i, e, t, n = 0) {
-  let s = [],
+  const s = [],
     o = (2 * i) / e;
   for (let r = 0; r < e; r++) {
-    let a = -i + r * o + 0.003,
+    const a = -i + r * o + 0.003,
       l = -i + (r + 1) * o - 0.003,
       c = [a, (a + l) / 2, l],
       u = [],
@@ -768,12 +768,12 @@ function Z3(i, e, t, n = 0) {
       d = (y) => Math.sqrt(Math.max(0, i * i - y * y)),
       v = t() * 2,
       g = t() * 2;
-    for (let y of c)
+    for (const y of c)
       (u.push(y, -d(y), 0, y, d(y), 0),
         h.push(0, 0, 1, 0, 0, 1),
         f.push(-d(y) + v, y + g, d(y) + v, y + g));
     p.push(0, 2, 3, 0, 3, 1, 2, 4, 5, 2, 5, 3);
-    let x = new THREE.BufferGeometry();
+    const x = new THREE.BufferGeometry();
     (x.setAttribute(
       "position",
       new THREE.BufferAttribute(new Float32Array(u), 3),
@@ -790,14 +790,14 @@ function Z3(i, e, t, n = 0) {
 }
 
 function YA(i, e) {
-  let t = new Kn(i, "cable_reel", e.seed || 0),
+  const t = new Kn(i, "cable_reel", e.seed || 0),
     n = t.rng,
     s = 0.65,
     o = s,
     r = 0.4,
     a = 0.045,
     l = (y = 1) => {
-      let b = n.range(0.7, 1) * y;
+      const b = n.range(0.7, 1) * y;
       return [b, b * n.range(0.93, 1), b * n.range(0.85, 0.97)];
     },
     c = n.range(-0.5, 0.5);
@@ -805,8 +805,8 @@ function YA(i, e) {
     p: [0, o, 0],
     r: [0, 0, c],
   });
-  for (let y of [1, -1]) {
-    for (let b of Z3(s - 0.004, 9, n))
+  for (const y of [1, -1]) {
+    for (const b of Z3(s - 0.004, 9, n))
       t.add(
         "wood_dark",
         b,
@@ -816,7 +816,7 @@ function YA(i, e) {
         },
         l(),
       );
-    for (let b of Z3(s - 0.004, 9, n))
+    for (const b of Z3(s - 0.004, 9, n))
       t.add(
         "wood_dark",
         b,
@@ -854,7 +854,7 @@ function YA(i, e) {
         0.3,
       ));
     for (let b = 0; b < 6; b++) {
-      let m = (b * At) / 3 + 0.3;
+      const m = (b * At) / 3 + 0.3;
       t.add(
         "steel_galv",
         cylinderGeometry(0.017, 0.017, 0.014, 6),
@@ -885,14 +885,14 @@ function YA(i, e) {
           r: [0, 0, -1.2],
         }));
   }
-  let u = 16,
+  const u = 16,
     h = r - a,
     f = (2 * h) / u,
     p = 0.47,
     d = [];
   for (let y = 0; y <= u; y++)
     (d.push([p - 0.017, -h + y * f]), y < u && d.push([p, -h + (y + 0.5) * f]));
-  let v = t.seed * 0.7;
+  const v = t.seed * 0.7;
   (t.add(
     "rubber",
     us(d, 20),
@@ -902,7 +902,7 @@ function YA(i, e) {
     (y, b, m) => 0.7 + 0.5 * gn(Math.atan2(b, y) * 2 + v, m * 30),
   ),
     t.pop());
-  let g = 0.2,
+  const g = 0.2,
     x = [];
   for (let y = 1.9; y >= -0.25; y -= 0.36)
     x.push([
@@ -926,7 +926,7 @@ function YA(i, e) {
       null,
       0.9,
     ));
-  for (let y of [r - a / 2, -(r - a / 2)])
+  for (const y of [r - a / 2, -(r - a / 2)])
     (t.add(
       "wood_pallet",
       Mo(
@@ -967,7 +967,7 @@ function YA(i, e) {
 }
 
 function tv(i, e, t, n = 20) {
-  let s = i - t,
+  const s = i - t,
     o = Math.min(0.011, s * 0.08),
     r = [
       [t, e * 0.18],
@@ -997,12 +997,12 @@ function tv(i, e, t, n = 20) {
     u = [0];
   for (let v = 1; v < c; v++)
     u.push(u[v - 1] + Math.hypot(r[v][0] - r[v - 1][0], r[v][1] - r[v - 1][1]));
-  let h = (u[8] + u[9]) / 2,
+  const h = (u[8] + u[9]) / 2,
     f = h - u[4],
     p = u[4] - u[0],
     d = Math.max(1, Math.round((2 * At * i) / 0.5)) * 0.5;
   for (let v = 0; v < c; v++) {
-    let g = v >= c - 2 ? -(f + p) : u[v] - h,
+    const g = v >= c - 2 ? -(f + p) : u[v] - h,
       x = Math.abs(g),
       y =
         Math.sign(g) *
@@ -1015,11 +1015,11 @@ function tv(i, e, t, n = 20) {
 }
 
 function $A(i, e) {
-  let t = new Kn(i, "tire_stack", e.seed || 0),
+  const t = new Kn(i, "tire_stack", e.seed || 0),
     n = t.rng,
     s = zi(e.count | 0 || 4, 1, 5);
   for (let o = 0; o < s; o++) {
-    let r = tv(0.39, 0.25, 0.215, s > 4 ? 16 : 20),
+    const r = tv(0.39, 0.25, 0.215, s > 4 ? 16 : 20),
       a = {
         p: [
           o ? n.range(-0.022, 0.022) : 0,
@@ -1031,7 +1031,7 @@ function $A(i, e) {
       l = n.range(0.75, 1),
       c = o * 3.1;
     t.add("tire", r, a, (u, h, f) => {
-      let p = Math.hypot(u - a.p[0], f - a.p[2]);
+      const p = Math.hypot(u - a.p[0], f - a.p[2]);
       return (
         l * (p < 0.23 ? 0.5 : 0.8 + 0.2 * gn(Math.atan2(f, u) * 3 + c, p * 30))
       );
@@ -1043,7 +1043,7 @@ function $A(i, e) {
 }
 
 function ZA(i, e, t) {
-  let n = new Kn(i, "jerry_can", t),
+  const n = new Kn(i, "jerry_can", t),
     [s, o] = Ja(e.color, "olive"),
     r = eo(0.336, 0.36, 0.156, 0.022, 3, 3, 3, "bottom"),
     a = (x, y) => (y > 0.3 && x > 0.04 ? y - (x - 0.04) * 0.5 : y);
@@ -1075,15 +1075,15 @@ function ZA(i, e, t) {
       null,
       typeof o == "number" ? 0.8 : o.map((x) => x * 0.8),
     ));
-  let l = 0.24,
+  const l = 0.24,
     c = 0.2,
     u = -0.025,
     h = 0.165,
     f = Math.hypot(l, c) - 0.02,
     p = Math.atan2(c, l);
-  for (let x of [1, -1]) {
-    let y = x * 0.079;
-    for (let b of [1, -1])
+  for (const x of [1, -1]) {
+    const y = x * 0.079;
+    for (const b of [1, -1])
       n.add(
         s,
         Ge(l, 0.016, 0.007, 0.003),
@@ -1092,7 +1092,7 @@ function ZA(i, e, t) {
         },
         o,
       );
-    for (let b of [1, -1])
+    for (const b of [1, -1])
       n.add(
         s,
         Ge(0.016, c, 0.007, 0.003),
@@ -1101,7 +1101,7 @@ function ZA(i, e, t) {
         },
         o,
       );
-    for (let b of [1, -1])
+    for (const b of [1, -1])
       n.add(
         s,
         Ge(f, 0.018, 0.008, 0.003),
@@ -1112,7 +1112,7 @@ function ZA(i, e, t) {
         o,
       );
   }
-  for (let x of [-0.042, 0, 0.042])
+  for (const x of [-0.042, 0, 0.042])
     n.add(
       s,
       tubeGeometry(
@@ -1132,7 +1132,7 @@ function ZA(i, e, t) {
       null,
       o,
     );
-  let d = [0.1, 0.33, 0],
+  const d = [0.1, 0.33, 0],
     v = [0.42, 0.9, 0],
     g = (x) => [d[0] + v[0] * x, d[1] + v[1] * x, 0];
   return (
@@ -1159,7 +1159,7 @@ function ZA(i, e, t) {
 }
 
 function jA(i, e, t) {
-  let n = new Kn(i, "traffic_cone", t),
+  const n = new Kn(i, "traffic_cone", t),
     s = n.rng,
     o = t * 4.1;
   e.lying &&
@@ -1170,10 +1170,10 @@ function jA(i, e, t) {
     n.push({
       r: [0, 0, -tt + 0.16],
     }));
-  let r = (h) => 0.128 + ((0.031 - 0.128) * (h - 0.05)) / (0.685 - 0.05);
+  const r = (h) => 0.128 + ((0.031 - 0.128) * (h - 0.05)) / (0.685 - 0.05);
   n.add("rubber", Ge(0.36, 0.03, 0.36, 0.008, "bottom"), null, 0.9);
-  let a = (h, f, p) => {
-      let d = gn(Math.atan2(p, h) * 3 + o, f * 14);
+  const a = (h, f, p) => {
+      const d = gn(Math.atan2(p, h) * 3 + o, f * 14);
       return d > 0.68 ? 0.45 : 0.85 + 0.15 * d;
     },
     l = (h, f, p = [], d = []) => us([...p, [r(h), h], [r(f), f], ...d], 16),
@@ -1225,12 +1225,12 @@ function jA(i, e, t) {
 }
 
 function JA(i, e) {
-  let t = new Kn(i, "gas_cylinders", e.seed || 0),
+  const t = new Kn(i, "gas_cylinders", e.seed || 0),
     n = t.rng,
     s = 12,
     o = () => n.range(0.6, 0.9);
   t.add("diamond_plate", Ge(0.9, 0.016, 0.5, 0.004, "bottom"), null, 0.8);
-  for (let u of [-0.43, 0.43])
+  for (const u of [-0.43, 0.43])
     (t.add(
       "steel_dark",
       Ge(0.04, 1.14, 0.04, 0.005),
@@ -1272,7 +1272,7 @@ function JA(i, e) {
         },
         0.8,
       ));
-  for (let u of [0.45, 1.06])
+  for (const u of [0.45, 1.06])
     t.add(
       "steel_dark",
       Ge(0.9, 0.04, 0.036, 0.005),
@@ -1293,7 +1293,7 @@ function JA(i, e) {
       p: [0, 0.76, -0.2475],
       r: [0, At, 0],
     }));
-  let r = [
+  const r = [
       ["paint_red", 1],
       ["paint_white", 1],
       ["paint_blue", 1],
@@ -1307,7 +1307,7 @@ function JA(i, e) {
       ["paint_blue", 0.8],
     ];
   for (let u = 0; u < 3; u++) {
-    let h = (u - 1) * 0.272,
+    const h = (u - 1) * 0.272,
       f = 1 - n.range(0, 0.05),
       p = 0.115,
       d = r[(t.seed + u * 2) % r.length],
@@ -1337,7 +1337,7 @@ function JA(i, e) {
         ),
         null,
         (y, b, m) => {
-          let A = gn(Math.atan2(m, y) * 3 + g, b * 5),
+          const A = gn(Math.atan2(m, y) * 3 + g, b * 5),
             _ = A > 0.7 ? 0.55 : 1,
             M = typeof v[1] == "number" ? [v[1], v[1], v[1]] : v[1];
           return [
@@ -1383,7 +1383,7 @@ function JA(i, e) {
         null,
         0.8,
       ));
-    for (let y of [0, At])
+    for (const y of [0, At])
       t.add(
         "polymer_black",
         cylinderGeometry(0.016, 0.016, 0.004, 6),
@@ -1421,18 +1421,18 @@ function JA(i, e) {
       ),
       t.pop());
   }
-  let l = 19,
+  const l = 19,
     c = (u) => {
       let h = 0.215;
       for (let f = -1; f <= 1; f++) {
-        let p = u - f * 0.272;
+        const p = u - f * 0.272;
         Math.abs(p) < 0.115 &&
           (h = Math.max(h, 0.015 + Math.sqrt(0.123 * 0.123 - p * p) + 0));
       }
       return Math.max(h, 0.1);
     };
   for (let u = 0; u < l; u++) {
-    let h = u / (l - 1),
+    const h = u / (l - 1),
       f = -0.425 + 0.85 * h,
       p = Math.max(c(f), c(f - 0.03), c(f + 0.03)) + 0.004,
       d = 1.05 - 0.035 * Math.sin(At * ((h * 3) % 1)) - 0.01;
@@ -1451,17 +1451,17 @@ function JA(i, e) {
 }
 
 function KA(i, e) {
-  let t = new Kn(i, "pipe_stack", e.seed || 0),
+  const t = new Kn(i, "pipe_stack", e.seed || 0),
     n = t.rng,
     s = 0.1365,
     o = 0.012,
     r = 0.08,
     a = 14,
     l = (h = 1) => {
-      let f = n.range(0.6, 0.95) * h;
+      const f = n.range(0.6, 0.95) * h;
       return [f, f * 0.95, f * 0.86];
     };
-  for (let h of [-2.2, 0, 2.2]) {
+  for (const h of [-2.2, 0, 2.2]) {
     t.add(
       "wood_dark",
       Ge(0.11, r, 1.2, 0.008),
@@ -1471,7 +1471,7 @@ function KA(i, e) {
       },
       l(),
     );
-    for (let f of [1, -1])
+    for (const f of [1, -1])
       t.add(
         "wood_pallet",
         Mo(
@@ -1498,11 +1498,11 @@ function KA(i, e) {
         l(0.9),
       );
   }
-  let c = [4, 3, 2],
+  const c = [4, 3, 2],
     u = 2 * s * Math.sin(At / 3);
   c.forEach((h, f) => {
     for (let p = 0; p < h; p++) {
-      let d = (p - (h - 1) / 2) * 2 * s,
+      const d = (p - (h - 1) / 2) * 2 * s,
         v = r + s + f * u,
         g = n.range(5.78, 5.92),
         x = n.range(-3, 3 - g) * 0.999 + 0,
@@ -1512,12 +1512,12 @@ function KA(i, e) {
         A = n.range(0.75, 1),
         _ = new THREE.CylinderGeometry(s, s, g, a, 4, !0);
       {
-        let w = _.attributes.uv,
+        const w = _.attributes.uv,
           S = _.attributes.position;
         for (let z = 0; z < w.count; z++)
           w.setXY(z, w.getX(z) * 2 * At * s, S.getY(z));
       }
-      let M = {
+      const M = {
         p: [y, v, d],
         r: [n() * 6, 0, tt],
       };
@@ -1527,7 +1527,7 @@ function KA(i, e) {
         M,
         (w, S, z) => A * (0.75 + 0.35 * gn(w * 1.3 + m, z * 9, S * 9)),
       );
-      let E = M1(cylinderGeometry(s - o, s - o, g - 0.002, a, !0));
+      const E = M1(cylinderGeometry(s - o, s - o, g - 0.002, a, !0));
       t.add(
         "steel_rust",
         E,
@@ -1541,7 +1541,7 @@ function KA(i, e) {
               Math.abs(w - y) + Math.abs(y),
             ),
       );
-      for (let w of [1, -1])
+      for (const w of [1, -1])
         t.add(
           b,
           us(
@@ -1564,8 +1564,8 @@ function KA(i, e) {
         );
     }
   });
-  for (let h of [-1.35, 1.5]) {
-    let p = 2 * s,
+  for (const h of [-1.35, 1.5]) {
+    const p = 2 * s,
       d = r + s + 2 * u + s + 0.004,
       v = [],
       g = [
@@ -1579,7 +1579,7 @@ function KA(i, e) {
         [-1.5 * p, r - 0.004],
         [-(1.5 * p + s + 0.004), r + s],
       ];
-    for (let x of g) v.push([h, x[1], x[0]]);
+    for (const x of g) v.push([h, x[1], x[0]]);
     (t.add("steel_dark", vr(v, [0.016, 0, 0]), null, 0.7),
       t.add(
         "steel_galv",
@@ -1611,13 +1611,13 @@ function KA(i, e) {
 
 function registerDetailedProps(i) {
   (i("barrel", (e, t = {}) => {
-    let n = Math.abs(t.seed | 0) % 4;
+    const n = Math.abs(t.seed | 0) % 4;
     return wf(`barrel|${t.color}|${!!t.lying}|${!!t.open}|${n}`, () =>
       HA(e, t, n),
     );
   }),
     i("pallet", (e, t = {}) => {
-      let n = Math.abs(t.seed | 0) % 4;
+      const n = Math.abs(t.seed | 0) % 4;
       return wf(`pallet|${!!t.broken}|${n}`, () => VA(e, t, n));
     }),
     i("pallet_stack", (e, t = {}) => WA(e, t)),
@@ -1627,11 +1627,11 @@ function registerDetailedProps(i) {
     i("cable_reel", (e, t = {}) => YA(e, t)),
     i("tire_stack", (e, t = {}) => $A(e, t)),
     i("jerry_can", (e, t = {}) => {
-      let n = Math.abs(t.seed | 0) % 2;
+      const n = Math.abs(t.seed | 0) % 2;
       return wf(`jerry|${t.color}|${n}`, () => ZA(e, t, n));
     }),
     i("traffic_cone", (e, t = {}) => {
-      let n = Math.abs(t.seed | 0) % 3;
+      const n = Math.abs(t.seed | 0) % 3;
       return wf(`cone|${!!t.lying}|${n}`, () => jA(e, t, n));
     }),
     i("gas_cylinders", (e, t = {}) => JA(e, t)),

@@ -4,9 +4,9 @@ import {
   MeshStandardMaterial,
 } from "../vendor/three-r180.js";
 
-var noop = () => {};
+const noop = () => {};
 
-var FALLBACKS = {
+const FALLBACKS = {
   ground: () => ({
     stub: !0,
     update: noop,
@@ -38,7 +38,7 @@ var FALLBACKS = {
     }),
   }),
   audio: () => {
-    let i = {
+    const i = {
       setPos: noop,
       setGain: noop,
       setPitch: noop,
@@ -88,7 +88,7 @@ var FALLBACKS = {
     hitmarker: noop,
   }),
   mats: () => {
-    let i = new Map();
+    const i = new Map();
     return {
       stub: !0,
       get: (t) => (

@@ -2,12 +2,12 @@ import { Kb, Qb, ao, em, ml } from "./synthesis.js";
 import { Go, i_, s_ } from "./library.js";
 
 function o_(i, e, t) {
-  let n = Array.isArray(e) ? e : [e];
-  if (!i.loop) for (let r of n) em(r, t, i.ir ? 0 : 3e-4, i.ir ? 0.05 : 0.012);
+  const n = Array.isArray(e) ? e : [e];
+  if (!i.loop) for (const r of n) em(r, t, i.ir ? 0 : 3e-4, i.ir ? 0.05 : 0.012);
   let s = 0;
-  for (let r of n) s = Math.max(s, Qb(r));
-  let o = s > 0 ? i.peak / s : 1;
-  for (let r of n) ml(r, o);
+  for (const r of n) s = Math.max(s, Qb(r));
+  const o = s > 0 ? i.peak / s : 1;
+  for (const r of n) ml(r, o);
   return {
     sr: t,
     ch: n,
@@ -16,7 +16,7 @@ function o_(i, e, t) {
 }
 
 function r_(i, e = 0, t) {
-  let n = Go[i];
+  const n = Go[i];
   if (!n) return null;
   let s = t || n.sr,
     o = e % n.n,
@@ -32,7 +32,7 @@ function r_(i, e = 0, t) {
 }
 
 function a_(i, e = 0, t) {
-  let n = Go[i];
+  const n = Go[i];
   if (!n) return null;
   let s = t || n.sr,
     o = e % n.n,
@@ -42,7 +42,7 @@ function a_(i, e = 0, t) {
     step() {
       if (a) return a;
       if (s_(r)) {
-        let l = r.next();
+        const l = r.next();
         if (!l.done) return null;
         r = l.value;
       }
@@ -51,14 +51,14 @@ function a_(i, e = 0, t) {
   };
 }
 
-var pi = (i, e, t) => Math.min(t, Math.max(e, i));
+const pi = (i, e, t) => Math.min(t, Math.max(e, i));
 
-var Pv = (i, e, t) => {
-  let n = pi((t - i) / (e - i), 0, 1);
+const Pv = (i, e, t) => {
+  const n = pi((t - i) / (e - i), 0, 1);
   return n * n * (3 - 2 * n);
 };
 
-var l_ = {
+const l_ = {
   metal: "impact_metal",
   concrete: "impact_concrete",
   wood: "impact_wood",
@@ -68,7 +68,7 @@ var l_ = {
   rubber: "impact_wood",
 };
 
-var Iv = {
+const Iv = {
   metal: "step_metal",
   water: "step_water",
   concrete: "step_concrete",
@@ -78,7 +78,7 @@ var Iv = {
   rubber: "step_concrete",
 };
 
-var tC = new Set([
+const tC = new Set([
   "thunder",
   "foghorn",
   "objective",
@@ -94,7 +94,7 @@ var tC = new Set([
   "ear_ring",
 ]);
 
-var nC = [
+const nC = [
   "ir_outdoor",
   "ir_shed",
   "rain",
@@ -147,7 +147,7 @@ var nC = [
   "container_bang",
 ];
 
-var tm = [
+const tm = [
   "music_drone",
   "music_ost",
   "music_perc",
@@ -156,7 +156,7 @@ var tm = [
 ];
 
 function iC() {
-  let i = () => {},
+  const i = () => {},
     e = {
       setPos: i,
       setGain: i,
@@ -209,14 +209,14 @@ function u_(i, e, t) {
     c = 0,
     u = 0;
   function h(te, he) {
-    let pe = e.createBuffer(he.ch.length, he.ch[0].length, he.sr);
+    const pe = e.createBuffer(he.ch.length, he.ch[0].length, he.sr);
     for (let ye = 0; ye < he.ch.length; ye++)
       pe.getChannelData(ye).set(he.ch[ye]);
     (r.set(te, pe), c++);
-    let ge = a.get(te);
+    const ge = a.get(te);
     if (ge) {
       a.delete(te);
-      for (let ye of ge)
+      for (const ye of ge)
         try {
           ye(pe);
         } catch (Le) {
@@ -225,16 +225,16 @@ function u_(i, e, t) {
     }
     return pe;
   }
-  let f = (te) => (Go[te].ir ? e.sampleRate : void 0);
+  const f = (te) => (Go[te].ir ? e.sampleRate : void 0);
   function p(te, he) {
-    let pe = performance.now(),
+    const pe = performance.now(),
       ge = h(te + "#" + he, r_(te, he, f(te)));
     return ((l += performance.now() - pe), ge);
   }
-  let d = [],
+  const d = [],
     v = new Set();
-  for (let te of [...nC, ...Object.keys(Go)]) {
-    let he = Go[te];
+  for (const te of [...nC, ...Object.keys(Go)]) {
+    const he = Go[te];
     if (!(!he || v.has(te))) {
       v.add(te);
       for (let pe = 0; pe < he.n; pe++)
@@ -255,9 +255,9 @@ function u_(i, e, t) {
       g = te;
     });
   function y() {
-    let te = performance.now();
+    const te = performance.now();
     for (; d.length;) {
-      let he = d[0];
+      const he = d[0];
       if (r.has(he.k)) {
         d.shift();
         continue;
@@ -280,21 +280,21 @@ function u_(i, e, t) {
   }
   t ? g() : setTimeout(y, 120);
   function b(te, he, pe) {
-    let ge = te + "#" + he,
+    const ge = te + "#" + he,
       ye = r.get(ge);
     if (ye) {
       pe(ye);
       return;
     }
     (a.has(ge) || a.set(ge, []), a.get(ge).push(pe));
-    let Le = d.findIndex((ke) => ke.k === ge);
+    const Le = d.findIndex((ke) => ke.k === ge);
     if (Le > 0 && !d[Le].steps) {
-      let [ke] = d.splice(Le, 1);
+      const [ke] = d.splice(Le, 1);
       d.splice(d[0] && d[0].steps ? 1 : 0, 0, ke);
     }
   }
-  let m = (te) => {
-      let he = e.createGain();
+  const m = (te) => {
+      const he = e.createGain();
       return ((he.gain.value = te), he);
     },
     A = m(1),
@@ -308,9 +308,9 @@ function u_(i, e, t) {
     (_.attack.value = 0.002),
     (_.release.value = 0.14));
   {
-    let he = new Float32Array(2049);
+    const he = new Float32Array(2049);
     for (let pe = 0; pe < 2049; pe++) {
-      let ge = ((pe / 2048) * 2 - 1) * 2,
+      const ge = ((pe / 2048) * 2 - 1) * 2,
         ye = Math.abs(ge);
       he[pe] =
         Math.sign(ge) *
@@ -326,11 +326,11 @@ function u_(i, e, t) {
     M.connect(E),
     E.connect(w),
     w.connect(e.destination));
-  let S = e.createBiquadFilter();
+  const S = e.createBiquadFilter();
   ((S.type = "lowpass"), (S.frequency.value = 2e4), (S.Q.value = 0.5));
-  let z = m(1);
+  const z = m(1);
   (S.connect(z), z.connect(A));
-  let H = {
+  const H = {
     world: m(1),
     near: m(0.95),
     amb: m(0.55),
@@ -338,9 +338,9 @@ function u_(i, e, t) {
     music: m(0.62),
   };
   (H.world.connect(S), H.near.connect(S), H.amb.connect(S), H.dry.connect(A));
-  let O = m(1);
+  const O = m(1);
   (H.music.connect(O), O.connect(A));
-  let q = m(1),
+  const q = m(1),
     U = m(1),
     T = m(0),
     D = e.createConvolver(),
@@ -378,7 +378,7 @@ function u_(i, e, t) {
       : te.setPosition(he, pe, ge);
   }
   function F(te) {
-    let he = e.createPanner();
+    const he = e.createPanner();
     return (
       (he.panningModel = te ? "HRTF" : "equalpower"),
       (he.distanceModel = "inverse"),
@@ -389,14 +389,14 @@ function u_(i, e, t) {
       he
     );
   }
-  let X = {
+  const X = {
     world: [],
     near: [],
     dry: [],
     music: [],
   };
   function ne(te, he) {
-    let pe = {
+    const pe = {
       g: m(0),
       pan: null,
       src: null,
@@ -452,7 +452,7 @@ function u_(i, e, t) {
       ke = null,
       Ue = null;
     for (let ct = 0; ct < te.length; ct++) {
-      let De = te[ct];
+      const De = te[ct];
       if (De.end <= ge) {
         ye || (ye = De);
         continue;
@@ -474,7 +474,7 @@ function u_(i, e, t) {
         (te === "impact_concrete"
           ? (te = l_[he.surface] || te)
           : te === "step_concrete" && (te = Iv[he.surface] || te)));
-    let pe = Go[te];
+    const pe = Go[te];
     if (!pe || pe.loop || pe.ir || !o()) return !1;
     let ge = he.variant;
     ge == null
@@ -484,7 +484,7 @@ function u_(i, e, t) {
     let ye = r.get(te + "#" + ge);
     if (!ye) {
       if (tC.has(te)) {
-        let Ht = e.currentTime;
+        const Ht = e.currentTime;
         return (
           b(te, ge, () => {
             e.currentTime - Ht < 2.5 &&
@@ -500,7 +500,7 @@ function u_(i, e, t) {
       }
       ye = p(te, ge);
     }
-    let Le = e.currentTime,
+    const Le = e.currentTime,
       ke = he.pos,
       Ue = !!ke && pe.bus === "world",
       ct = Ue ? X.world : X[pe.bus === "world" ? "near" : pe.bus],
@@ -515,7 +515,7 @@ function u_(i, e, t) {
       } catch {}
       it = Math.max(it, Le + 0.025);
     }
-    let Ot = he.jitter != null ? he.jitter : 0.035,
+    const Ot = he.jitter != null ? he.jitter : 0.035,
       xn = pi((he.pitch || 1) * (1 + (s() * 2 - 1) * Ot), 0.25, 4);
     if (
       (gt.setValueAtTime(
@@ -524,7 +524,7 @@ function u_(i, e, t) {
       ),
       Ue)
     ) {
-      let Ht = Array.isArray(ke)
+      const Ht = Array.isArray(ke)
         ? {
             x: ke[0],
             y: ke[1],
@@ -536,7 +536,7 @@ function u_(i, e, t) {
         (De.pan.rolloffFactor =
           he.roll != null ? he.roll : pe.roll != null ? pe.roll : 0.6));
     }
-    let $t = e.createBufferSource();
+    const $t = e.createBufferSource();
     return (
       ($t.buffer = ye),
       ($t.playbackRate.value = xn),
@@ -568,9 +568,9 @@ function u_(i, e, t) {
     };
   function Be(te, he) {
     he = he || {};
-    let pe = Go[te];
+    const pe = Go[te];
     if (!pe || !pe.loop) return Ie;
-    let ge = (te === "gull_rotor" || te === "hound_servo") && !he._auto;
+    const ge = (te === "gull_rotor" || te === "hound_servo") && !he._auto;
     ge &&
       !he.hrtf &&
       (he = Object.assign(
@@ -624,7 +624,7 @@ function u_(i, e, t) {
       (ye.stop = (ke) => {
         if (!ye.alive) return;
         ((ye.alive = !1), We.delete(ye), Ne.delete(ye));
-        let Ue = ke ?? 0.18,
+        const Ue = ke ?? 0.18,
           ct = e.currentTime;
         try {
           (ye.g.gain.setValueAtTime(ye.gC, ct),
@@ -645,7 +645,7 @@ function u_(i, e, t) {
       he.pos && ye.setPos(he.pos),
       b(te, 0, (ke) => {
         if (!ye.alive) return;
-        let Ue = e.createBufferSource();
+        const Ue = e.createBufferSource();
         ((Ue.buffer = ke),
           (Ue.loop = !0),
           (Ue.playbackRate.value = ye.pC),
@@ -657,20 +657,20 @@ function u_(i, e, t) {
       ge && (Ne.add(ye), !xe))
     ) {
       xe = !0;
-      for (let ke of [...pn.keys()]) Rs(ke);
+      for (const ke of [...pn.keys()]) Rs(ke);
     }
     return ye;
   }
-  let Xe = {
+  const Xe = {
     on: !1,
     layers: {},
   };
   function Me() {
     if (Xe.on || !o()) return;
-    for (let he of tm) if (!r.has(he + "#0")) return;
-    let te = e.currentTime + 0.08;
-    for (let he of tm) {
-      let pe = m(0),
+    for (const he of tm) if (!r.has(he + "#0")) return;
+    const te = e.currentTime + 0.08;
+    for (const he of tm) {
+      const pe = m(0),
         ge = e.createBufferSource();
       ((ge.buffer = r.get(he + "#0")),
         (ge.loop = !0),
@@ -735,10 +735,10 @@ function u_(i, e, t) {
       bang: 20 + s() * 25,
     };
   function Os(te, he) {
-    let pe = 1 - 0.7 * P;
+    const pe = 1 - 0.7 * P;
     if ((bt.fog -= te) <= 0) {
       bt.fog = 40 + s() * 30;
-      let ge = re.z + (s() * 2 - 1) * 250;
+      const ge = re.z + (s() * 2 - 1) * 250;
       ze("foghorn", {
         pos: [re.x + 320, 8, ge],
         ref: 400,
@@ -749,7 +749,7 @@ function u_(i, e, t) {
     }
     if ((bt.gull -= te) <= 0) {
       bt.gull = 9 + s() * 16;
-      let ge = s() * 6.283,
+      const ge = s() * 6.283,
         ye = 35 + s() * 50;
       ze("gull_cry", {
         pos: [
@@ -776,7 +776,7 @@ function u_(i, e, t) {
       (bt.bang -= te) <= 0)
     ) {
       bt.bang = 28 + s() * 34;
-      let ge = 1.6 + s() * 3.2;
+      const ge = 1.6 + s() * 3.2;
       ze("container_bang", {
         pos: [re.x + Math.cos(ge) * 150, 4, re.z + Math.sin(ge) * 150],
         ref: 150,
@@ -804,14 +804,14 @@ function u_(i, e, t) {
       });
   }
   function Rs(te) {
-    let he = pn.get(te);
+    const he = pn.get(te);
     he && (he.h && he.h.stop(0.12), pn.delete(te));
   }
-  let Un = [];
+  const Un = [];
   function zo(te) {
     if (((Ti -= te), Ti <= 0 && xe)) {
       ((Ti = 0.25), (Un.length = 0));
-      for (let he of Ne)
+      for (const he of Ne)
         ((he.d = Math.hypot(he.px - re.x, he.py - re.y, he.pz - re.z)),
           Un.push(he));
       Un.sort((he, pe) => he.d - pe.d);
@@ -820,26 +820,26 @@ function u_(i, e, t) {
     }
     if (Ti <= 0) {
       Ti = 0.25;
-      let he = i.enemies && i.enemies.list;
+      const he = i.enemies && i.enemies.list;
       if (Array.isArray(he))
         for (let pe = 0; pe < he.length; pe++) {
-          let ge = he[pe];
+          const ge = he[pe];
           ge && ge.alive !== !1 && !pn.has(ge) && ho(ge);
         }
       Un.length = 0;
-      for (let [pe, ge] of pn) {
+      for (const [pe, ge] of pn) {
         if (pe.alive === !1 || (Array.isArray(he) && he.indexOf(pe) < 0)) {
           Rs(pe);
           continue;
         }
-        let ye = pe.pos;
+        const ye = pe.pos;
         ye &&
           ((ge.d = Math.hypot(ye.x - re.x, ye.y - re.y, ye.z - re.z)),
           Un.push(ge));
       }
       Un.sort((pe, ge) => pe.d - ge.d);
       for (let pe = 0; pe < Un.length; pe++) {
-        let ge = Un[pe],
+        const ge = Un[pe],
           ye = pe < 6 && ge.d < 90;
         ye && !ge.h
           ? (ge.h = Be(ge.type === "gull" ? "gull_rotor" : "hound_servo", {
@@ -852,11 +852,11 @@ function u_(i, e, t) {
           : !ye && ge.h && (ge.h.stop(0.25), (ge.h = null));
       }
     }
-    for (let [he, pe] of pn) {
-      let ge = he.pos;
+    for (const [he, pe] of pn) {
+      const ge = he.pos;
       if (ge) {
         if (te > 0) {
-          let ye = Math.hypot(ge.x - pe.lx, ge.y - pe.ly, ge.z - pe.lz) / te;
+          const ye = Math.hypot(ge.x - pe.lx, ge.y - pe.ly, ge.z - pe.lz) / te;
           pe.sp += (Math.min(ye, 30) - pe.sp) * Math.min(1, te * 5);
         }
         if (((pe.lx = ge.x), (pe.ly = ge.y), (pe.lz = ge.z), !!pe.h))
@@ -864,7 +864,7 @@ function u_(i, e, t) {
             (pe.h.setGain(1),
               pe.h.setPitch(pe.tune * (0.94 + 0.3 * pi(pe.sp / 10, 0, 1))));
           else {
-            let ye = pi(pe.sp / 3, 0, 1);
+            const ye = pi(pe.sp / 3, 0, 1);
             (pe.h.setGain(0.3 + 0.5 * ye),
               pe.h.setPitch(pe.tune * (0.88 + 0.3 * ye)));
           }
@@ -873,9 +873,9 @@ function u_(i, e, t) {
   }
   let $i = [];
   function ya() {
-    for (let he of $i) he.h.stop(0.2);
+    for (const he of $i) he.h.stop(0.2);
     $i = [];
-    let te = i.level && i.level.objectives;
+    const te = i.level && i.level.objectives;
     Array.isArray(te) &&
       te.forEach((he, pe) => {
         he &&
@@ -904,7 +904,7 @@ function u_(i, e, t) {
         (he = $i.findIndex((pe) => pe.index === te.index)),
       he >= 0)
     ) {
-      let pe = $i[he];
+      const pe = $i[he];
       (pe.h.stop(0.08),
         $i.splice(he, 1),
         ze("relay_cut", {
@@ -916,9 +916,9 @@ function u_(i, e, t) {
         gain: 0.8,
       });
   }
-  let Hn = (te) => (te && typeof te.x == "number" ? te : null);
+  const Hn = (te) => (te && typeof te.x == "number" ? te : null);
   function fo(te) {
-    let he = P;
+    const he = P;
     (he < 0.95 &&
       ze("rifle_tail_out", {
         gain: te * (1 - he),
@@ -931,7 +931,7 @@ function u_(i, e, t) {
         }),
       (R = e.currentTime));
   }
-  let ln = (te, he) => {
+  const ln = (te, he) => {
     n &&
       n.on &&
       n.on(te, (pe) => {
@@ -949,7 +949,7 @@ function u_(i, e, t) {
         gain: 1,
         jitter: 0.012,
       }));
-    let te = e.currentTime;
+    const te = e.currentTime;
     ((le = te),
       te - R > 0.28 && fo(1),
       (J = Math.min(J, 0.55)),
@@ -980,7 +980,7 @@ function u_(i, e, t) {
       }),
     ),
     ln("shell:bounce", (te) => {
-      let he = e.currentTime;
+      const he = e.currentTime;
       he - ce < 0.04 ||
         ((ce = he),
         te.surface === "water"
@@ -996,10 +996,10 @@ function u_(i, e, t) {
             }));
     }),
     ln("impact", (te) => {
-      let he = e.currentTime;
+      const he = e.currentTime;
       if (he - se < 0.022) return;
       se = he;
-      let pe = Hn(te.point),
+      const pe = Hn(te.point),
         ge = te.surface;
       if (te.enemy) {
         ze("impact_enemy", {
@@ -1016,7 +1016,7 @@ function u_(i, e, t) {
         typeof te.dir.x == "number" &&
         he - Te > 0.09
       ) {
-        let ye = te.dir,
+        const ye = te.dir,
           Le = ye.x * ye.x + ye.y * ye.y + ye.z * ye.z || 1,
           ke =
             ((re.x - pe.x) * ye.x +
@@ -1024,7 +1024,7 @@ function u_(i, e, t) {
               (re.z - pe.z) * ye.z) /
             Le;
         if (ke < -1.5) {
-          let Ue = pe.x + ye.x * ke,
+          const Ue = pe.x + ye.x * ke,
             ct = pe.y + ye.y * ke,
             De = pe.z + ye.z * ke,
             it = Math.hypot(re.x - Ue, re.y - ct, re.z - De);
@@ -1079,7 +1079,7 @@ function u_(i, e, t) {
       }),
     ),
     ln("player:land", (te) => {
-      let he = pi(0.35 + (Math.abs(te.speed) || 4) / 10, 0.35, 1);
+      const he = pi(0.35 + (Math.abs(te.speed) || 4) / 10, 0.35, 1);
       (ze("land", {
         gain: he,
       }),
@@ -1090,7 +1090,7 @@ function u_(i, e, t) {
           }));
     }),
     ln("player:hit", (te) => {
-      let he = +te.amount || 10,
+      const he = +te.amount || 10,
         pe = e.currentTime;
       (ze("hurt", {
         gain: pi(0.5 + he / 40, 0.5, 1),
@@ -1118,10 +1118,10 @@ function u_(i, e, t) {
     ln("enemy:spawn", (te) => ho(te.enemy)),
     ln("enemy:alert", (te) => {
       Y = Math.max(Y, 0.6);
-      let he = e.currentTime;
+      const he = e.currentTime;
       if (he - ve < 0.12) return;
       ve = he;
-      let pe = te.enemy || {};
+      const pe = te.enemy || {};
       ze("alert", {
         pos: Hn(pe.pos) || Hn(te.pos),
         variant: pe.type === "hound" ? 1 : 0,
@@ -1129,7 +1129,7 @@ function u_(i, e, t) {
       });
     }),
     ln("enemy:fire", (te) => {
-      let he = te.type || (te.enemy && te.enemy.type),
+      const he = te.type || (te.enemy && te.enemy.type),
         pe = Hn(te.pos) || (te.enemy && Hn(te.enemy.pos));
       (ze(he === "hound" ? "hound_fire" : "gull_fire", {
         pos: pe,
@@ -1160,7 +1160,7 @@ function u_(i, e, t) {
         });
     }),
     ln("enemy:telegraph", (te) => {
-      let he = te.enemy || {},
+      const he = te.enemy || {},
         pe = te.type || he.type,
         ge = pi(+te.time || 0.55, 0.15, 1.5);
       (ze("telegraph", {
@@ -1173,7 +1173,7 @@ function u_(i, e, t) {
         (Y = Math.max(Y, 0.6)));
     }),
     ln("enemy:melee", (te) => {
-      let he = Hn(te.pos) || (te.enemy && Hn(te.enemy.pos));
+      const he = Hn(te.pos) || (te.enemy && Hn(te.enemy.pos));
       (ze("hound_step", {
         pos: he,
         gain: 1,
@@ -1189,7 +1189,7 @@ function u_(i, e, t) {
         }));
     }),
     ln("enemy:killed", (te) => {
-      let he = te.enemy,
+      const he = te.enemy,
         pe = te.type || (he && he.type),
         ge = Hn(te.pos) || (he && Hn(he.pos));
       (he && Rs(he),
@@ -1200,7 +1200,7 @@ function u_(i, e, t) {
         }));
     }),
     ln("explosion", (te) => {
-      let he = pi(+te.size || 1, 0.3, 3),
+      const he = pi(+te.size || 1, 0.3, 3),
         pe = Hn(te.pos);
       if (
         (ze("explosion", {
@@ -1211,7 +1211,7 @@ function u_(i, e, t) {
         }),
         pe)
       ) {
-        let ge = Math.hypot(pe.x - re.x, pe.y - re.y, pe.z - re.z);
+        const ge = Math.hypot(pe.x - re.x, pe.y - re.y, pe.z - re.z);
         Z = Math.max(Z, pi(1 - (ge - 5) / 10, 0, 0.8));
       }
       ((Y = Math.max(Y, 0.6)), (J = Math.min(J, 0.4)));
@@ -1231,8 +1231,8 @@ function u_(i, e, t) {
         jitter: 0,
       }),
     ));
-  let Zo = () => {
-    let te = e.currentTime;
+  const Zo = () => {
+    const te = e.currentTime;
     te - _e > 6 &&
       ((_e = te),
       ze("complete", {
@@ -1242,7 +1242,7 @@ function u_(i, e, t) {
   };
   (ln("extraction:reached", Zo),
     ln("thunder", (te) => {
-      let he = pi(te.intensity != null ? +te.intensity : 0.6, 0.1, 1);
+      const he = pi(te.intensity != null ? +te.intensity : 0.6, 0.1, 1);
       ze("thunder", {
         variant: he > 0.6 ? 1 : 0,
         delay: 0.5 + (1 - he) * 2 + s() * 0.6,
@@ -1253,10 +1253,10 @@ function u_(i, e, t) {
     ln("ui:click", () => ze("ui_click")),
     ln("ui:hover", () => ze("ui_hover")),
     ln("game:state", (te) => {
-      let he = ee;
+      const he = ee;
       if (((ee = te.state || ee), ee === "playing" && he !== "paused")) {
         ((Y = 0), (Z = 0), ya());
-        for (let pe of [...pn.keys()]) pe.alive === !1 && Rs(pe);
+        for (const pe of [...pn.keys()]) pe.alive === !1 && Rs(pe);
       }
       (ee === "complete" && Zo(),
         ee === "paused" ? (ue = !0) : he === "paused" && (ue = !1));
@@ -1264,17 +1264,17 @@ function u_(i, e, t) {
   function yr() {
     if ((($ = !0), e.state !== "running" && e.state !== "closed"))
       try {
-        let te = e.resume();
+        const te = e.resume();
         te && te.catch && te.catch(() => {});
       } catch {}
   }
   if (typeof window < "u" && !t) {
-    let te = () => {
+    const te = () => {
       if ((yr(), o()))
-        for (let he of ["pointerdown", "keydown", "touchend", "mousedown"])
+        for (const he of ["pointerdown", "keydown", "touchend", "mousedown"])
           window.removeEventListener(he, te, !0);
     };
-    for (let he of ["pointerdown", "keydown", "touchend", "mousedown"])
+    for (const he of ["pointerdown", "keydown", "touchend", "mousedown"])
       window.addEventListener(he, te, {
         capture: !0,
         passive: !0,
@@ -1287,10 +1287,10 @@ function u_(i, e, t) {
   }
   function lu(te) {
     te = Math.min(Math.max(+te || 0, 0), 0.25);
-    let he = i.camera,
+    const he = i.camera,
       pe = e.listener;
     if (he && he.matrixWorld) {
-      let De = he.matrixWorld.elements;
+      const De = he.matrixWorld.elements;
       ((re.x = De[12]),
         (re.y = De[13]),
         (re.z = De[14]),
@@ -1315,11 +1315,11 @@ function u_(i, e, t) {
                 De[6],
               ))));
     }
-    let ge = i.level && i.level.interiorBoxes;
+    const ge = i.level && i.level.interiorBoxes;
     if (Array.isArray(ge) && ge.length) {
       let De = 0;
       for (let it = 0; it < ge.length; it++) {
-        let gt = ge[it];
+        const gt = ge[it];
         if (
           gt &&
           gt.min &&
@@ -1337,7 +1337,7 @@ function u_(i, e, t) {
       }
       B = De;
     }
-    let ye = (De) => 1 - Math.exp(-te * De);
+    const ye = (De) => 1 - Math.exp(-te * De);
     if (
       ((P += (B - P) * ye(3)),
       (U.gain.value = 1 - 0.9 * P),
@@ -1346,9 +1346,9 @@ function u_(i, e, t) {
     )
       return;
     Me();
-    let Le = e.currentTime;
+    const Le = e.currentTime;
     le > R + 0.02 && Le - le > 0.1 && fo(0.9);
-    let ke = ee === "playing" || ee === "intro";
+    const ke = ee === "playing" || ee === "intro";
     ((fe +=
       ((ue ? 0 : ee === "title" ? 0.6 : ee === "dead" ? 0.7 : 1) - fe) *
       ye(1.2)),
@@ -1370,7 +1370,7 @@ function u_(i, e, t) {
         Os(te, ee === "title" ? 0.7 : 1),
       ue || zo(te),
       (Y = Math.max(0, Y - te * (pn.size ? 0.045 : 0.14))));
-    let ct =
+    const ct =
       ke || ue ? Math.max(V, Re.autoIntensity ? Math.max(0.15, Y) : 0) : 0;
     if (
       ((L += (ct - L) * ye(2)),
@@ -1378,14 +1378,14 @@ function u_(i, e, t) {
       (O.gain.value = J * (ue ? 0.45 : 1)),
       Xe.on)
     ) {
-      let De = we(L),
+      const De = we(L),
         it = ye(1 / 0.5);
       for (let gt = 0; gt < tm.length; gt++) {
-        let Ot = Xe.layers[tm[gt]];
+        const Ot = Xe.layers[tm[gt]];
         ((Ot.c += (De[gt] - Ot.c) * it), (Ot.g.gain.value = Ot.c));
       }
     }
-    for (let De of We)
+    for (const De of We)
       ((De.vC += (De.vT - De.vC) * ye(4)),
         (De.gC += (De.gT * De.vC - De.gC) * ye(De.rate)),
         (De.g.gain.value = De.gC),
@@ -1396,7 +1396,7 @@ function u_(i, e, t) {
   }
   async function de(te) {
     ((te = te || {}), await x);
-    let he = e.sampleRate,
+    const he = e.sampleRate,
       pe = te.seconds || 10,
       ge = new OfflineAudioContext(2, he * pe, he),
       ye = new Map(),
@@ -1405,7 +1405,7 @@ function u_(i, e, t) {
           (ye.has(Tt) || ye.set(Tt, []), ye.get(Tt).push(Ai));
         },
         emit(Tt, Ai) {
-          for (let sn of ye.get(Tt) || []) sn(Ai);
+          for (const sn of ye.get(Tt) || []) sn(Ai);
         },
       },
       ke = new Float32Array(16);
@@ -1497,7 +1497,7 @@ function u_(i, e, t) {
       gt = 0.02,
       Ot = 0,
       xn = (Tt) => {
-        let Ai = Tt * gt;
+        const Ai = Tt * gt;
         if (
           (Tt === 0 &&
             Le.emit("game:state", {
@@ -1511,7 +1511,7 @@ function u_(i, e, t) {
             }),
           Tt === 150)
         ) {
-          for (let sn of Ue)
+          for (const sn of Ue)
             (De.enemies.list.push(sn),
               Le.emit("enemy:spawn", {
                 enemy: sn,
@@ -1593,7 +1593,7 @@ function u_(i, e, t) {
         (xn(Tt), it.update(gt), Ot++, ge.resume());
       });
     (xn(0), it.update(gt));
-    let $t = performance.now(),
+    const $t = performance.now(),
       Ht = await ge.startRendering(),
       Je = performance.now() - $t,
       Pt = {
@@ -1612,10 +1612,10 @@ function u_(i, e, t) {
     for (let Tt = 0; Tt * Hs < Vt.length; Tt++) {
       let Ai = 0;
       for (let sn = Tt * Hs; sn < (Tt + 1) * Hs && sn < Vt.length; sn++) {
-        let os = Vt[sn],
+        const os = Vt[sn],
           rs = ss[sn];
         (!(Math.abs(os) < 1e9) || !(Math.abs(rs) < 1e9)) && Pt.nan++;
-        let Ni = Math.max(Math.abs(os), Math.abs(rs));
+        const Ni = Math.max(Math.abs(os), Math.abs(rs));
         (Ni > Pt.peak && (Pt.peak = Ni),
           Ni >= 0.999 && Pt.over++,
           (Ai += os * os + rs * rs));
@@ -1657,7 +1657,7 @@ function u_(i, e, t) {
       debug() {
         let te = 0,
           he = e.currentTime;
-        for (let pe in X) for (let ge of X[pe]) ge.end > he && te++;
+        for (const pe in X) for (const ge of X[pe]) ge.end > he && te++;
         return {
           state: e.state,
           sampleRate: e.sampleRate,

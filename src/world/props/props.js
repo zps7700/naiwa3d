@@ -3,7 +3,7 @@ import { Group, defineModuleExports } from "../../vendor/three-r180.js";
 import { boxGeometry, createMesh } from "../../core/geometry.js";
 import { PROP_BUILDERS, PROP_SIZES, registerProp } from "./registry.js";
 
-var propsShowcaseModule = {};
+const propsShowcaseModule = {};
 
 defineModuleExports(propsShowcaseModule, {
   PROP_SIZES: () => PROP_SIZES,
@@ -19,14 +19,14 @@ function createProps(context) {
     build(e, t = {}) {
       if (PROP_BUILDERS[e])
         try {
-          let o = PROP_BUILDERS[e](context, t);
+          const o = PROP_BUILDERS[e](context, t);
           if (o) return ((o.userData.prop = e), o);
         } catch (o) {
           console.error(`[props] builder "${e}" threw`, o);
         }
-      let n = PROP_SIZES[e] || [1, 1, 1, "concrete", "concrete"];
+      const n = PROP_SIZES[e] || [1, 1, 1, "concrete", "concrete"];
       PROP_SIZES[e] || console.warn(`[props] unknown prop "${e}"`);
-      let s = new Group();
+      const s = new Group();
       return (
         s.add(
           createMesh(
@@ -57,8 +57,8 @@ function showcaseProps(context) {
     n = 0,
     s = 0,
     o = 0;
-  for (let a of e) {
-    let l = context.props.build(a, {
+  for (const a of e) {
+    const l = context.props.build(a, {
         seed: 7,
         doors: a.startsWith("container") ? 0.6 : 0,
       }),
@@ -70,7 +70,7 @@ function showcaseProps(context) {
       (s = Math.max(s, c[2])),
       (o = Math.max(o, t)));
   }
-  let r = Math.min(o, 26) / 2;
+  const r = Math.min(o, 26) / 2;
   return {
     cam: [r - 4, 2.2, n + s + 6],
     target: [r, 1, n / 2],

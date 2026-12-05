@@ -24,7 +24,7 @@ import { createHealthBar, createNameTag } from "../ui/health-bar.js";
 import { WALKER_TUNING, createWalker } from "./walker.js";
 import { DRONE_TUNING, createDrone } from "./drone.js";
 
-var enemiesShowcaseModule = {};
+const enemiesShowcaseModule = {};
 
 defineModuleExports(enemiesShowcaseModule, {
   TUNE: () => ENEMY_TUNING,
@@ -51,38 +51,38 @@ var ENEMY_TUNING = {
   maxBolts: 32,
 };
 
-var BC = Math.cos(((ENEMY_TUNING.sightCone / 2) * Math.PI) / 180);
+const BC = Math.cos(((ENEMY_TUNING.sightCone / 2) * Math.PI) / 180);
 
-var oM = new Vector3();
+const oM = new Vector3();
 
-var pz = new Vector3();
+const pz = new Vector3();
 
-var Qv = new Vector3();
+const Qv = new Vector3();
 
-var rM = new Quaternion();
+const rM = new Quaternion();
 
-var aM = new Matrix4();
+const aM = new Matrix4();
 
-var lM = new Vector3(1, 1, 1);
+const lM = new Vector3(1, 1, 1);
 
-var OC = new Vector3(0, 0, 1);
+const OC = new Vector3(0, 0, 1);
 
-var mz = new Vector3(0, -1, 0);
+const mz = new Vector3(0, -1, 0);
 
-var cM = new Vector3();
+const cM = new Vector3();
 
-var uM = new Vector3();
+const uM = new Vector3();
 
 async function createEnemies(context) {
-  let e = createRandom(+((context.params && context.params.eseed) || 9001)),
+  const e = createRandom(+((context.params && context.params.eseed) || 9001)),
     t = [],
     n = [],
     s = new Group();
   ((s.name = "enemies"), context.scene.add(s));
-  let o = context.mats.emissive(16777215, 1),
+  const o = context.mats.emissive(16777215, 1),
     r = o && o.isMeshBasicMaterial ? o.clone() : new MeshBasicMaterial();
   (r.color.setRGB(1, 1, 1), (r.vertexColors = !0), (r.needsUpdate = !0));
-  let a = context.mats.emissive(16752704, 11),
+  const a = context.mats.emissive(16752704, 11),
     l =
       a && a.isMeshBasicMaterial
         ? a
@@ -191,8 +191,8 @@ async function createEnemies(context) {
       requestToken(T) {
         if (T.hasToken) return !0;
         let D = 0;
-        for (let Q of t) Q.alive && D++;
-        let C = D > 5 ? ENEMY_TUNING.maxTokensCrowd : ENEMY_TUNING.maxTokens,
+        for (const Q of t) Q.alive && D++;
+        const C = D > 5 ? ENEMY_TUNING.maxTokensCrowd : ENEMY_TUNING.maxTokens,
           G = h.t - h.tokenT,
           j = T.type === "gull" ? "hound" : "gull",
           N =
@@ -212,7 +212,7 @@ async function createEnemies(context) {
           ((T.hasToken = !1), (h.tokens = Math.max(0, h.tokens - 1)));
       },
       think(T, D, C) {
-        let G = context.player;
+        const G = context.player;
         if (T.passive || !G) {
           T.los = !1;
           return;
@@ -221,13 +221,13 @@ async function createEnemies(context) {
           T.senseT = 0.11 + e() * 0.08;
           let j = !1;
           if (G.alive !== !1) {
-            let N = G.eye || G.pos,
+            const N = G.eye || G.pos,
               Q = N.x - T.sensor.x,
               K = N.y - T.sensor.y,
               ie = N.z - T.sensor.z,
               F = Math.hypot(Q, K, ie);
             if (F < ENEMY_TUNING.sightRange) {
-              let X = Math.hypot(Q, ie) || 1e-4,
+              const X = Math.hypot(Q, ie) || 1e-4,
                 ne = (Q * T.fwd.x + ie * T.fwd.z) / X;
               (T.mode === "engage" || ne > BC || F < 3.5) &&
                 (j = context.physics.lineOfSight(T.sensor, N));
@@ -269,7 +269,7 @@ async function createEnemies(context) {
                   (T.home.z = T.pos.z))));
       },
       rally(T, D, C, G) {
-        for (let j of t)
+        for (const j of t)
           j === G ||
             !j.alive ||
             j.passive ||
@@ -280,7 +280,7 @@ async function createEnemies(context) {
             (j.modeT = 9 + e() * 4));
       },
       provoke(T) {
-        let D = context.player;
+        const D = context.player;
         !D ||
           T.passive ||
           !T.alive ||
@@ -309,7 +309,7 @@ async function createEnemies(context) {
       },
       addWreck(T) {
         for (n.push(T); n.length > ENEMY_TUNING.maxWrecks;) {
-          let D = n.shift();
+          const D = n.shift();
           D.active && (D.sink = 0.001);
         }
       },
@@ -338,7 +338,7 @@ async function createEnemies(context) {
     }),
     addRim = (T) => {
       if (!T || !T.mesh || T.rim) return;
-      let D = new SkinnedMesh(T.mesh.geometry, rimMat);
+      const D = new SkinnedMesh(T.mesh.geometry, rimMat);
       (D.bind(T.skeleton, T.mesh.bindMatrix),
         D.scale.setScalar(1.07),
         (D.castShadow = !1),
@@ -352,14 +352,14 @@ async function createEnemies(context) {
         (T.rim = D));
     };
   for (let T = 0; T < ENEMY_TUNING.poolGulls; T++) {
-    let D = createWalker(h, f, u, T);
+    const D = createWalker(h, f, u, T);
     (d.push(D), s.add(D.rig.group), addRim(D.rig));
   }
   for (let T = 0; T < ENEMY_TUNING.poolHounds; T++) {
-    let D = createDrone(h, p, luluMats, T);
+    const D = createDrone(h, p, luluMats, T);
     (v.push(D), s.add(D.rig.group));
   }
-  let g = [];
+  const g = [];
   for (let T = 0; T < ENEMY_TUNING.maxBolts; T++)
     g.push({
       on: !1,
@@ -369,9 +369,9 @@ async function createEnemies(context) {
       dir: new Vector3(),
       from: new Vector3(),
     });
-  let x = new CylinderGeometry(0.016, 0.03, 1, 6, 1);
+  const x = new CylinderGeometry(0.016, 0.03, 1, 6, 1);
   (x.rotateX(Math.PI / 2), x.translate(0, 0, -0.5));
-  let y = context.mats.emissive(16738858, 14),
+  const y = context.mats.emissive(16738858, 14),
     b =
       y && y.isMeshBasicMaterial
         ? y
@@ -385,7 +385,7 @@ async function createEnemies(context) {
     (m.count = 0),
     m.instanceMatrix.setUsage(DynamicDrawUsage),
     s.add(m));
-  let A = {
+  const A = {
     point: new Vector3(),
     normal: new Vector3(),
     dist: 0,
@@ -399,9 +399,9 @@ async function createEnemies(context) {
     let D = context.player,
       C = 0;
     for (let G = 0; G < g.length; G++) {
-      let j = g[G];
+      const j = g[G];
       if (!j.on) continue;
-      let N = ENEMY_TUNING.gull.boltSpeed * T;
+      const N = ENEMY_TUNING.gull.boltSpeed * T;
       j.life -= T;
       let Q = context.physics.raycast(j.pos, j.dir, N),
         K = Q ? Q.dist : N,
@@ -467,19 +467,19 @@ async function createEnemies(context) {
     let D = null,
       C = 3600,
       G = context.camera ? context.camera.position : null;
-    for (let N of t) {
+    for (const N of t) {
       if (N.type !== "gull" || !N.alive) continue;
-      let Q = G ? N.pos.distanceToSquared(G) : 0;
+      const Q = G ? N.pos.distanceToSquared(G) : 0;
       Q < C && ((C = Q), (D = N));
     }
     let j = 0;
     if (D) {
       if (((w -= T), w <= 0)) {
         w = 0.1;
-        let N = D.yaw + D.gy,
+        const N = D.yaw + D.gy,
           Q = Math.cos(D.gp);
         Qv.set(Math.sin(N) * Q, -Math.sin(D.gp), Math.cos(N) * Q).normalize();
-        let K = context.physics.raycast(D.sensor, Qv, 14);
+        const K = context.physics.raycast(D.sensor, Qv, 14);
         (S.copy(D.sensor).addScaledVector(Qv, (K ? K.dist : 8) - 0.6),
           (z = K ? 1 : 0.3));
       }
@@ -515,16 +515,16 @@ async function createEnemies(context) {
       list: t,
       TUNE: ENEMY_TUNING,
       spawn(T, D, C = {}) {
-        let G = T === "gull" ? d : T === "hound" ? v : null;
+        const G = T === "gull" ? d : T === "hound" ? v : null;
         if (!G) return null;
         let j = null;
-        for (let N of G)
+        for (const N of G)
           if (!N.active) {
             j = N;
             break;
           }
         if (!j && T === "hound" && n.length) {
-          let N = n[0];
+          const N = n[0];
           (h.retire(N), (j = N));
         }
         return j
@@ -540,9 +540,9 @@ async function createEnemies(context) {
       raycast(T, D, C = 300) {
         let G = null;
         for (let j = 0; j < t.length; j++) {
-          let N = t[j];
+          const N = t[j];
           if (!N.alive) continue;
-          let Q = N.pos.x - T.x,
+          const Q = N.pos.x - T.x,
             K = N.pos.y + (N.type === "hound" ? 0.6 : 0) - T.y,
             ie = N.pos.z - T.z,
             F = Q * D.x + K * D.y + ie * D.z;
@@ -563,18 +563,18 @@ async function createEnemies(context) {
       },
       aliveCount() {
         let T = 0;
-        for (let D of t) D.alive && T++;
+        for (const D of t) D.alive && T++;
         return T;
       },
       clear() {
-        for (let T of d) T.active && T._deactivate();
-        for (let T of v) T.active && T._deactivate();
+        for (const T of d) T.active && T._deactivate();
+        for (const T of v) T.active && T._deactivate();
         ((t.length = 0), (n.length = 0), (h.tokens = 0));
-        for (let T of g) T.on = !1;
+        for (const T of g) T.on = !1;
         ((m.count = 0), M && M.light && (M.light.intensity = 0));
       },
       alert(T, D = 40) {
-        for (let C of t)
+        for (const C of t)
           !C.alive ||
             C.passive ||
             C.mode === "engage" ||
@@ -592,9 +592,9 @@ async function createEnemies(context) {
       update(T) {
         if (T <= 0) return;
         (T > 0.05 && (T = 0.05), (h.t += T), (q -= T));
-        let D = context.player;
+        const D = context.player;
         if (D) {
-          let C = D.vel ? Math.hypot(D.vel.x, D.vel.z) : D.speed || 0;
+          const C = D.vel ? Math.hypot(D.vel.x, D.vel.z) : D.speed || 0;
           h.playerSpeed += (C - h.playerSpeed) * (1 - Math.exp(-6 * T));
         }
         // 视距裁剪：19 具 rig 每具都带一个同样面数的描边壳（13376×2 面），
@@ -627,7 +627,7 @@ async function createEnemies(context) {
         (_(T), H(T));
         // 血条跟人走；死亡或已回收的把条收起来
         for (let C = 0; C < t.length; C++) {
-          let N = t[C],
+          const N = t[C],
             b = barOf(N),
             max = (ENEMY_TUNING[N.type] && ENEMY_TUNING[N.type].hp) || 1;
           (b.bar.sprite.position.set(N.pos.x, N.pos.y + b.h, N.pos.z),
@@ -657,7 +657,7 @@ async function createEnemies(context) {
     context.events.on("weapon:fire", (T) => {
       if (q > 0) return;
       q = 0.3;
-      let D =
+      const D =
         (T && (T.origin || T.muzzle)) || (context.player && context.player.pos);
       D && U.alert(D, ENEMY_TUNING.hearRadius);
     }),
@@ -671,11 +671,11 @@ async function createEnemies(context) {
   );
 }
 
-var o0 = new Vector3();
+const o0 = new Vector3();
 
-var r0 = new Vector3();
+const r0 = new Vector3();
 
-var a0 = new Vector3();
+const a0 = new Vector3();
 
 function HC(i, e, t, n) {
   (o0.copy(e).sub(i), r0.copy(n).sub(t), a0.copy(i).sub(t));
@@ -687,10 +687,10 @@ function HC(i, e, t, n) {
   if (s <= 1e-9 && o <= 1e-9) return a0.dot(a0);
   if (s <= 1e-9) ((a = 0), (l = Math.min(1, Math.max(0, r / o))));
   else {
-    let f = o0.dot(a0);
+    const f = o0.dot(a0);
     if (o <= 1e-9) ((l = 0), (a = Math.min(1, Math.max(0, -f / s))));
     else {
-      let p = o0.dot(r0),
+      const p = o0.dot(r0),
         d = s * o - p * p;
       ((a = d > 1e-9 ? Math.min(1, Math.max(0, (p * r - f * o) / d)) : 0),
         (l = (p * a + r) / o),
@@ -699,14 +699,14 @@ function HC(i, e, t, n) {
           : l > 1 && ((l = 1), (a = Math.min(1, Math.max(0, (p - f) / s)))));
     }
   }
-  let c = a0.x + o0.x * a - r0.x * l,
+  const c = a0.x + o0.x * a - r0.x * l,
     u = a0.y + o0.y * a - r0.y * l,
     h = a0.z + o0.z * a - r0.z * l;
   return c * c + u * u + h * h;
 }
 
 async function showcaseEnemies(context) {
-  let e = await createEnemies(context);
+  const e = await createEnemies(context);
   context.enemies = e;
   let t = (l, c, u) => new Vector3(l, c, u),
     n = context.params.eshow || "both",
@@ -734,7 +734,7 @@ async function showcaseEnemies(context) {
       (o = [0, 0.82, 0]),
       (r = 0.3));
   else if (n === "frog") {
-    let f = buildMilkFrog();
+    const f = buildMilkFrog();
     (f.group.rotation.y = 3.86), context.scene.add(f.group);
     (s = [1.15, 1.0, 1.3]), (o = [0, 0.88, 0]), (r = 0.2);
   } else if (n === "fight")
@@ -757,7 +757,7 @@ async function showcaseEnemies(context) {
       (o = [0, 2.2, -5]),
       (r = 7));
   else if (n === "dead") {
-    let l = e.spawn("hound", t(0, 0, 0), {
+    const l = e.spawn("hound", t(0, 0, 0), {
         passive: !0,
         yaw: 0.8,
       }),
@@ -792,7 +792,7 @@ async function showcaseEnemies(context) {
       }));
   context.params.epre != null && (r = +context.params.epre);
   for (let l = 0, c = Math.round(r * 60); l < c; l++) e.update(1 / 60);
-  let a = !!context.params.efreeze;
+  const a = !!context.params.efreeze;
   return {
     cam: s,
     target: o,

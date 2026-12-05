@@ -1,6 +1,6 @@
 // Original keyboard, pointer, touch and gamepad controls.
 
-var KEY_BINDINGS = {
+const KEY_BINDINGS = {
   KeyW: "forward",
   KeyS: "back",
   KeyA: "left",
@@ -31,17 +31,17 @@ var KEY_BINDINGS = {
   KeyK: "turnD",
 };
 
-var f_ = 0.0021;
+const f_ = 0.0021;
 
-var d_ = 0.0052;
+const d_ = 0.0052;
 
-var p_ = 2.1;
+const p_ = 2.1;
 
-var m_ = 3;
+const m_ = 3;
 
-var If = 58;
+const If = 58;
 
-var g_ = {
+const g_ = {
   pause: 1,
 };
 
@@ -119,7 +119,7 @@ function createInput(context) {
   function p(P) {
     if (f.mode !== P) {
       f.mode = P;
-      for (let V of h)
+      for (const V of h)
         try {
           V(P);
         } catch (Y) {
@@ -129,7 +129,7 @@ function createInput(context) {
   }
   function d(P, V, Y) {
     if (!V) return;
-    let L = o[P];
+    const L = o[P];
     if (Y) {
       if (L.has(V)) return;
       (L.add(V), n.has(V) || (n.add(V), s.add(V)));
@@ -143,16 +143,16 @@ function createInput(context) {
     }
   }
   function v() {
-    for (let P in o) o[P].clear();
+    for (const P in o) o[P].clear();
     (n.clear(),
       (u = 0),
       (j = !1),
       M && (M.btn.ads.classList.remove("active"), ie(), (q = -1), (D = -1)));
   }
   (addEventListener("keydown", (P) => {
-    let V = KEY_BINDINGS[P.code];
+    const V = KEY_BINDINGS[P.code];
     if (!V) return;
-    let Y = P.target;
+    const Y = P.target;
     (Y &&
       (Y.tagName === "INPUT" ||
         Y.tagName === "SELECT" ||
@@ -175,7 +175,7 @@ function createInput(context) {
     addEventListener("blur", () => {
       v();
     }));
-  let g = (P) =>
+  const g = (P) =>
     P === 0 ? "fire" : P === 2 ? "ads" : P === 1 ? "melee" : null;
   (e.addEventListener("mousedown", (P) => {
     if (!(f.touch && performance.now() - E < 800) && r) {
@@ -201,7 +201,7 @@ function createInput(context) {
           (b = !0)),
         f.locked || f.mode === "drag")
       ) {
-        let V = P.movementX || 0,
+        const V = P.movementX || 0,
           Y = P.movementY || 0;
         if (Math.abs(V) > 400 || Math.abs(Y) > 400) return;
         ((f.look.dx += V * f_ * f.sensitivity),
@@ -213,7 +213,7 @@ function createInput(context) {
         ((a = !0), (l = 0), (c = 0), f.touch || p("lock"));
       else {
         (o.mouse.clear(), n.delete("fire"), n.delete("ads"));
-        for (let P of o.key) n.add(P);
+        for (const P of o.key) n.add(P);
         u = 0;
       }
       context.events.emit("input:lock", {
@@ -284,12 +284,12 @@ function createInput(context) {
     G = 0,
     j = !1;
   function N() {
-    let P = document.createElement("div");
+    const P = document.createElement("div");
     ((P.className = "touch"),
       (P.innerHTML =
         '<div class="t-stick"><i class="t-ring"></i><i class="t-nub"></i></div><button class="t-btn t-fire" data-a="fire" aria-label="Fire"><span>FIRE</span></button><button class="t-btn t-ads" data-a="ads" aria-label="Aim"><span>AIM</span></button><button class="t-btn t-reload" data-a="reload" aria-label="Reload"><span>RLD</span></button><button class="t-btn t-jump" data-a="jump" aria-label="Jump"><span>JUMP</span></button><button class="t-btn t-interact" data-a="interact" aria-label="Interact"><span>USE</span></button><button class="t-btn t-pause" data-a="pause" aria-label="Pause"><span>II</span></button>'),
       t.appendChild(P));
-    let V = (L) => P.querySelector(L),
+    const V = (L) => P.querySelector(L),
       Y = {
         root: P,
         stick: V(".t-stick"),
@@ -303,13 +303,13 @@ function createInput(context) {
           pause: V(".t-pause"),
         },
       };
-    for (let L in Y.btn) {
-      let Z = Y.btn[L];
+    for (const L in Y.btn) {
+      const Z = Y.btn[L];
       Z.addEventListener(
         "touchstart",
         (oe) => {
           (oe.preventDefault(), oe.stopPropagation(), (E = performance.now()));
-          let fe = oe.changedTouches[0];
+          const fe = oe.changedTouches[0];
           if (L === "ads") {
             ((j = !j), Z.classList.toggle("active", j));
             return;
@@ -323,11 +323,11 @@ function createInput(context) {
           passive: !1,
         },
       );
-      let J = (oe) => {
+      const J = (oe) => {
         if ((oe.preventDefault(), oe.stopPropagation(), L !== "ads")) {
           if (L === "fire") {
             let fe = !1;
-            for (let le of oe.changedTouches) le.identifier === D && (fe = !0);
+            for (const le of oe.changedTouches) le.identifier === D && (fe = !0);
             if (!fe) return;
             D = -1;
           }
@@ -344,7 +344,7 @@ function createInput(context) {
           "touchmove",
           (oe) => {
             if ((oe.preventDefault(), L === "fire"))
-              for (let fe of oe.changedTouches)
+              for (const fe of oe.changedTouches)
                 fe.identifier === D &&
                   (Q(fe.clientX - C, fe.clientY - G),
                   (C = fe.clientX),
@@ -388,7 +388,7 @@ function createInput(context) {
       "touchstart",
       (P) => {
         if ((P.preventDefault(), !!r))
-          for (let V of P.changedTouches)
+          for (const V of P.changedTouches)
             V.clientX < innerWidth * 0.45 && w < 0
               ? ((w = V.identifier),
                 (S = V.clientX),
@@ -408,7 +408,7 @@ function createInput(context) {
       "touchmove",
       (P) => {
         if ((P.preventDefault(), !!r))
-          for (let V of P.changedTouches)
+          for (const V of P.changedTouches)
             if (V.identifier === w) {
               let Y = V.clientX - S,
                 L = V.clientY - z,
@@ -428,8 +428,8 @@ function createInput(context) {
         passive: !1,
       },
     ));
-  let F = (P) => {
-    for (let V of P.changedTouches)
+  const F = (P) => {
+    for (const V of P.changedTouches)
       V.identifier === w ? ie() : V.identifier === q && (q = -1);
   };
   (e.addEventListener("touchend", F, {
@@ -454,7 +454,7 @@ function createInput(context) {
     re = 0,
     $ = 0,
     ue = (P) => {
-      let V = Math.abs(P);
+      const V = Math.abs(P);
       return V < 0.16 ? 0 : (Math.sign(P) * (V - 0.16)) / 0.84;
     };
   function me(P) {
@@ -477,14 +477,14 @@ function createInput(context) {
       return;
     }
     ((f.gamepad = !0), (re = ue(Y.axes[0] || 0)), ($ = -ue(Y.axes[1] || 0)));
-    let L = ue(Y.axes[2] || 0),
+    const L = ue(Y.axes[2] || 0),
       Z = ue(Y.axes[3] || 0);
     r &&
       ((f.look.dx += L * Math.abs(L) * m_ * P * f.sensitivity),
       (f.look.dy +=
         Z * Math.abs(Z) * m_ * 0.7 * P * f.sensitivity * (f.invertY ? -1 : 1)));
-    for (let J in X) {
-      let oe = Y.buttons[J];
+    for (const J in X) {
+      const oe = Y.buttons[J];
       d("pad", X[J], !!oe && (oe.pressed || oe.value > 0.4));
     }
   }
@@ -494,7 +494,7 @@ function createInput(context) {
       l && performance.now() - l > 1200 && !f.locked && m(),
       f.mode === "drag" && r && b && !f.locked)
     ) {
-      let Z = x < 0.12 ? -(0.12 - x) / 0.12 : x > 0.88 ? (x - 0.88) / 0.12 : 0,
+      const Z = x < 0.12 ? -(0.12 - x) / 0.12 : x > 0.88 ? (x - 0.88) / 0.12 : 0,
         J = y < 0.1 ? -(0.1 - y) / 0.1 : y > 0.9 ? (y - 0.9) / 0.1 : 0;
       ((f.look.dx += Z * 2.4 * P * f.sensitivity),
         (f.look.dy += J * 1.2 * P * f.sensitivity * (f.invertY ? -1 : 1)));
@@ -510,9 +510,9 @@ function createInput(context) {
           ((V += H), (Y += O), Math.hypot(H, O) > 0.93 && O > 0.8 && (L = !0)),
         (V += re),
         (Y += $));
-      let Z = Math.hypot(V, Y);
+      const Z = Math.hypot(V, Y);
       Z > 1 && ((V /= Z), (Y /= Z));
-      let J = (n.has("turnR") ? 1 : 0) - (n.has("turnL") ? 1 : 0),
+      const J = (n.has("turnR") ? 1 : 0) - (n.has("turnL") ? 1 : 0),
         oe = (n.has("turnD") ? 1 : 0) - (n.has("turnU") ? 1 : 0);
       (J && (f.look.dx += J * p_ * P), oe && (f.look.dy += oe * p_ * 0.6 * P));
     }

@@ -21,7 +21,7 @@ import { registerDetailedProps } from "./detailed-builders.js";
 import { registerCharacterProps } from "./character-builders.js";
 import { registerCargoProps } from "./cargo-builders.js";
 
-for (let i of ["container20", "container40", "container40hc"])
+for (const i of ["container20", "container40", "container40hc"])
   registerProp(i, (e, t) => buildBasicContainer(e, i, t));
 
 registerProp("jersey_barrier", buildJerseyBarrier);

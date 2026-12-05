@@ -1,6 +1,6 @@
 // Shared prop dimensions and builder registry. No builders are registered here.
 
-var PROP_SIZES = {
+const PROP_SIZES = {
   container20: [6.06, 2.59, 2.44, "paint_red", "metal"],
   container40: [12.19, 2.59, 2.44, "paint_blue", "metal"],
   container40hc: [12.19, 2.9, 2.44, "paint_green", "metal"],
@@ -39,7 +39,7 @@ var PROP_SIZES = {
   sign_post: [0.6, 2.4, 0.08, "paint_white", "metal"],
 };
 
-var PROP_BUILDERS = {};
+const PROP_BUILDERS = {};
 
 function registerProp(i, e) {
   PROP_BUILDERS[i] = e;

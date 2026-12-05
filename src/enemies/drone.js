@@ -1,7 +1,7 @@
 import { Mesh, PlaneGeometry, Vector3 } from "../vendor/three-r180.js";
 import { $v, pm, q_ } from "./models.js";
 
-var DRONE_TUNING = {
+const DRONE_TUNING = {
   hp: 140,
   shotDamage: 5,
   burst: 4,
@@ -25,36 +25,36 @@ var DRONE_TUNING = {
   smokeBelow: 0.4,
 };
 
-var Gt = DRONE_TUNING;
+const Gt = DRONE_TUNING;
 
-var ni = $v;
+const ni = $v;
 
-var ps = new Vector3();
+const ps = new Vector3();
 
-var ru = new Vector3();
+const ru = new Vector3();
 
-var Po = new Vector3();
+const Po = new Vector3();
 
-var Io = new Vector3();
+const Io = new Vector3();
 
-var eM = new Vector3();
+const eM = new Vector3();
 
-var Vf = new Vector3();
+const Vf = new Vector3();
 
-var jv = new Vector3(0, 1, 0);
+const jv = new Vector3(0, 1, 0);
 
-var bm = {
+const bm = {
   abd: 0,
   hip: 0,
   knee: 0,
   reach: 0,
 };
 
-var _m = [8, 4, 0.7];
+const _m = [8, 4, 0.7];
 
-var NC = [14, 1, 0.35];
+const NC = [14, 1, 0.35];
 
-var Mm = (i, e) => {
+const Mm = (i, e) => {
   let t = (i - e) % (Math.PI * 2);
   return (
     t > Math.PI ? (t -= Math.PI * 2) : t < -Math.PI && (t += Math.PI * 2),
@@ -62,9 +62,9 @@ var Mm = (i, e) => {
   );
 };
 
-var uo = (i, e, t) => (i < e ? e : i > t ? t : i);
+const uo = (i, e, t) => (i < e ? e : i > t ? t : i);
 
-var wm = [
+const wm = [
   [0, 3],
   [1, 2],
 ];
@@ -74,14 +74,14 @@ function xa(i, e, t, n, s) {
 }
 
 function createDrone(i, e, t, n) {
-  let ni = e.rig || $v,
+  const ni = e.rig || $v,
     s = i.G,
     o = i.rng,
     r = t.lensBase ? t.lensBase.clone() : null,
     mats = {};
-  for (let key of e.slots)
+  for (const key of e.slots)
     mats[key] = key === "lens" ? r : key === "glow" ? t.glow : t[key];
-  let a = pm(e, mats, {
+  const a = pm(e, mats, {
       radius: 1.5,
       center: [0, 0.6, 0],
       // toy characters should not shadow themselves: the low-res shadow map
@@ -91,14 +91,14 @@ function createDrone(i, e, t, n) {
     l = a.bones;
   e.attach && e.attach(a);
   a.group.visible = !1;
-  let c = [],
+  const c = [],
     u = [],
     h = [];
   for (let T = 0; T < 4; T++)
     (c.push(l["abd" + ni.legs[T]]),
       u.push(l["thigh" + ni.legs[T]]),
       h.push(l["shin" + ni.legs[T]]));
-  let f = s.mats.label("H-" + String(n + 3).padStart(2, "0"), {
+  const f = s.mats.label("H-" + String(n + 3).padStart(2, "0"), {
       color: "black",
       font: "stencil",
       distress: 0.3,
@@ -107,12 +107,12 @@ function createDrone(i, e, t, n) {
     d = Math.min(0.085, p / (f.aspect || 3)),
     v = new PlaneGeometry(p, d);
   (v.rotateY(Math.PI / 2), v.translate(0.1675, 0.03, -0.085));
-  let g = new PlaneGeometry(p, d);
+  const g = new PlaneGeometry(p, d);
   (g.rotateY(-Math.PI / 2), g.translate(-0.1675, 0.03, -0.085));
-  let x = i.mergeSimple([v, g]),
+  const x = i.mergeSimple([v, g]),
     y = new Mesh(x, f.material);
   ((y.castShadow = !1), (y.receiveShadow = !0), l.body.add(y));
-  let b = [0, 1, 2, 3].map(() => ({
+  const b = [0, 1, 2, 3].map(() => ({
       p: new Vector3(),
       from: new Vector3(),
       to: new Vector3(),
@@ -231,7 +231,7 @@ function createDrone(i, e, t, n) {
           }),
           C)
         ) {
-          let j = Math.cos(m.yaw),
+          const j = Math.cos(m.yaw),
             N = Math.sin(m.yaw),
             Q = Math.min(1.6, T / 28),
             K = C.x * N + C.z * j,
@@ -291,7 +291,7 @@ function createDrone(i, e, t, n) {
           (m.dieT = 0),
           (m.tyaw = m.hyaw = 0),
           (m.tpitch = m.hpitch = 0));
-        for (let C of [m.sY, m.sP, m.sR, m.sL, m.sA, m.sA2])
+        for (const C of [m.sY, m.sP, m.sR, m.sL, m.sA, m.sA2])
           ((C.x = 0), (C.v = 0));
         for (let C = 0; C < 4; C++) A(b[C].p, C, m.pos.x, m.pos.z, m.yaw);
         if (
@@ -329,7 +329,7 @@ function createDrone(i, e, t, n) {
         let j = !1;
         sM(T, D, m.headPos, 0.155, C, G) &&
           ((G.part = "weak"), (G.enemy = m), (j = !0));
-        let N = Math.cos(m.yaw),
+        const N = Math.cos(m.yaw),
           Q = Math.sin(m.yaw),
           K = m.pos.y + ni.stand + m.sY.x - m.crouch;
         return (
@@ -348,7 +348,7 @@ function createDrone(i, e, t, n) {
       },
     };
   function A(T, D, C, G, j) {
-    let N = ni.side[D] * ni.footX,
+    const N = ni.side[D] * ni.footX,
       Q = ni.footZ[D],
       K = Math.cos(j),
       ie = Math.sin(j);
@@ -386,26 +386,26 @@ function createDrone(i, e, t, n) {
         m.wp++;
       C = m.path[Math.min(m.wp, m.path.length - 1)];
     }
-    let G = m.goal.x - m.pos.x,
+    const G = m.goal.x - m.pos.x,
       j = m.goal.z - m.pos.z,
       N = Math.hypot(G, j);
     if (N < 0.45) return ((m.hasGoal = !1), (m.maxSpeed = 0), !0);
-    let Q = C.x - m.pos.x,
+    const Q = C.x - m.pos.x,
       K = C.z - m.pos.z;
     m.wantYaw = Math.atan2(Q, K);
-    let ie = Math.abs(Mm(m.wantYaw, m.yaw));
+    const ie = Math.abs(Mm(m.wantYaw, m.yaw));
     return (
       (m.maxSpeed = ie > 1.1 ? 0 : Math.min(D * (1 - ie * 0.5), 0.4 + N * 2.6)),
       !1
     );
   }
   function w() {
-    let T = s.player;
+    const T = s.player;
     if (!T) return;
     let D = 1 / 0,
       C = T.eye || T.pos,
       G = (Q, K) => {
-        let ie = Math.hypot(Q.x - T.pos.x, Q.z - T.pos.z);
+        const ie = Math.hypot(Q.x - T.pos.x, Q.z - T.pos.z);
         if (
           ie < Gt.rangeMin ||
           ie > Gt.rangeMax ||
@@ -415,7 +415,7 @@ function createDrone(i, e, t, n) {
         let F = Math.hypot(Q.x - m.pos.x, Q.z - m.pos.z) * 0.9 + K + o() * 3,
           X = Q.x - T.pos.x,
           ne = Q.z - T.pos.z;
-        for (let re of i.list) {
+        for (const re of i.list) {
           if (
             re === m ||
             !re.alive ||
@@ -423,7 +423,7 @@ function createDrone(i, e, t, n) {
             re.mode !== "engage"
           )
             continue;
-          let $ = re.es === "move" ? re.firePos : re.pos,
+          const $ = re.es === "move" ? re.firePos : re.pos,
             ue = $.x - T.pos.x,
             me = $.z - T.pos.z,
             ee =
@@ -440,12 +440,12 @@ function createDrone(i, e, t, n) {
       j = s.level && s.level.coverPoints;
     if (j) for (let Q = 0; Q < j.length; Q++) G(j[Q], -2);
     for (let Q = 0; Q < 7; Q++) {
-      let K = s.physics.nav.randomPoint(T.pos, Gt.rangeMax);
+      const K = s.physics.nav.randomPoint(T.pos, Gt.rangeMax);
       K && G(K, 0);
     }
-    let N = Math.atan2(m.pos.z - T.pos.z, m.pos.x - T.pos.x);
+    const N = Math.atan2(m.pos.z - T.pos.z, m.pos.x - T.pos.x);
     for (let Q = 0; Q < 5; Q++) {
-      let K = N + (o() - 0.5) * 2.6,
+      const K = N + (o() - 0.5) * 2.6,
         ie = Gt.rangeMin + 1 + o() * (Gt.rangeMax - Gt.rangeMin - 2);
       (Io.set(T.pos.x + Math.cos(K) * ie, T.pos.y, T.pos.z + Math.sin(K) * ie),
         (Io.y = s.physics.groundHeight(Io.x, Io.z, T.pos.y + 1)),
@@ -460,7 +460,7 @@ function createDrone(i, e, t, n) {
       (m.bursts = 0));
   }
   function S(T) {
-    let D = s.player,
+    const D = s.player,
       C = i.t;
     (m.fwd.set(Math.sin(m.yaw), 0, Math.cos(m.yaw)),
       m.sensor.copy(m.headPos),
@@ -490,12 +490,12 @@ function createDrone(i, e, t, n) {
           ((m.patrolI = (m.patrolI + 1) % m.patrolLine.length),
             _(m.patrolLine[m.patrolI], !0));
         else {
-          let I = s.physics.nav.randomPoint(m.home, m.patrolR);
+          const I = s.physics.nav.randomPoint(m.home, m.patrolR);
           I ? _(I, !0) : (m.waitT = 1);
         }
     } else if (m.mode === "investigate" || m.mode === "search") {
       j = m.lastKnown;
-      let I = Math.hypot(m.lastKnown.x - m.pos.x, m.lastKnown.z - m.pos.z);
+      const I = Math.hypot(m.lastKnown.x - m.pos.x, m.lastKnown.z - m.pos.z);
       I > 2.2
         ? (_(m.lastKnown), E(T, I < 8 ? Gt.stalkSpeed : Gt.runSpeed))
         : ((m.hasGoal = !1),
@@ -504,7 +504,7 @@ function createDrone(i, e, t, n) {
           (j = null));
     } else if (D) {
       ((G = D.pos), (j = D.pos));
-      let I = Math.atan2(D.pos.x - m.pos.x, D.pos.z - m.pos.z);
+      const I = Math.atan2(D.pos.x - m.pos.x, D.pos.z - m.pos.z);
       switch (
         ((m.es === "move" || m.es === "aim" || m.es === "cool") &&
           K < Gt.lungeRange &&
@@ -531,7 +531,7 @@ function createDrone(i, e, t, n) {
               (m.hopV = 3.1 + o() * 0.8),
               (m.hopY = 0.002);
           }
-          let se = E(T, Gt.runSpeed),
+          const se = E(T, Gt.runSpeed),
             ae = K > Gt.rangeMin - 1 && K < Gt.rangeMax + 2;
           se || (m.moveT > 1.4 && m.los && ae && o() < T * 0.7) || m.moveT > 7
             ? ((m.es = "aim"), (m.esT = 0), (m.hasGoal = !1))
@@ -545,7 +545,7 @@ function createDrone(i, e, t, n) {
           if (ni.biped && D.alive && m.los && K > 2.5 && K < 26) {
             m.dodgeCd -= T;
             if (m.dodgeCd <= 0 && o() < T * 1.4) {
-              let se = o() < 0.5 ? -1 : 1;
+              const se = o() < 0.5 ? -1 : 1;
               ((m.push.x += Math.cos(I) * 7.5 * se),
                 (m.push.z -= Math.sin(I) * 7.5 * se),
                 (m.hopV = 3.6),
@@ -638,28 +638,28 @@ function createDrone(i, e, t, n) {
         }
       }
     }
-    let ie = Mm(m.wantYaw, m.yaw),
+    const ie = Mm(m.wantYaw, m.yaw),
       F = uo(ie * 6, -Gt.turnRate, Gt.turnRate) * (Q ? 2 : 1);
     ((m.yawRate += (F - m.yawRate) * (1 - Math.exp(-10 * T))),
       (m.yaw += m.yawRate * T));
-    let X = m.maxSpeed > m.speed ? Gt.accel : -Gt.accel * 1.4;
+    const X = m.maxSpeed > m.speed ? Gt.accel : -Gt.accel * 1.4;
     ((m.prevSpeed = m.speed),
       (m.speed = Q ? m.speed : uo(m.speed + X * T, 0, Math.max(m.maxSpeed, 0))),
       !Q && X < 0 && m.speed < m.maxSpeed && (m.speed = m.maxSpeed));
-    let ne = Math.sin(m.yaw),
+    const ne = Math.sin(m.yaw),
       re = Math.cos(m.yaw);
-    for (let I of i.list) {
+    for (const I of i.list) {
       if (I === m || I.type !== "hound" || !I.active) continue;
-      let se = m.pos.x - I.pos.x,
+      const se = m.pos.x - I.pos.x,
         ae = m.pos.z - I.pos.z,
         k = Math.hypot(se, ae);
       if (k < 1.7 && k > 0.001) {
-        let ce = ((1.7 - k) * 2.2) / k;
+        const ce = ((1.7 - k) * 2.2) / k;
         ((m.push.x += se * ce * T * 6), (m.push.z += ae * ce * T * 6));
       }
     }
     if (D && !Q && K < 1.25 && K > 0.001) {
-      let I = ((1.25 - K) * 3) / K;
+      const I = ((1.25 - K) * 3) / K;
       ((m.push.x += (m.pos.x - D.pos.x) * I * T * 6),
         (m.push.z += (m.pos.z - D.pos.z) * I * T * 6));
     }
@@ -671,7 +671,7 @@ function createDrone(i, e, t, n) {
       ((m.feelT = 0.12),
         Io.set(m.pos.x, m.pos.y + 0.55, m.pos.z),
         Po.set(ne, 0, re));
-      let I = s.physics.raycast(Io, Po, 0.75 + m.speed * 0.12);
+      const I = s.physics.raycast(Io, Po, 0.75 + m.speed * 0.12);
       m.blocked = !!I;
     } else m.speed <= 0.3 && (m.blocked = !1);
     (((me.isWalkable && !me.isWalkable($, ue)) ||
@@ -709,28 +709,28 @@ function createDrone(i, e, t, n) {
       L = 0.05,
       Z = m.pos.y + ni.stand + m.sY.x - m.crouch;
     if (G) {
-      let I = G.x - m.pos.x,
+      const I = G.x - m.pos.x,
         se = G.z - m.pos.z,
         ae = G.y + 1 - (Z + 0.25);
       ((P = Math.atan2(I * ee - se * B, I * B + se * ee)),
         (V = uo(Math.atan2(-ae, Math.hypot(I, se)), -0.9, 0.35)));
     } else ((m.scan += T * 0.5), (P = Math.sin(m.scan * 0.9 + m.phase) * 1.1));
     if (j) {
-      let I = j.x - m.pos.x,
+      const I = j.x - m.pos.x,
         se = j.z - m.pos.z,
         ae = j.y + 1.2 - (Z + 0.2);
       ((Y = uo(Math.atan2(I * ee - se * B, I * B + se * ee), -1.2, 1.2)),
         (L = uo(Math.atan2(-ae, Math.hypot(I, se)), -0.6, 0.5)));
     } else
       Y = Math.sin(i.t * 0.7 + m.phase) * 0.5 + uo(m.yawRate * 0.25, -0.6, 0.6);
-    let J = uo(4.5 * T, 0, 1);
+    const J = uo(4.5 * T, 0, 1);
     ((m.tyaw += uo(Mm(P, m.tyaw), -J, J)),
       (m.tpitch += (V - m.tpitch) * (1 - Math.exp(-10 * T))));
-    let oe = 1 - Math.exp(-7 * T);
+    const oe = 1 - Math.exp(-7 * T);
     ((m.hyaw += (Y - m.hyaw) * oe), (m.hpitch += (L - m.hpitch) * oe), O(T));
-    let fe = (i.t * (m.mode === "patrol" ? 0.8 : 2.2) + m.phase) % 1;
+    const fe = (i.t * (m.mode === "patrol" ? 0.8 : 2.2) + m.phase) % 1;
     l.beacon.scale.setScalar(fe < 0.12 || (fe > 0.22 && fe < 0.3) ? 1 : 1e-4);
-    let le = m.mode === "engage" ? NC : _m,
+    const le = m.mode === "engage" ? NC : _m,
       R = 1 + m.flare * 3.5;
     for (let I = 0; I < 3; I++)
       m.lensC[I] += (le[I] - m.lensC[I]) * (1 - Math.exp(-8 * T));
@@ -756,7 +756,7 @@ function createDrone(i, e, t, n) {
         m.loop.setPitch(0.8 + m.speed * 0.08)));
   }
   function z(T) {
-    let D = Math.cos(m.yaw + m.tyaw),
+    const D = Math.cos(m.yaw + m.tyaw),
       C = Math.sin(m.yaw + m.tyaw);
     (Io.setFromMatrixPosition((m.tip || l.gun).matrixWorld),
       (Io.lengthSq() < 1e-6 || Math.abs(Io.x - m.pos.x) > 2) &&
@@ -765,14 +765,14 @@ function createDrone(i, e, t, n) {
       Po.copy(Vf).sub(Io).normalize(),
       // 有真实枪口时就从枪口出膛，否则沿用旧的“骨骼 + 提前量”推算。
       m.muzzle.copy(Io).addScaledVector(Po, m.tip ? 0.02 : 0.43));
-    let G =
+    const G =
       (Gt.spreadFar + (Gt.spreadNear - Gt.spreadFar) * m.exposure) *
       (1 + i.playerSpeed * 0.3);
     ((Po.x += (o() - 0.5) * 2 * G),
       (Po.y += (o() - 0.5) * 2 * G),
       (Po.z += (o() - 0.5) * 2 * G),
       Po.normalize());
-    let j = s.physics.raycast(m.muzzle, Po, 200),
+    const j = s.physics.raycast(m.muzzle, Po, 200),
       Q = s.combat.enemyShot(m.muzzle, Po, {
         damage: Gt.shotDamage,
         range: 200,
@@ -803,7 +803,7 @@ function createDrone(i, e, t, n) {
       (m.sY.v -= 0.25));
   }
   function H(T) {
-    let D = Math.sin(m.yaw) * m.speed + m.push.x,
+    const D = Math.sin(m.yaw) * m.speed + m.push.x,
       C = Math.cos(m.yaw) * m.speed + m.push.z,
       G = m.speed > 0.15 || Math.abs(m.yawRate) > 0.25;
     if (m.sw < 0) {
@@ -814,21 +814,21 @@ function createDrone(i, e, t, n) {
         K = 0;
       for (let F = 0; F < 2; F++) {
         let X = 0;
-        for (let ne of wm[F]) {
+        for (const ne of wm[F]) {
           A(ps, ne, m.pos.x + D * N, m.pos.z + C * N, m.yaw + m.yawRate * N);
-          let re = Math.hypot(ps.x - b[ne].p.x, ps.z - b[ne].p.z);
+          const re = Math.hypot(ps.x - b[ne].p.x, ps.z - b[ne].p.z);
           re > X && (X = re);
         }
         (F !== m.lastPair && (X *= 1.25), X > K && ((K = X), (Q = F)));
       }
-      let ie = G ? 0.09 : m.idleT > 0.25 ? 0.035 : 1e9;
+      const ie = G ? 0.09 : m.idleT > 0.25 ? 0.035 : 1e9;
       if (Q >= 0 && K > ie) {
         ((m.sw = Q),
           (m.swT = 0),
           (m.swDur = N),
           (m.lift = 0.065 + Math.min(0.09, j * 0.02)));
-        for (let F of wm[Q]) {
-          let X = b[F];
+        for (const F of wm[Q]) {
+          const X = b[F];
           (X.from.copy(X.p),
             A(
               X.to,
@@ -842,15 +842,15 @@ function createDrone(i, e, t, n) {
       }
     } else {
       m.swT += T / m.swDur;
-      let j = m.swT >= 1 ? 1 : m.swT,
+      const j = m.swT >= 1 ? 1 : m.swT,
         N = j * j * (3 - 2 * j);
-      for (let Q of wm[m.sw]) {
-        let K = b[Q];
+      for (const Q of wm[m.sw]) {
+        const K = b[Q];
         (K.p.lerpVectors(K.from, K.to, N),
           (K.p.y += Math.sin(Math.PI * j) * m.lift));
       }
       if (m.swT >= 1) {
-        let Q = b[wm[m.sw][0]];
+        const Q = b[wm[m.sw][0]];
         (s.events.emit("enemy:step", {
           pos: Q.p,
           type: "hound",
@@ -893,7 +893,7 @@ function createDrone(i, e, t, n) {
           ((m.hopV = 0), (m.sY.v -= 0.8));
       }
     }
-    let re = m.alive ? Math.sin(i.t * 1.7 + m.phase) * 0.004 : 0,
+    const re = m.alive ? Math.sin(i.t * 1.7 + m.phase) * 0.004 : 0,
       $ = m.sL.x,
       ue = ni.stand + m.sY.x - m.crouch + re,
       me = m.sP.x,
@@ -907,18 +907,18 @@ function createDrone(i, e, t, n) {
       xa(m.sA, uo(-ie * 0.03 - me, -0.6, 0.6), 60, 5, T),
       xa(m.sA2, uo(m.yawRate * 0.12 - ee, -0.6, 0.6), 60, 5, T),
       l.antenna.rotation.set(m.sA.x, 0, m.sA2.x));
-    let B = Math.cos(me),
+    const B = Math.cos(me),
       P = Math.sin(me),
       V = Math.cos(ee),
       Y = Math.sin(ee);
     if (ni.biped) {
       // 噜噜 walks on two legs: hip swing + knee lift, arms counter-swing.
       m.walk = (m.walk || 0) + m.speed * T * 4.6;
-      let sw = m.alive ? Math.min(1, m.speed / 3.5) * ni.walkAmp : 0,
+      const sw = m.alive ? Math.min(1, m.speed / 3.5) * ni.walkAmp : 0,
         lf = Math.sin(m.walk) * sw,
         rt = Math.sin(m.walk + Math.PI) * sw;
       for (let L = 0; L < 4; L++) {
-        let arm = ni.fore[L] > 0,
+        const arm = ni.fore[L] > 0,
           sgn = ni.side[L] * 0.05,
           sw2 = (arm ? -1 : 1) * (L % 2 ? rt : lf);
         ((c[L].rotation.z = sgn),
@@ -928,13 +928,13 @@ function createDrone(i, e, t, n) {
       // Lulu is a single rigid mesh, so the walk is sold by waddling the whole
       // body instead of swinging limbs: half a step of roll plus a double-time
       // bounce.
-      let amp = Math.min(1, m.speed / 2.4);
+      const amp = Math.min(1, m.speed / 2.4);
       (l.body.rotation.z = ee + Math.sin(m.walk) * 0.07 * amp);
       l.body.position.y =
         ue + Math.abs(Math.sin(m.walk)) * 0.024 * amp + m.hopY;
     } else {
       for (let L = 0; L < 4; L++) {
-        let Z = b[L].p,
+        const Z = b[L].p,
           J = Z.x - m.pos.x,
           oe = Z.y + ni.footR * 0.6 - m.pos.y,
           fe = Z.z - m.pos.z,
@@ -975,9 +975,9 @@ function createDrone(i, e, t, n) {
       (m.sR.v += m.dieRoll * 3),
       (m.sP.v += (o() - 0.5) * 2));
     for (let D = 0; D < 4; D++) {
-      let C = b[D];
+      const C = b[D];
       m.sw >= 0 && (C.p.y = m.pos.y);
-      let G = m.yaw,
+      const G = m.yaw,
         j = ni.side[D] * (0.16 + o() * 0.2),
         N = ni.fore[D] * (0.05 + o() * 0.22) + (o() - 0.5) * 0.1;
       C.slide.set(
@@ -1006,9 +1006,9 @@ function createDrone(i, e, t, n) {
       return;
     }
     m.dieT += T;
-    let D = m.dieT;
+    const D = m.dieT;
     if (D < 2.2) {
-      let C = 0.215 - ni.stand;
+      const C = 0.215 - ni.stand;
       ((m.vy -= 9.8 * T * (D < 0.12 ? 0.3 : 1)),
         (m.sY.x += m.vy * T),
         m.sY.x < C &&
@@ -1026,9 +1026,9 @@ function createDrone(i, e, t, n) {
         xa(m.sP, m.diePitch, 60, 9, T),
         xa(m.sR, m.dieRoll, 60, 9, T),
         xa(m.sL, 0, 40, 8, T));
-      let G = Math.exp(-3.2 * T);
+      const G = Math.exp(-3.2 * T);
       for (let N = 0; N < 4; N++) {
-        let Q = b[N];
+        const Q = b[N];
         ((Q.p.x += Q.slide.x * (1 - G)),
           (Q.p.z += Q.slide.z * (1 - G)),
           Q.slide.multiplyScalar(G));
@@ -1039,7 +1039,7 @@ function createDrone(i, e, t, n) {
         (m.hpitch += (0.55 - m.hpitch) * (1 - Math.exp(-5 * T))),
         (m.hyaw += (m.dieRoll - m.hyaw) * (1 - Math.exp(-3 * T))),
         (m.tpitch += (0.3 - m.tpitch) * (1 - Math.exp(-4 * T))));
-      let j = D < 1.2 ? (Math.sin(D * 60) > 0.2 ? 1 - D / 1.2 : 0.05) : 0.02;
+      const j = D < 1.2 ? (Math.sin(D * 60) > 0.2 ? 1 - D / 1.2 : 0.05) : 0.02;
       (r && r.color.setRGB(6 * j + 0.05, 0.6 * j + 0.01, 0.2 * j), O(T));
     }
     if (D < 6.5)
@@ -1081,14 +1081,14 @@ function createDrone(i, e, t, n) {
 }
 
 function sM(i, e, t, n, s, o) {
-  let r = i.x - t.x,
+  const r = i.x - t.x,
     a = i.y - t.y,
     l = i.z - t.z,
     c = r * e.x + a * e.y + l * e.z,
     u = r * r + a * a + l * l - n * n,
     h = c * c - u;
   if (h < 0) return !1;
-  let f = -c - Math.sqrt(h);
+  const f = -c - Math.sqrt(h);
   return f < 0 || f > s || f >= o.dist
     ? !1
     : ((o.dist = f),
@@ -1097,11 +1097,11 @@ function sM(i, e, t, n, s, o) {
       !0);
 }
 
-var au = new Vector3();
+const au = new Vector3();
 
-var Jv = new Vector3();
+const Jv = new Vector3();
 
-var tM = new Vector3();
+const tM = new Vector3();
 
 function nM(i, e, t, n, s, o, r) {
   (au.copy(n).sub(t), Jv.copy(i).sub(t));

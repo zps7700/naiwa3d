@@ -28,7 +28,7 @@ import './chinese.js';
 import { bA, c3, dA, fA, gA, l1, mA, pA, vA, xA, yA } from "./catalog.js";
 import { showcaseMaterials } from "./showcase.js";
 
-var materialsShowcaseModule = {};
+const materialsShowcaseModule = {};
 
 defineModuleExports(materialsShowcaseModule, {
   applyPatch: () => patchMaterialShader,
@@ -70,7 +70,7 @@ function patchMaterialShader(i, e) {
 }
 
 async function createMaterials(context) {
-  let e = context.renderer || (context.render && context.render.renderer),
+  const e = context.renderer || (context.render && context.render.renderer),
     t = context.params || {},
     n = +(t.tex || 0) || (context.quality && context.quality.tex) || 1024,
     s = Math.min(n, 1024),
@@ -137,7 +137,7 @@ async function createMaterials(context) {
     ((u.material = q), e.setRenderTarget(O), e.render(c, l));
   }
   function b(O, q) {
-    let U = new WebGLRenderTarget(O, O, {
+    const U = new WebGLRenderTarget(O, O, {
       depthBuffer: !1,
       generateMipmaps: !0,
       minFilter: LinearMipmapLinearFilter,
@@ -186,11 +186,11 @@ async function createMaterials(context) {
         },
       })),
       f.set(U.fn, j));
-    let N = U.p || [];
+    const N = U.p || [];
     (j.uniforms.uP.value.set(N[0] || 0, N[1] || 0, N[2] || 0, N[3] || 0),
       (j.uniforms.uSeed.value = U.seed || 0),
       (j.uniforms.uTexel.value = 1 / D));
-    let Q = x(),
+    const Q = x(),
       K = e.getRenderTarget(),
       ie = e.autoClear,
       F = e.xr.enabled,
@@ -199,7 +199,7 @@ async function createMaterials(context) {
       (e.xr.enabled = !1),
       (e.shadowMap.autoUpdate = !1),
       y(G, j));
-    let ne = b(D, !0),
+    const ne = b(D, !0),
       re = b(D, !1),
       $ = b(D, !1);
     ((Q.copy.uniforms.tA.value = G.textures[0]),
@@ -219,7 +219,7 @@ async function createMaterials(context) {
       (e.autoClear = ie),
       (e.xr.enabled = F),
       (e.shadowMap.autoUpdate = X));
-    for (let ue of [ne, re, $])
+    for (const ue of [ne, re, $])
       (ue.texture.repeat.set(1 / C[0], 1 / C[1]),
         (ue.texture.name = "sl_" + O));
     return (
@@ -240,12 +240,12 @@ async function createMaterials(context) {
     );
   }
   function _() {
-    for (let O of h.values()) O.dispose();
+    for (const O of h.values()) O.dispose();
     h.clear();
-    for (let O of f.values()) O.dispose();
+    for (const O of f.values()) O.dispose();
     f.clear();
   }
-  let M = new Map(),
+  const M = new Map(),
     E = new Set();
   function w(O, q = {}) {
     let U =
@@ -285,9 +285,9 @@ async function createMaterials(context) {
         T
       );
     }
-    let G = !!q.triplanar,
+    const G = !!q.triplanar,
       j = !D.transparent && !D.alphaCut;
-    let em = q.emissive !== void 0 ? q.emissive : D.emissive,
+    const em = q.emissive !== void 0 ? q.emissive : D.emissive,
       emI = q.emissiveIntensity !== void 0 ? q.emissiveIntensity : D.emissiveIntensity;
     ((T = new MeshStandardMaterial({
       map: C.albedo,
@@ -315,7 +315,7 @@ async function createMaterials(context) {
       G && (T.defines.SL_TRIPLANAR = ""),
       j && (T.defines.SL_FX = ""),
       D.alphaCut && !G && (T.defines.SL_ACUT = ""));
-    let N = {
+    const N = {
       uSlWet: r.wet,
       uSlWetP: {
         value: new Vector4(...D.wet),
@@ -335,7 +335,7 @@ async function createMaterials(context) {
       (T.userData.tile = C.tile),
       q.interior && (T.userData.interior = !0),
       (T.onBeforeCompile = (K) => patchMaterialShader(K, N)));
-    let Q =
+    const Q =
       "sl2|" +
       D.tint +
       (G ? "t" : "") +
@@ -344,20 +344,20 @@ async function createMaterials(context) {
     return ((T.customProgramCacheKey = () => Q), M.set(U, T), T);
   }
   function S(O = 16777215, q = 4) {
-    let U = "em|" + O + "|" + q;
+    const U = "em|" + O + "|" + q;
     if (M.has(U)) return M.get(U);
-    let T = new MeshBasicMaterial({
+    const T = new MeshBasicMaterial({
       color: new Color(O).multiplyScalar(q),
       toneMapped: !0,
     });
     return ((T.name = "emissive"), M.set(U, T), T);
   }
-  let z = l3(context, o);
+  const z = l3(context, o);
   // 缁嬪绨崠鏍垱閸ュ墽娼冮懝鎻掓珤閸?D3D11 娑撳﹪顩诲▎?link 娴兼艾鎮撳銉╂▎婵夌偘瀵岀痪璺ㄢ柤閿涘牆鐤勫ù瀣礋濞嗏€冲讲鏉堢偓鏆熺粔鎺炵礆閿?  // 鏉╂瑩鍣烽崗鍫熷Ω鐎瑰啩婊戦崗銊╁劥閸掓稑缂撴總钘夎嫙娴溿倗绮?compileAsync 楠炴儼顢戠紓鏍槯閿涘苯鎮楃紒顓犲劋閻掓瑤绗夐崘宥呭幢娴ｅ繈鈧?
   async function precompile() {
-    let O = [],
+    const O = [],
       q = new Set();
-    for (let U of Object.values(c3)) {
+    for (const U of Object.values(c3)) {
       let T = f.get(U.fn);
       T ||
         ((T = g(e3 + Tn[U.fn] + t3, {
@@ -374,12 +374,12 @@ async function createMaterials(context) {
         f.set(U.fn, T));
       (q.has(T) || (q.add(T), O.push(T)));
     }
-    let U = x();
+    const U = x();
     (q.has(U.copy) || O.push(U.copy), q.has(U.normal) || O.push(U.normal));
-    let T = new Scene(),
+    const T = new Scene(),
       D = new PlaneGeometry(2, 2);
-    for (let C of O) {
-      let G = new Mesh(D, C);
+    for (const C of O) {
+      const G = new Mesh(D, C);
       ((G.frustumCulled = !1), T.add(G));
     }
     try {
@@ -403,7 +403,7 @@ async function createMaterials(context) {
       h.size && performance.now() - d > 4e3 && _();
     },
     prewarm(O) {
-      for (let q of O || Object.keys(l1)) w(q);
+      for (const q of O || Object.keys(l1)) w(q);
     },
     stats() {
       return {
@@ -414,7 +414,7 @@ async function createMaterials(context) {
       };
     },
     tileOf(O) {
-      let q = l1[O];
+      const q = l1[O];
       return q ? c3[q.set].tile : 1;
     },
   };

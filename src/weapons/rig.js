@@ -19,59 +19,59 @@ import {
 import { SKY_COLORS, SUN_LIGHT } from "../core/config.js";
 import { mergeGeometryParts } from "../core/geometry.js";
 
-var ti = Vector3;
+const ti = Vector3;
 
-var vl = Quaternion;
+const vl = Quaternion;
 
-var rm = Matrix4;
+const rm = Matrix4;
 
 // MILK FROG (奶蛙) skin palette — values are 5-bit RGB (0..31).
 // Reference: warm orange-yellow back, cream belly/palms, dark brown toe tips.
-var Bv = [30, 20, 5];
+const Bv = [30, 20, 5];
 
-var Fv = [30, 29, 24];
+const Fv = [30, 29, 24];
 
-var Lv = [31, 25, 13];
+const Lv = [31, 25, 13];
 
-var am = [30, 27, 20];
+const am = [30, 27, 20];
 
-var lm = [28, 18, 6];
+const lm = [28, 18, 6];
 
-var dC = [16, 9, 2];
+const dC = [16, 9, 2];
 
-var kf = [33, 24, 14];
+const kf = [33, 24, 14];
 
-var gl = [28, 18, 5];
+const gl = [28, 18, 5];
 
-var Df = [30, 22, 9];
+const Df = [30, 22, 9];
 
-var pC = [29, 18, 5];
+const pC = [29, 18, 5];
 
-var E_ = [27, 14, 4];
+const E_ = [27, 14, 4];
 
-var mC = [29, 19, 6];
+const mC = [29, 19, 6];
 
-var gC = [25, 15, 4];
+const gC = [25, 15, 4];
 
 // Dark brown toe/finger tips, as on the reference milk frog.
-var qc = [19, 13, 8];
+const qc = [19, 13, 8];
 
-var um = (i) => (i < 0 ? 0 : i > 1 ? 1 : i);
+const um = (i) => (i < 0 ? 0 : i > 1 ? 1 : i);
 
-var xl = (i, e, t) => ((t = um((t - i) / (e - i))), t * t * (3 - 2 * t));
+const xl = (i, e, t) => ((t = um((t - i) / (e - i))), t * t * (3 - 2 * t));
 
-var Ff = (i, e) => Math.sign(i) * Math.pow(Math.abs(i), e);
+const Ff = (i, e) => Math.sign(i) * Math.pow(Math.abs(i), e);
 
-var vC = (i) => {
-  let e = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+const vC = (i) => {
+  const e = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return e - Math.floor(e);
 };
 
-var Xo = new ti();
+const Xo = new ti();
 
-var S_ = new ti(0, 0, -1);
+const S_ = new ti(0, 0, -1);
 
-var yl = class {
+const yl = class {
   constructor(e) {
     ((this.N = e), (this.P = []), (this.C = []), (this.weld = []));
   }
@@ -91,18 +91,18 @@ var yl = class {
     this.weld.push(this.rings() - 1);
   }
   geo(e = !1) {
-    let t = this.N,
+    const t = this.N,
       n = this.rings(),
       s = [];
     for (let a = 0; a < n - 1; a++)
       for (let l = 0; l < t; l++) {
-        let c = a * t + l,
+        const c = a * t + l,
           u = a * t + ((l + 1) % t),
           h = c + t,
           f = u + t;
         e ? s.push(c, u, h, u, f, h) : s.push(c, h, u, u, h, f);
       }
-    let o = new BufferGeometry();
+    const o = new BufferGeometry();
     (o.setAttribute("position", new Float32BufferAttribute(this.P, 3)),
       o.setAttribute("color", new Float32BufferAttribute(this.C, 3)),
       o.setAttribute(
@@ -114,8 +114,8 @@ var yl = class {
       ),
       o.setIndex(s),
       o.computeVertexNormals());
-    let r = o.attributes.normal;
-    for (let a of this.weld) {
+    const r = o.attributes.normal;
+    for (const a of this.weld) {
       let l = 0,
         c = 0,
         u = 0;
@@ -123,7 +123,7 @@ var yl = class {
         ((l += r.getX(a * t + f)),
           (c += r.getY(a * t + f)),
           (u += r.getZ(a * t + f)));
-      let h = Math.hypot(l, c, u) || 1;
+      const h = Math.hypot(l, c, u) || 1;
       for (let f = 0; f < t; f++) r.setXYZ(a * t + f, l / h, c / h, u / h);
     }
     return o;
@@ -131,25 +131,25 @@ var yl = class {
 };
 
 function I_(i, e, t) {
-  let n = [],
+  const n = [],
     s = [],
     o = [],
     r = i.length,
     a = e.length;
   for (let c = 0; c < a; c++)
     for (let u = 0; u < r; u++) {
-      let h = t(i[u], e[c], Xo);
+      const h = t(i[u], e[c], Xo);
       (n.push(Xo.x, Xo.y, Xo.z), s.push(h[0], h[1], h[2]));
     }
   for (let c = 0; c < a - 1; c++)
     for (let u = 0; u < r - 1; u++) {
-      let h = c * r + u,
+      const h = c * r + u,
         f = h + 1,
         p = h + r,
         d = p + 1;
       o.push(h, f, p, f, d, p);
     }
-  let l = new BufferGeometry();
+  const l = new BufferGeometry();
   return (
     l.setAttribute("position", new Float32BufferAttribute(n, 3)),
     l.setAttribute("color", new Float32BufferAttribute(s, 3)),
@@ -163,25 +163,25 @@ function I_(i, e, t) {
   );
 }
 
-var Uv = [-1, -0.9, -0.5, 0, 0.5, 0.9, 1];
+const Uv = [-1, -0.9, -0.5, 0, 0.5, 0.9, 1];
 
-var cm = (i) => (Math.abs(i) > 0.95 ? -1 : Math.abs(i) > 0.8 ? 0.82 : 1);
+const cm = (i) => (Math.abs(i) > 0.95 ? -1 : Math.abs(i) > 0.8 ? 0.82 : 1);
 
 function Lf(i, e, t, n, s, o, r, a = null, l = !1, c = Uv, u = Uv) {
   return I_(c, u, (h, f, p) => {
-    let d = i + h * t,
+    const d = i + h * t,
       v = e + (l ? f : -f) * n,
       g = Math.min(cm(h), cm(f)),
       x = r(d, v) + (g < 0 ? -0.0022 : s * g);
     (p.set(d, l ? -x : x, v), a && a(p));
-    let y = typeof o == "function" ? o(h, f) : o,
+    const y = typeof o == "function" ? o(h, f) : o,
       b = g < 0 ? 0.5 : g < 1 ? 0.8 : 1;
     return [y[0] * b, y[1] * b, y[2] * b];
   });
 }
 
 // Frog fingers: shorter, much thicker, with rounded pads at the tips.
-var om = [
+const om = [
   {
     base: [-0.031, 0, -0.094],
     len: [0.042, 0.025, 0.021],
@@ -204,20 +204,20 @@ var om = [
   },
 ];
 
-var Nv = [
+const Nv = [
   12, 34, 44, 68, 90, 112, 136, 146, 168, 192, 220, 245, 270, 295, 320, 348,
 ].map((i) => (i * Math.PI) / 180);
 
-var T_ = Nv.length;
+const T_ = Nv.length;
 
-var A_ = 0.0012;
+const A_ = 0.0012;
 
-var R_ = [0.14, 0.22, 0.27, 0.73, 0.78, 0.88];
+const R_ = [0.14, 0.22, 0.27, 0.73, 0.78, 0.88];
 
-var xC = [0.1, 0.17, 0.1];
+const xC = [0.1, 0.17, 0.1];
 
 function z_(i) {
-  let e = new yl(T_),
+  const e = new yl(T_),
     { base: t, qs: n, len: s, rad: o } = i,
     r = i.pads || [1, 1, 0],
     a = i.patchJ ?? 1,
@@ -231,7 +231,7 @@ function z_(i) {
     (h.push(p.clone()),
       f.push(S_.clone().applyQuaternion(n[M + 1])),
       p.addScaledVector(f[M], s[M]));
-  let d = S_.clone().applyQuaternion(n[0]),
+  const d = S_.clone().applyQuaternion(n[0]),
     v = (M) => (M ? f[M - 1] : d),
     g = [0, 1, 2].map((M) => new ti().addVectors(v(M), f[M]).normalize()),
     x = (M, E) =>
@@ -239,17 +239,17 @@ function z_(i) {
       (M.y - h[E].y) * g[E].y +
       (M.z - h[E].z) * g[E].z,
     y = (M, E) => {
-      let w = x(M, E);
+      const w = x(M, E);
       w > 0 && M.addScaledVector(v(E), -w / v(E).dot(g[E]));
     },
     b = (M, E) => {
-      let w = x(M, E);
+      const w = x(M, E);
       w < 0 && M.addScaledVector(f[E], -w / f[E].dot(g[E]));
     },
     m = new ti(),
     A = new vl(),
     _ = (M, E, w, S) => {
-      let z = S.kD || 1,
+      const z = S.kD || 1,
         H = S.kP || 1,
         O = S.ao || 1;
       for (let q = 0; q < T_; q++) {
@@ -277,7 +277,7 @@ function z_(i) {
           (q === 0 || q === 8 || q === 9 || q === 15) && (Q *= 0.72),
           q >= 9 && (Q *= S.aoP || 1));
         // Milk-frog speckles: deterministic per-vertex mottling on the skin.
-        let sp = vC(m.x * 430 + m.y * 310 + m.z * 570);
+        const sp = vC(m.x * 430 + m.y * 310 + m.z * 570);
         (sp > 0.84 ? ((N = dC), (Q *= 0.9)) : sp > 0.73 && (N = lm),
           S.tipCol && (N = qc),
           e.v(m, N, Q));
@@ -307,7 +307,7 @@ function z_(i) {
     ));
   for (let M = 0; M < 3; M++) {
     for (let E = 0; E < 4; E++) {
-      let w = E / 3;
+      const w = E / 3;
       (A.slerpQuaternions(n[M], n[M + 1], w),
         _(
           A,
@@ -328,7 +328,7 @@ function z_(i) {
     }
     if (M < 2)
       for (let E = 0; E < R_.length; E++) {
-        let w = R_[E],
+        const w = R_[E],
           S =
             (o[M] + (o[M + 1] - o[M]) * w) * (1 - 0.06 * Math.sin(Math.PI * w));
         _(n[M + 1], Xo.copy(h[M]).addScaledVector(f[M], s[M] * w), S, {
@@ -341,7 +341,7 @@ function z_(i) {
         });
       }
     else {
-      let E = o[3],
+      const E = o[3],
         w = s[2] - E;
       (_(n[3], Xo.copy(h[2]).addScaledVector(f[2], s[2] * 0.2), o[2] * 0.97, {
         a: -1,
@@ -362,7 +362,7 @@ function z_(i) {
             wy: u,
           },
         ));
-      for (let S of [0, 0.6, 1.05, 1.36])
+      for (const S of [0, 0.6, 1.05, 1.36])
         _(
           n[3],
           Xo.copy(h[2]).addScaledVector(f[2], w + E * 1.08 * Math.sin(S)),
@@ -387,12 +387,12 @@ function z_(i) {
   return e.geo();
 }
 
-var yC = (i) => new vl().setFromAxisAngle(new ti(0, 1, 0), i);
+const yC = (i) => new vl().setFromAxisAngle(new ti(0, 1, 0), i);
 
-var bC = (i) => new vl().setFromAxisAngle(new ti(1, 0, 0), i);
+const bC = (i) => new vl().setFromAxisAngle(new ti(1, 0, 0), i);
 
 function C_(i, e) {
-  let t = [yC(e[3] || 0)];
+  const t = [yC(e[3] || 0)];
   for (let n = 0; n < 3; n++) t.push(t[n].clone().multiply(bC(-e[n])));
   return z_({
     base: new ti(i.base[0], i.base[1], i.base[2]),
@@ -403,15 +403,15 @@ function C_(i, e) {
 }
 
 function _C(i, e) {
-  let t = i.clone().negate(),
+  const t = i.clone().negate(),
     n = new ti().crossVectors(e, t);
   (n.lengthSq() < 1e-6 && n.set(1, 0, 0), n.normalize());
-  let s = new ti().crossVectors(t, n);
+  const s = new ti().crossVectors(t, n);
   return new vl().setFromRotationMatrix(new rm().makeBasis(n, s, t));
 }
 
 function MC(i) {
-  let e = i.map((o) => new ti(o[0], o[1], o[2]).normalize()),
+  const e = i.map((o) => new ti(o[0], o[1], o[2]).normalize()),
     t = new ti(-0.72, 0.69, 0),
     n = [],
     s = e[2].clone().sub(e[0]);
@@ -438,27 +438,27 @@ function MC(i) {
   );
 }
 
-var Qc = 0.006;
+const Qc = 0.006;
 
-var D_ = (i) => -0.0975 + 0.0125 * Math.pow((i + 0.008) / 0.04, 2);
+const D_ = (i) => -0.0975 + 0.0125 * Math.pow((i + 0.008) / 0.04, 2);
 
-var Ov = (i) => D_(i) + 0.006;
+const Ov = (i) => D_(i) + 0.006;
 
-var Hv = (i) => 0.029 + 0.014 * xl(0.05, 0.85, i);
+const Hv = (i) => 0.029 + 0.014 * xl(0.05, 0.85, i);
 
-var L_ = (i) => 0.0185 - 0.0065 * xl(0.1, 1, i);
+const L_ = (i) => 0.0185 - 0.0065 * xl(0.1, 1, i);
 
-var k_ = (i) =>
+const k_ = (i) =>
   0.0185 + 0.003 * Math.sin(Math.PI * um(i * 1.6)) - 0.0055 * xl(0.3, 1, i);
 
 function kv(i, e) {
-  let t = um((Qc - e) / (Qc - Ov(i))),
+  const t = um((Qc - e) / (Qc - Ov(i))),
     n = Math.min(0.999, Math.abs(i / Hv(t)));
   return L_(t) * Math.pow(1 - Math.pow(n, 2.5), 0.4);
 }
 
 function wC(i, e) {
-  let t = um((Qc - e) / (Qc - Ov(i))),
+  const t = um((Qc - e) / (Qc - Ov(i))),
     n = Hv(t),
     s = Math.min(0.999, Math.abs(i / n));
   return (
@@ -469,7 +469,7 @@ function wC(i, e) {
 }
 
 function EC() {
-  let e = new yl(24),
+  const e = new yl(24),
     t = new ti(),
     n = [
       [0, 0, 1, 1],
@@ -485,12 +485,12 @@ function EC() {
       [1, -0.009, 0.45, 0.985],
       [1, -0.0105, 0.04, 0.97],
     ];
-  for (let [s, o, r, a] of n) {
-    let l = Hv(s) * a * 1.12,
+  for (const [s, o, r, a] of n) {
+    const l = Hv(s) * a * 1.12,
       c = L_(s) * r * 1.06,
       u = k_(s) * r * 1.12;
     for (let h = 0; h < 24; h++) {
-      let f = ((h + 0.5) / 24) * Math.PI * 2,
+      const f = ((h + 0.5) / 24) * Math.PI * 2,
         p = Math.cos(f),
         d = Math.sin(f),
         v = l * Ff(p, 0.8),
@@ -513,7 +513,7 @@ function EC() {
 }
 
 function SC(i) {
-  let t = new yl(12),
+  const t = new yl(12),
     n = new ti(),
     s = new ti(),
     o = new ti(),
@@ -522,17 +522,17 @@ function SC(i) {
     l = new ti(i.x, i.y, i.z - 1).normalize(),
     c = [-0.12, 0, 0.2, 0.4, 0.6, 0.78, 0.9];
   for (let d = 0; d < c.length; d++) {
-    let v = c[d],
+    const v = c[d],
       g = d === 0 || d === c.length - 1;
     (s.set(-0.028, -0.007, -0.014).addScaledVector(i, 0.044 * v),
       o.set(-0.03, -0.003, -0.022 - 0.06 * v),
       r.subVectors(s, o));
-    let x = r.length() * 0.5 + 0.005;
+    const x = r.length() * 0.5 + 0.005;
     (r.normalize(), a.crossVectors(r, l).normalize());
-    let y = g ? 1e-5 : 0.0085 * (1 - 0.55 * v),
+    const y = g ? 1e-5 : 0.0085 * (1 - 0.55 * v),
       b = g ? 1e-5 : x * (1 - 0.3 * v * v);
     for (let m = 0; m < 12; m++) {
-      let A = ((m + 0.5) / 12) * Math.PI * 2,
+      const A = ((m + 0.5) / 12) * Math.PI * 2,
         _ = Math.cos(A),
         M = Math.sin(A);
       n.copy(s)
@@ -540,7 +540,7 @@ function SC(i) {
         .multiplyScalar(0.5)
         .addScaledVector(r, _ * b)
         .addScaledVector(a, M * y);
-      let E = a.y * M < 0;
+      const E = a.y * M < 0;
       t.v(n, E ? am : Bv, E ? 0.85 : 0.92);
     }
     g && t.collapse();
@@ -556,7 +556,7 @@ function SC(i) {
       (p += s.dot(o.cross(n))));
   if (p < 0) {
     for (let d = 0; d < f.length; d += 3) {
-      let v = f[d + 1];
+      const v = f[d + 1];
       ((f[d + 1] = f[d + 2]), (f[d + 2] = v));
     }
     u.computeVertexNormals();
@@ -566,26 +566,26 @@ function SC(i) {
 
 function P_(i) {
   if ((i.scale(-1, 1, 1), !i.index)) {
-    let t = i.attributes.position.count,
+    const t = i.attributes.position.count,
       n = new Uint32Array(t);
     for (let s = 0; s < t; s++) n[s] = s;
     i.setIndex(new BufferAttribute(n, 1));
   }
-  let e = i.index.array;
+  const e = i.index.array;
   for (let t = 0; t < e.length; t += 3) {
-    let n = e[t + 1];
+    const n = e[t + 1];
     ((e[t + 1] = e[t + 2]), (e[t + 2] = n));
   }
   return i;
 }
 
 function Vv(i) {
-  let e = [],
+  const e = [],
     t = i.debugParts || null,
     n = (d, v) => (e.push(v), t && t.push([d, v]), v);
   n("palm", EC());
   {
-    let d = [];
+    const d = [];
     for (let v = 0; v <= 30; v++) d.push(-1 + v / 15);
     n(
       "guard",
@@ -595,7 +595,7 @@ function Vv(i) {
           m = Math.min(cm(v), cm(g)),
           A = 0;
         for (let M = 0; M < 4; M++) {
-          let E = (y - om[M].base[0]) / 0.0058;
+          const E = (y - om[M].base[0]) / 0.0058;
           A += (M === 3 ? 0.8 : 1) * Math.exp(-E * E);
         }
         ((A = Math.min(1, A) * (1 - 0.55 * g * g)),
@@ -605,7 +605,7 @@ function Vv(i) {
               (m < 0 ? (g > 0.95 ? -0.008 : -0.003) : (0.0016 + 0.006 * A) * m),
             b,
           ));
-        let _ = m < 0 ? 0.6 : 0.85 + 1.3 * A;
+        const _ = m < 0 ? 0.6 : 0.85 + 1.3 * A;
         return [Lv[0] * _, Lv[1] * _, Lv[2] * _];
       }),
     );
@@ -632,10 +632,10 @@ function Vv(i) {
     ),
   ),
     n("heelPad", Lf(0.013, -0.03, 0.0135, 0.017, 0.0017, Fv, wC, null, !0)));
-  let s = [];
+  const s = [];
   for (let d = 0; d < 4; d++) {
     if (d === 0 && i.indexPoses) {
-      for (let v of i.indexPoses) s.push(C_(om[0], v));
+      for (const v of i.indexPoses) s.push(C_(om[0], v));
       continue;
     }
     n("finger" + d, C_(om[d], i.fingers[d]));
@@ -645,7 +645,7 @@ function Vv(i) {
       "web",
       SC(new ti(i.thumb[0][0], i.thumb[0][1], i.thumb[0][2]).normalize()),
     ));
-  let o = new ti(i.forearm[0], i.forearm[1], i.forearm[2]).normalize(),
+  const o = new ti(i.forearm[0], i.forearm[1], i.forearm[2]).normalize(),
     r = i.sleeve || 0.36,
     a = 0.022,
     l = new vl().setFromUnitVectors(new ti(0, 0, 1), o),
@@ -659,7 +659,7 @@ function Vv(i) {
       d
     );
   {
-    let v = new yl(24),
+    const v = new yl(24),
       g = new ti(),
       x = [
         [-0.0085, -0.0015, Df, 0.6],
@@ -676,9 +676,9 @@ function Vv(i) {
         [0.058, 0.0026, kf, 0.7],
         [0.058, -0.004, gl, 0.4],
       ];
-    for (let [y, b, m, A] of x)
+    for (const [y, b, m, A] of x)
       for (let _ = 0; _ < 24; _++) {
-        let M = ((_ + 0.5) / 24) * Math.PI * 2,
+        const M = ((_ + 0.5) / 24) * Math.PI * 2,
           E = Math.sin(M);
         v.v(
           h(
@@ -714,13 +714,13 @@ function Vv(i) {
       Lf(0.003, 0.004, 0.0065, 0.0115, 0.0022, pC, () => 0.022, h, !0),
     ));
   {
-    let d = [];
+    const d = [];
     for (let z = 0; z < 24; z++)
       (d.push(z * 15),
         (z === 4 || z === 16) && d.push(z * 15 + 11.5),
         (z === 5 || z === 17) && d.push(z * 15 + 3.5));
     d.sort((z, H) => z - H);
-    let v = d.length,
+    const v = d.length,
       g = d.indexOf(75),
       x = d.indexOf(255),
       y = new yl(v),
@@ -740,13 +740,13 @@ function Vv(i) {
       M = _.slice(),
       E = Math.ceil((m - 0.074) / 0.0052);
     for (let z = 0; z <= E; z++) {
-      let H = 0.074 + ((m - 0.074) * z) / E;
+      const H = 0.074 + ((m - 0.074) * z) / E;
       _.some((O) => Math.abs(O - H) < 0.0016) || M.push(H);
     }
     M.sort((z, H) => z - H);
-    for (let z of M) A.push([z, 6]);
+    for (const z of M) A.push([z, 6]);
     let w = 0;
-    for (let [z, H] of A)
+    for (const [z, H] of A)
       for (let O = 0; O < v; O++) {
         let q = (d[O] * Math.PI) / 180,
           U,
@@ -756,12 +756,12 @@ function Vv(i) {
         else if (H === 1) ((U = 0.0372), (T = 1.15));
         else if (H === 2) ((U = 0.0377), (T = 1.1));
         else if (H === 3) {
-          let C = Math.cos(q * 12);
+          const C = Math.cos(q * 12);
           ((U = 0.0368 + 0.0012 * C), (T = 0.62 + 0.26 * C));
         } else if (H === 4) ((U = 0.0356), (T = 0.55));
         else if (H === 5) ((U = 0.038), (T = 0.9));
         else {
-          let C = (z - 0.0685) / (m - 0.0685),
+          const C = (z - 0.0685) / (m - 0.0685),
             G = 0.0048 * Math.exp(-Math.pow((C - 0.13) / 0.11, 2)),
             j = 0.0048 * xl(0.62, 0.85, C),
             N =
@@ -804,7 +804,7 @@ function Vv(i) {
               0.78 +
               0.26 * xl(-1.1, 0.5, (G * N + j * Q) / (G + j + 8e-4)) +
               0.04 * K));
-          let ie = vC(w);
+          const ie = vC(w);
           z > 0.1575 && z < 0.167
             ? ((D = gC), (T *= 0.85 + 0.25 * ie))
             : z > 0.1425 && z < 0.1815 && ((D = mC), (T *= 0.78 + 0.3 * ie));
@@ -819,7 +819,7 @@ function Vv(i) {
       }
     for (let z = 0; z < v; z++) y.v(b.set(0, 0, m + 0.006), E_, 0.3);
     y.collapse();
-    let S = y.geo(!0);
+    const S = y.geo(!0);
     (S.applyMatrix4(
       new rm()
         .makeTranslation(0, 0, a)
@@ -828,7 +828,7 @@ function Vv(i) {
     ),
       n("sleeve", S));
   }
-  let p = {
+  const p = {
     fabric: mergeGeometryParts(e),
     rubber: null,
     index: s.length ? s : null,
@@ -841,7 +841,7 @@ function Vv(i) {
   );
 }
 
-var hm = {
+const hm = {
   model: [8, 8, 330, 84],
   maker: [8, 100, 560, 40],
   cal: [8, 146, 560, 40],
@@ -862,17 +862,17 @@ var hm = {
   r12: [328, 420, 56, 40],
 };
 
-var Uf = 1024;
+const Uf = 1024;
 
-var Nf = 512;
+const Nf = 512;
 
 function TC() {
-  let i = document.createElement("canvas");
+  const i = document.createElement("canvas");
   ((i.width = Uf), (i.height = Nf));
-  let e = i.getContext("2d");
+  const e = i.getContext("2d");
   (e.clearRect(0, 0, Uf, Nf), (e.textBaseline = "middle"));
-  let t = (u, h, f, p, d = "left") => {
-      let [v, g, x, y] = hm[u];
+  const t = (u, h, f, p, d = "left") => {
+      const [v, g, x, y] = hm[u];
       ((e.font = f),
         (e.fillStyle = p),
         (e.textAlign = d),
@@ -895,12 +895,12 @@ function TC() {
     t("semi", "1", `700 30px ${n}`, r, "center"),
     t("auto", "A", `700 30px ${n}`, "rgba(205,60,40,0.95)", "center"),
     t("rack", "B4-07", `800 104px ${o}`, "rgba(214,206,170,0.9)", "center"));
-  for (let u of [2, 4, 6, 8, 10, 12])
+  for (const u of [2, 4, 6, 8, 10, 12])
     t("r" + u, "T" + u, `600 30px ${s}`, "rgba(190,192,188,0.85)", "center");
   (t("optic", "HX-2 REFLEX", `700 44px ${n}`, r, "center"),
     t("light", "900 LM  IPX8", `600 40px ${n}`, r, "center"));
   {
-    let [u, h] = hm.warn;
+    const [u, h] = hm.warn;
     ((e.fillStyle = r),
       (e.textAlign = "left"),
       (e.font = `600 24px ${n}`),
@@ -911,7 +911,7 @@ function TC() {
       ].forEach((f, p) => e.fillText(f, u + 2, h + 20 + p * 34)));
   }
   {
-    let [u, h, f, p] = hm.dots;
+    const [u, h, f, p] = hm.dots;
     ((e.fillStyle = r),
       e.beginPath(),
       e.arc(u + 12, h + p / 2, 7, 0, 7),
@@ -926,10 +926,10 @@ function TC() {
     l = () => ((a = (a * 16807) % 2147483647), a / 2147483647);
   for (let u = 0; u < 2600; u++) {
     e.fillStyle = `rgba(0,0,0,${0.25 + l() * 0.6})`;
-    let h = l() < 0.9 ? 1 + l() * 1.5 : 2 + l() * 5;
+    const h = l() < 0.9 ? 1 + l() * 1.5 : 2 + l() * 5;
     e.fillRect(l() * Uf, l() * Nf, h, h * (0.4 + l()));
   }
-  let c = new CanvasTexture(i);
+  const c = new CanvasTexture(i);
   return (
     (c.colorSpace = SRGBColorSpace),
     (c.anisotropy = 8),
@@ -940,11 +940,11 @@ function TC() {
 }
 
 function F_(i) {
-  let e = [],
+  const e = [],
     t = [],
     n = [],
     s = [];
-  for (let [l, c, u, h, f, p, d = 0] of i) {
+  for (const [l, c, u, h, f, p, d = 0] of i) {
     let [v, g, x, y] = hm[l],
       b = (f * x) / y,
       m = v / Uf,
@@ -976,28 +976,28 @@ function F_(i) {
             ]),
       d)
     ) {
-      let z = Math.cos(d),
+      const z = Math.cos(d),
         H = Math.sin(d),
         O = u,
         q = -h;
-      for (let U of w) {
-        let T = U[1] - O,
+      for (const U of w) {
+        const T = U[1] - O,
           D = U[2] - q;
         ((U[1] = O + T * z - D * H), (U[2] = q + T * H + D * z));
       }
     }
-    for (let z of w) e.push(z[0], z[1], z[2]);
+    for (const z of w) e.push(z[0], z[1], z[2]);
     t.push(m, M, A, M, A, _, m, _);
-    let S = p === "L" ? [-1, 0, 0] : p === "R" ? [1, 0, 0] : [0, 1, 0];
+    const S = p === "L" ? [-1, 0, 0] : p === "R" ? [1, 0, 0] : [0, 1, 0];
     for (let z = 0; z < 4; z++) n.push(S[0], S[1], S[2]);
     s.push(E, E + 1, E + 2, E, E + 2, E + 3);
   }
-  let o = new BufferGeometry();
+  const o = new BufferGeometry();
   (o.setAttribute("position", new Float32BufferAttribute(e, 3)),
     o.setAttribute("uv", new Float32BufferAttribute(t, 2)),
     o.setAttribute("normal", new Float32BufferAttribute(n, 3)),
     o.setIndex(s));
-  let r = new MeshStandardMaterial({
+  const r = new MeshStandardMaterial({
       map: TC(),
       transparent: !0,
       roughness: 0.62,
@@ -1013,27 +1013,27 @@ function F_(i) {
 }
 
 function U_(i, e) {
-  let t = new Shape();
+  const t = new Shape();
   (i.forEach((r, a) => (a ? t.lineTo(r[0], r[1]) : t.moveTo(r[0], r[1]))),
     t.closePath());
-  let n = new ShapeGeometry(t);
+  const n = new ShapeGeometry(t);
   n.translate(0, 0, -e);
   {
     let r = 1e9,
       a = -1e9,
       l = 1e9,
       c = -1e9;
-    for (let f of i)
+    for (const f of i)
       ((r = Math.min(r, f[0])),
         (a = Math.max(a, f[0])),
         (l = Math.min(l, f[1])),
         (c = Math.max(c, f[1])));
-    let u = n.attributes.position,
+    const u = n.attributes.position,
       h = n.attributes.uv;
     for (let f = 0; f < u.count; f++)
       h.setXY(f, (u.getX(f) - r) / (a - r), (u.getY(f) - l) / (c - l));
   }
-  let s = new ShaderMaterial({
+  const s = new ShaderMaterial({
       transparent: !0,
       premultipliedAlpha: !0,
       depthWrite: !1,
@@ -1112,13 +1112,13 @@ function U_(i, e) {
 }
 
 function N_() {
-  let i = [],
+  const i = [],
     e = [],
     t = [],
     n = [],
     s = (d, v, g, x, y) => {
-      let b = i.length / 3;
-      for (let m of [d, v, g, x]) i.push(m[0], m[1], m[2]);
+      const b = i.length / 3;
+      for (const m of [d, v, g, x]) i.push(m[0], m[1], m[2]);
       e.push(0, 0, 1, 0, 1, 1, 0, 1);
       for (let m = 0; m < 4; m++) t.push(y);
       n.push(b, b + 1, b + 2, b, b + 2, b + 3);
@@ -1137,11 +1137,11 @@ function N_() {
       [-0.13 * 0.7, 0.13 * 0.7, -0.09],
       0,
     ));
-  let r = 0.065,
+  const r = 0.065,
     a = 0.34;
   (s([-r, 0, 0.01], [r, 0, 0.01], [r, 0, -a], [-r, 0, -a], 1),
     s([0, -r, 0.01], [0, r, 0.01], [0, r, -a], [0, -r, -a], 1));
-  let l = 0.17,
+  const l = 0.17,
     c = 0.05,
     u = 0.035;
   (s([-l, -c, u], [l, -c, u], [l, c, u], [-l, c, u], 2),
@@ -1160,12 +1160,12 @@ function N_() {
       [-0.03, 0.03, 0.02],
       4,
     ));
-  let h = new BufferGeometry();
+  const h = new BufferGeometry();
   (h.setAttribute("position", new Float32BufferAttribute(i, 3)),
     h.setAttribute("uv", new Float32BufferAttribute(e, 2)),
     h.setAttribute("aType", new Float32BufferAttribute(t, 1)),
     h.setIndex(n));
-  let f = new ShaderMaterial({
+  const f = new ShaderMaterial({
       transparent: !0,
       depthWrite: !1,
       blending: AdditiveBlending,
@@ -1222,11 +1222,11 @@ function N_() {
   return ((p.renderOrder = 10), (p.frustumCulled = !1), p);
 }
 
-var Wv = {
+const Wv = {
   value: 1,
 };
 
-var AC = `
+const AC = `
 varying vec3 vObjP; varying vec3 vWNrm; varying vec3 vONrm; uniform float uKind; uniform float uRain;
 float dh3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float dn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -1243,7 +1243,7 @@ vec3 dBump(vec3 N, float h){ vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vVie
   return normalize(abs(det) * N - g); }
 `;
 
-var RC = `
+const RC = `
 vec3 dP = vObjP; vec3 dAn = abs(vONrm);
 vec2 dUV = (dAn.y > dAn.x && dAn.y > dAn.z) ? dP.xz : (dAn.x > dAn.z ? dP.zy : dP.xy);
 float dSm = dn3(dP * 36.0), dSm2 = dn3(dP * 150.0 + 7.0), dFine = dn3(dP * 2400.0);
@@ -1272,7 +1272,7 @@ roughnessFactor = mix(roughnessFactor, 0.10, dDrop);
 diffuseColor.rgb *= 1.0 - 0.18 * dWet;
 `;
 
-var CC = `
+const CC = `
 normal = dBump(normal, dHt + dDropH * 0.32);
 `;
 

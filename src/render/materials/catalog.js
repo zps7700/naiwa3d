@@ -1,6 +1,6 @@
 import { ShaderChunk } from "../../vendor/three-r180.js";
 
-var c3 = {
+const c3 = {
   asphalt: {
     fn: "asphalt",
     size: 1,
@@ -208,29 +208,29 @@ var c3 = {
   },
 };
 
-var cA = [0.42, 0.38, 0.5, 0];
+const cA = [0.42, 0.38, 0.5, 0];
 
-var kc = [0.05, 0.62, 0.65, 0.7];
+const kc = [0.05, 0.62, 0.65, 0.7];
 
-var aa = [0, 0.7, 0.55, 0.5];
+const aa = [0, 0.7, 0.55, 0.5];
 
-var uA = [0.3, 0.6, 0.55, 0];
+const uA = [0.3, 0.6, 0.55, 0];
 
-var i1 = [0.08, 0.62, 0.6, 0.5];
+const i1 = [0.08, 0.62, 0.6, 0.5];
 
-var u3 = [0.4, 0.5, 0.6, 0];
+const u3 = [0.4, 0.5, 0.6, 0];
 
-var s1 = [0, 1, 0, 0];
+const s1 = [0, 1, 0, 0];
 
-var o1 = [0.22, 0.12, 0.35, 0.35];
+const o1 = [0.22, 0.12, 0.35, 0.35];
 
-var hA = [0.14, 0.1, 0.8, 0.2];
+const hA = [0.14, 0.1, 0.8, 0.2];
 
-var r1 = [0.07, 0.06, 3, 0];
+const r1 = [0.07, 0.06, 3, 0];
 
-var a1 = [0, 0, 1, 0];
+const a1 = [0, 0, 1, 0];
 
-var Nt = (i, e = {}) => ({
+const Nt = (i, e = {}) => ({
   set: i,
   tint: 0,
   color: 16777215,
@@ -242,7 +242,7 @@ var Nt = (i, e = {}) => ({
   ...e,
 });
 
-var Xa = (i) =>
+const Xa = (i) =>
   Nt("paint", {
     tint: 1,
     color: i,
@@ -250,7 +250,7 @@ var Xa = (i) =>
     macro: [0.2, 0.16, 0.4, 0.45],
   });
 
-var l1 = {
+const l1 = {
   asphalt: Nt("asphalt", {
     wet: [0.45, 0.3, 0.5, 0],
     macro: o1,
@@ -741,20 +741,20 @@ var l1 = {
   }),
 };
 
-var fA = Nt("metal", {
+const fA = Nt("metal", {
   tint: 1,
   color: 8027520,
   wet: aa,
 });
 
-var dA = `
+const dA = `
 varying vec3 vSlPos;
 #ifdef SL_TRIPLANAR
 varying vec3 vSlONrm; varying vec3 vSlAx; varying vec3 vSlAy;
 #endif
 `;
 
-var pA = `
+const pA = `
 #ifdef SL_TRIPLANAR
   vSlPos = position; vSlONrm = normal;
   vec3 slAx = vec3(1.0, 0.0, 0.0), slAy = vec3(0.0, 1.0, 0.0);
@@ -774,7 +774,7 @@ var pA = `
 #endif
 `;
 
-var mA = `
+const mA = `
 uniform float uSlWet; uniform vec4 uSlWetP; uniform vec4 uSlMacro; uniform vec3 uSlUv; uniform vec2 uSlX;
 varying vec3 vSlPos;
 #ifdef SL_TRIPLANAR
@@ -791,7 +791,7 @@ float slN3(vec3 x){
 }
 `;
 
-var gA = `
+const gA = `
 #ifdef SL_TRIPLANAR
   { vec3 slOn = normalize(vSlONrm); vec3 slW3 = pow(abs(slOn), vec3(6.0)); slTw = slW3 / (slW3.x + slW3.y + slW3.z);
     vec3 slQ = vSlPos * uSlUv.z; slUx = slQ.zy; slUy = slQ.xz; slUz = slQ.xy; }
@@ -891,7 +891,7 @@ var gA = `
 #endif
 `;
 
-var vA = `
+const vA = `
 float roughnessFactor = roughness * slORM.g;
 #ifdef SL_FX
   roughnessFactor += uSlMacro.y * ((slMac2 - 0.5) * 1.4 + (slMac - 0.5) * 0.8);
@@ -905,11 +905,11 @@ float roughnessFactor = roughness * slORM.g;
 roughnessFactor = clamp(roughnessFactor, 0.045, 1.0);
 `;
 
-var xA = `
+const xA = `
 float metalnessFactor = metalness * slORM.b;
 `;
 
-var yA = `
+const yA = `
 #ifdef SL_TRIPLANAR
   { vec3 slOn = normalize(vSlONrm);
     vec3 slTx = texture2D(normalMap, slUx).xyz * 2.0 - 1.0, slTy = texture2D(normalMap, slUy).xyz * 2.0 - 1.0, slTz = texture2D(normalMap, slUz).xyz * 2.0 - 1.0;
@@ -929,7 +929,7 @@ var yA = `
 #endif
 `;
 
-var bA = ShaderChunk.aomap_fragment.replace(
+const bA = ShaderChunk.aomap_fragment.replace(
   "texture2D( aoMap, vAoMapUv ).r",
   "slORM.r",
 );

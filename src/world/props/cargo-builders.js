@@ -25,19 +25,19 @@ import {
 } from "./detail-geometry.js";
 import { tv } from "./detailed-builders.js";
 
-var tb = new THREE.Quaternion();
+const tb = new THREE.Quaternion();
 
-var iR = new THREE.Vector3(0, 1, 0);
+const iR = new THREE.Vector3(0, 1, 0);
 
-var T1 = new THREE.Vector3();
+const T1 = new THREE.Vector3();
 
-var nb = new THREE.Matrix4();
+const nb = new THREE.Matrix4();
 
 function zr(i, e, t, n, s = 0.006, o = !1) {
   T1.set(e[0] - i[0], e[1] - i[1], e[2] - i[2]);
-  let r = T1.length();
+  const r = T1.length();
   T1.normalize();
-  let a = o ? boxGeometry(t, r, n) : Ge(t, r, n, s);
+  const a = o ? boxGeometry(t, r, n) : Ge(t, r, n, s);
   return (
     tb.setFromUnitVectors(iR, T1),
     nb.compose(
@@ -54,10 +54,10 @@ function zr(i, e, t, n, s = 0.006, o = !1) {
   );
 }
 
-var sR = (i) => {
+const sR = (i) => {
   let e = 0;
   for (let t = 0; t < i.length; t++) {
-    let n = i[t],
+    const n = i[t],
       s = i[(t + 1) % i.length];
     e += n[0] * s[1] - s[0] * n[1];
   }
@@ -65,7 +65,7 @@ var sR = (i) => {
 };
 
 function ib(i, e, t, n, s, o, r, a, l, c) {
-  let u = tv(t, n, r, a);
+  const u = tv(t, n, r, a);
   (i.push({
     p: [e, t, o > 0 ? s - n / 2 : -(s - n / 2)],
     r: [o > 0 ? tt : -tt, 0, 0],
@@ -73,14 +73,14 @@ function ib(i, e, t, n, s, o, r, a, l, c) {
     i.push({
       r: [0, c() * 6, 0],
     }));
-  let h = c() * 20;
+  const h = c() * 20;
   i.add("tire", u, null, (p, d, v) => {
-    let g = Math.hypot(p, v);
+    const g = Math.hypot(p, v);
     return g < r + 0.01
       ? 0.45
       : 0.78 + 0.22 * gn(Math.atan2(v, p) * 3 + h, g * 30);
   });
-  let f = n * 0.8;
+  const f = n * 0.8;
   (i.add(
     "paint_yellow",
     us(
@@ -120,7 +120,7 @@ function ib(i, e, t, n, s, o, r, a, l, c) {
       0.7,
     ));
   for (let p = 0; p < 6; p++) {
-    let d = (p * At) / 3;
+    const d = (p * At) / 3;
     i.add(
       "steel_galv",
       cylinderGeometry(0.011, 0.012, 0.016, 6),
@@ -134,7 +134,7 @@ function ib(i, e, t, n, s, o, r, a, l, c) {
 }
 
 function oR(i, e) {
-  let t = new Kn(i, "forklift", e.seed || 0),
+  const t = new Kn(i, "forklift", e.seed || 0),
     n = t.rng,
     s = zi(+e.forksUp || 0, 0, 1),
     o = s * 1.5,
@@ -152,7 +152,7 @@ function oR(i, e) {
     y = 0.18,
     b = -1.1,
     m = 0.46;
-  for (let K of [1, -1])
+  for (const K of [1, -1])
     (ib(t, v, p, d, g, K, 0.195, 24, 0, n),
       ib(t, b, x, y, m, K, 0.155, 20, 0, n));
   (t.add(u, vn([v, p, -0.4], [v, p, 0.4], 0.07, 8), null, 0.5),
@@ -172,7 +172,7 @@ function oR(i, e) {
       },
       0.55,
     ));
-  for (let K of [1, -1]) {
+  for (const K of [1, -1]) {
     (t.add(
       a,
       Ge(0.6, 0.3, 0.17, 0.02),
@@ -197,15 +197,15 @@ function oR(i, e) {
         },
         0.6,
       ));
-    let ie = [],
+    const ie = [],
       F = p + 0.035,
       X = p + 0.06;
     for (let ne = 0; ne <= 7; ne++) {
-      let re = 0.12 + ((At - 0.5) * ne) / 7;
+      const re = 0.12 + ((At - 0.5) * ne) / 7;
       ie.push([v + Math.cos(re) * X, p + Math.sin(re) * X]);
     }
     for (let ne = 7; ne >= 0; ne--) {
-      let re = 0.12 + ((At - 0.5) * ne) / 7;
+      const re = 0.12 + ((At - 0.5) * ne) / 7;
       ie.push([v + Math.cos(re) * F, p + Math.sin(re) * F]);
     }
     t.add(
@@ -227,7 +227,7 @@ function oR(i, e) {
     },
     0.6,
   );
-  for (let K of [-0.12, 0.1])
+  for (const K of [-0.12, 0.1])
     t.add(
       "rubber",
       Ge(0.1, 0.02, 0.07, 0.006),
@@ -237,10 +237,10 @@ function oR(i, e) {
       },
       0.8,
     );
-  let A = eo(0.62, 0.63, 1.12, 0.12, 3, 3, 3);
+  const A = eo(0.62, 0.63, 1.12, 0.12, 3, 3, 3);
   (to(A, (K) => {
     if (K.y > 0.1) {
-      let ie = (K.y - 0.1) / 0.215;
+      const ie = (K.y - 0.1) / 0.215;
       K.x += 0.03 * ie * (K.x < 0 ? 1 : 0);
     }
   }),
@@ -282,7 +282,7 @@ function oR(i, e) {
         r: [0, -tt, 0],
       },
     ));
-  for (let K of [1, -1])
+  for (const K of [1, -1])
     (t.add(
       i.mats.emissive(16722450, 0.16),
       Ge(0.012, 0.05, 0.11, 0.004),
@@ -340,7 +340,7 @@ function oR(i, e) {
       },
       c(),
     ));
-  for (let K of [1, -1]) {
+  for (const K of [1, -1]) {
     (t.label(
       f,
       {
@@ -382,7 +382,7 @@ function oR(i, e) {
     },
     0.5,
   );
-  let _ = eo(0.46, 0.1, 0.46, 0.04, 3, 3, 3);
+  const _ = eo(0.46, 0.1, 0.46, 0.04, 3, 3, 3);
   (to(_, (K) => {
     K.y > 0 && (K.y -= 0.018 * Math.cos(K.x * 5) * Math.cos(K.z * 5));
   }),
@@ -394,7 +394,7 @@ function oR(i, e) {
       },
       1,
     ));
-  let M = eo(0.1, 0.5, 0.44, 0.04, 3, 4, 3);
+  const M = eo(0.1, 0.5, 0.44, 0.04, 3, 4, 3);
   (to(M, (K) => {
     K.x > 0 && (K.x -= 0.02 * Math.cos(K.z * 5.5));
   }),
@@ -407,7 +407,7 @@ function oR(i, e) {
       },
       1,
     ));
-  for (let K of [1, -1])
+  for (const K of [1, -1])
     t.add(
       u,
       zr([-0.78, 1.08, K * 0.24], [-0.82, 1.3, K * 0.24], 0.03, 0.012, 0.004),
@@ -433,7 +433,7 @@ function oR(i, e) {
     null,
     c(),
   );
-  let E = Math.atan2(0.12, 0.09);
+  const E = Math.atan2(0.12, 0.09);
   (t.push({
     p: [0.253, 1.082, 0],
     r: [0, 0, E],
@@ -482,7 +482,7 @@ function oR(i, e) {
       0.9,
     ),
     t.pop());
-  let w = [0.3, 1.1, 0.04],
+  const w = [0.3, 1.1, 0.04],
     S = [0.1, 1.31, 0.04];
   (t.add(u, vn(w, S, 0.024, 8), null, 0.5),
     t.push({
@@ -498,7 +498,7 @@ function oR(i, e) {
       1,
     ));
   for (let K = 0; K < 3; K++) {
-    let ie = (K * At * 2) / 3 + 0.5;
+    const ie = (K * At * 2) / 3 + 0.5;
     t.add(
       u,
       vn(
@@ -531,7 +531,7 @@ function oR(i, e) {
     ),
     t.pop());
   for (let K = 0; K < 3; K++) {
-    let ie = -0.2 - K * 0.055,
+    const ie = -0.2 - K * 0.055,
       F = [0.33, 1.12, ie],
       X = [0.25 - K * 0.012, 1.3 - K * 0.01, ie - 0.01];
     (t.add("steel_bare", vn(F, X, 0.007, 5), null, 0.8),
@@ -545,7 +545,7 @@ function oR(i, e) {
       ));
   }
   {
-    let K = [0.3, 1.1, 0.27],
+    const K = [0.3, 1.1, 0.27],
       ie = [0.2, 1.24, 0.29];
     (t.add("steel_bare", vn(K, ie, 0.008, 5), null, 0.8),
       t.add(
@@ -558,10 +558,10 @@ function oR(i, e) {
         0.9,
       ));
   }
-  let z = 2.045,
+  const z = 2.045,
     H = [];
-  for (let K of [1, -1]) {
-    let ie = [0.47, 1.08, K * 0.4],
+  for (const K of [1, -1]) {
+    const ie = [0.47, 1.08, K * 0.4],
       F = [0.27, z, K * 0.46],
       X = [-1, 1, K * 0.44],
       ne = [-0.95, z, K * 0.46];
@@ -589,7 +589,7 @@ function oR(i, e) {
         },
         0.5,
       ));
-    let re = 0.36,
+    const re = 0.36,
       $ = 1.66;
     (t.add(
       u,
@@ -647,7 +647,7 @@ function oR(i, e) {
         },
       ));
   }
-  for (let K of [0.28, -0.96])
+  for (const K of [0.28, -0.96])
     t.add(
       u,
       Ge(0.05, 0.06, 0.92, 0.01),
@@ -709,9 +709,9 @@ function oR(i, e) {
         raw: !0,
       },
     ));
-  let O = -1.4,
+  const O = -1.4,
     q = 1.23 + 0.05 + 0.155;
-  for (let K of [-0.2, 0.2])
+  for (const K of [-0.2, 0.2])
     (t.add(
       u,
       Ge(0.3, 0.07, 0.04, 0.008),
@@ -808,13 +808,13 @@ function oR(i, e) {
       },
     ),
     t.pop());
-  let U = 0.6,
+  const U = 0.6,
     T = 0.73,
     D = 0.375,
     C = 0.08,
     G = 2.02;
-  for (let K of [1, -1]) {
-    let ie = K * D,
+  for (const K of [1, -1]) {
+    const ie = K * D,
       F = [
         [U, ie],
         [T, ie],
@@ -848,12 +848,12 @@ function oR(i, e) {
         p: [0.665, 1.3, K * (D + 0.002)],
         r: [0, K > 0 ? 0 : At, 0],
       }));
-    let X = [0.36, 0.66, K * 0.3],
+    const X = [0.36, 0.66, K * 0.3],
       ne = [0.6, 0.86, K * 0.33],
       re = [0.5, 0.777, K * 0.317];
     (t.add(u, vn(X, re, 0.034, 8, !0), null, 0.55),
       t.add("steel_bare", vn(re, ne, 0.018, 6), null, 1));
-    let $ = K * 0.13,
+    const $ = K * 0.13,
       ue = 1.9 + r,
       me = 0.055,
       ee = [
@@ -865,12 +865,12 @@ function oR(i, e) {
     ee.push([0.615, ue, $], [0.615, 1, $]);
     let B = 0;
     for (let P = 0; P < ee.length - 1; P++) {
-      let V = ee[P],
+      const V = ee[P],
         Y = ee[P + 1],
         L = Math.hypot(Y[0] - V[0], Y[1] - V[1]),
         Z = Math.max(1, Math.round(L / 0.058));
       for (let J = 0; J < Z; J++, B++) {
-        let oe = J / Z,
+        const oe = J / Z,
           fe = (J + 0.86) / Z,
           le = (R) => [V[0] + (Y[0] - V[0]) * R, V[1] + (Y[1] - V[1]) * R, $];
         t.add(
@@ -953,7 +953,7 @@ function oR(i, e) {
         r: [0, -tt, 0],
       },
     ));
-  for (let K of [0.21, 0.245])
+  for (const K of [0.21, 0.245])
     t.add(
       "rubber",
       tubeGeometry(
@@ -975,8 +975,8 @@ function oR(i, e) {
   t.push({
     p: [0, o, 0],
   });
-  let j = 0.06;
-  for (let K of [j + 0.12, j + 0.5])
+  const j = 0.06;
+  for (const K of [j + 0.12, j + 0.5])
     t.add(
       u,
       Ge(0.04, 0.1, 1.02, 0.008),
@@ -993,7 +993,7 @@ function oR(i, e) {
     },
     0.9,
   );
-  for (let K of [1, -1])
+  for (const K of [1, -1])
     (t.add(
       u,
       Ge(0.03, 0.5, 0.06, 0.006),
@@ -1052,9 +1052,9 @@ function oR(i, e) {
       },
       h(),
     );
-  let N = 0.035;
-  for (let K of [1, -1]) {
-    let ie = Mo(
+  const N = 0.035;
+  for (const K of [1, -1]) {
+    const ie = Mo(
       [
         [0.777, N],
         [1.45, N],
@@ -1077,7 +1077,7 @@ function oR(i, e) {
         p: [0, 0, K * 0.26],
       },
       (F, X, ne) => {
-        let re = zi((F - 0.8) / 0.9, 0, 1),
+        const re = zi((F - 0.8) / 0.9, 0, 1),
           $ = gn(F * 14, ne * 30 + K);
         return (0.5 + 0.5 * re) * (0.8 + 0.2 * $);
       },
@@ -1100,7 +1100,7 @@ function oR(i, e) {
       ));
   }
   t.pop();
-  let Q = Math.max(2.2, 0.06 + o + 1.36, 2.04 + r);
+  const Q = Math.max(2.2, 0.06 + o + 1.36, 2.04 + r);
   return t.finish({
     size: [3.4, Q, 1.25],
     colliders: [
@@ -1145,7 +1145,7 @@ function oR(i, e) {
 }
 
 function rR(i, e) {
-  let t = new Kn(i, "generator", e.seed || 0),
+  const t = new Kn(i, "generator", e.seed || 0),
     n = t.rng,
     [s, o] = Ja(e.color, "yellow"),
     r = (m = 1) => (typeof o == "number" ? o * m : o.map((A) => A * m)),
@@ -1155,7 +1155,7 @@ function rR(i, e) {
     u = 0.3,
     h = 1.16,
     f = (u + h) / 2;
-  for (let m of [1, -1]) {
+  for (const m of [1, -1]) {
     t.add(
       a,
       Ge(2.2, 0.14, 0.1, 0.012),
@@ -1164,7 +1164,7 @@ function rR(i, e) {
       },
       0.6,
     );
-    for (let A of [-0.45, 0.45])
+    for (const A of [-0.45, 0.45])
       t.add(
         a,
         boxGeometry(0.22, 0.075, 0.004),
@@ -1174,7 +1174,7 @@ function rR(i, e) {
         0.12,
       );
   }
-  for (let m of [-0.85, 0, 0.85])
+  for (const m of [-0.85, 0, 0.85])
     t.add(
       a,
       boxGeometry(0.1, 0.1, 0.72),
@@ -1207,7 +1207,7 @@ function rR(i, e) {
       },
       r(0.9),
     ));
-  for (let m of [-0.52, 0.52])
+  for (const m of [-0.52, 0.52])
     t.add(
       s,
       boxGeometry(0.04, 0.012, 0.95),
@@ -1216,8 +1216,8 @@ function rR(i, e) {
       },
       r(0.85),
     );
-  for (let m of [1, -1]) {
-    let A = m > 0 ? 0 : At;
+  for (const m of [1, -1]) {
+    const A = m > 0 ? 0 : At;
     ([-0.66, 0, 0.66].forEach((_, M) => {
       (t.add(
         s,
@@ -1243,7 +1243,7 @@ function rR(i, e) {
           },
           0.8,
         ));
-      for (let E of [-0.25, 0.25])
+      for (const E of [-0.25, 0.25])
         t.add(
           "steel_galv",
           cylinderGeometry(0.009, 0.009, 0.06, 5, !0),
@@ -1253,7 +1253,7 @@ function rR(i, e) {
           0.7,
         );
       if (M > 0) {
-        let E = M === 2 ? 8 : 5,
+        const E = M === 2 ? 8 : 5,
           w = 0.42,
           S = M === 2 ? f + 0.14 : f - 0.16;
         t.add(
@@ -1318,7 +1318,7 @@ function rR(i, e) {
       },
       r(0.8),
     );
-  for (let m of [1, -1])
+  for (const m of [1, -1])
     (t.add(
       s,
       boxGeometry(0.03, 0.72, 0.03),
@@ -1335,7 +1335,7 @@ function rR(i, e) {
         },
         r(0.9),
       ));
-  let p = -c - 0.004,
+  const p = -c - 0.004,
     d = 0.14;
   (t.add(
     a,
@@ -1354,7 +1354,7 @@ function rR(i, e) {
       },
       r(0.9),
     ));
-  for (let m of [1, -1])
+  for (const m of [1, -1])
     t.add(
       s,
       boxGeometry(0.06, 0.44, 0.012),
@@ -1363,7 +1363,7 @@ function rR(i, e) {
       },
       r(0.9),
     );
-  let v = p - 0.0055,
+  const v = p - 0.0055,
     g = [0, -tt, 0];
   (t.add(
     i.mats.emissive(8840104, 0.32),
@@ -1437,7 +1437,7 @@ function rR(i, e) {
       0.95,
     ));
   for (let m = 0; m < 3; m++) {
-    let A = d - 0.2 + m * 0.105;
+    const A = d - 0.2 + m * 0.105;
     (t.add(
       "aluminium",
       cylinderGeometry(0.04, 0.042, 0.012, 10),
@@ -1494,12 +1494,12 @@ function rR(i, e) {
         r: g,
       },
     ));
-  let x = [
+  const x = [
     ["plastic_red", 0.02],
     ["plastic_blue", 0.2],
     ["plastic_blue", -0.25],
   ];
-  for (let [m, A] of x)
+  for (const [m, A] of x)
     (t.add(
       a,
       Ge(0.02, 0.12, 0.1, 0.006),
@@ -1539,7 +1539,7 @@ function rR(i, e) {
       null,
       1,
     ));
-  let y = h + 0.0425;
+  const y = h + 0.0425;
   (t.add(
     a,
     Ge(0.2, 0.012, 0.14, 0.004),
@@ -1556,7 +1556,7 @@ function rR(i, e) {
       },
       0.7,
     ));
-  let b = [0.72, y, 0.24];
+  const b = [0.72, y, 0.24];
   return (
     t.add(
       "steel_rust",
@@ -1636,7 +1636,7 @@ function rR(i, e) {
 }
 
 function aR(i, e) {
-  let t = new Kn(i, "dumpster", e.seed || 0),
+  const t = new Kn(i, "dumpster", e.seed || 0),
     n = t.rng,
     [s, o] = Ja(e.color, "green"),
     r = (M = 1) => (typeof o == "number" ? o * M : o.map((E) => E * M)),
@@ -1668,7 +1668,7 @@ function aR(i, e) {
       r: [0, tt, 0],
     },
     (M, E, w) => {
-      let S =
+      const S =
         Math.abs(w) < 0.4 &&
         E > l + 0.01 &&
         E < c - 0.01 &&
@@ -1676,7 +1676,7 @@ function aR(i, e) {
       return r(0.9 + 0.1 * gn(M * 3 + g, E * 3));
     },
   );
-  for (let M of [1, -1]) {
+  for (const M of [1, -1]) {
     (t.add(
       s,
       Mo(
@@ -1705,7 +1705,7 @@ function aR(i, e) {
         },
         r(0.9),
       ));
-    for (let E of [-0.22, 0.14])
+    for (const E of [-0.22, 0.14])
       t.add(
         s,
         Ge(0.03, 0.84, 0.05, 0.006),
@@ -1760,9 +1760,9 @@ function aR(i, e) {
       },
       r(0.9),
     ));
-  let x = Math.atan2(h - u, c - l),
+  const x = Math.atan2(h - u, c - l),
     y = Math.atan2(p - f, c - l);
-  for (let M of [-0.6, -0.2, 0.2, 0.6])
+  for (const M of [-0.6, -0.2, 0.2, 0.6])
     (t.add(
       s,
       zr(
@@ -1801,7 +1801,7 @@ function aR(i, e) {
     },
     r(0.88),
   );
-  let b = (M) => u + ((M - l) * (h - u)) / (c - l) + 0.003;
+  const b = (M) => u + ((M - l) * (h - u)) / (c - l) + 0.003;
   (t.label(
     e.label || "B4 WASTE " + (11 + (t.seed % 2)),
     {
@@ -1832,7 +1832,7 @@ function aR(i, e) {
       p: [-0.4, 0.45, b(0.45)],
       r: [-x, 0, 0],
     }));
-  let m = c + 0.045,
+  const m = c + 0.045,
     A = p - 0.02;
   t.add(
     "steel_galv",
@@ -1840,12 +1840,12 @@ function aR(i, e) {
     null,
     0.7,
   );
-  let _ = (M, E) => {
+  const _ = (M, E) => {
     t.push({
       p: [M, m, A],
       r: [E, 0, 0],
     });
-    let w = 1.07,
+    const w = 1.07,
       S = eo(0.885, 0.04, w, 0.016, 3, 3, 4);
     (to(S, (H) => {
       H.y > 0 &&
@@ -1853,7 +1853,7 @@ function aR(i, e) {
           0.018 * Math.cos((H.z / w) * At) * Math.cos((H.x / 0.885) * At));
     }),
       S.computeVertexNormals());
-    let z = n.range(0.75, 0.95);
+    const z = n.range(0.75, 0.95);
     t.add(
       "plastic_grey",
       S,
@@ -1862,7 +1862,7 @@ function aR(i, e) {
       },
       z,
     );
-    for (let H of [-0.26, 0.26])
+    for (const H of [-0.26, 0.26])
       t.add(
         "plastic_grey",
         Ge(0.07, 0.016, w - 0.16, 0.006),
@@ -1879,7 +1879,7 @@ function aR(i, e) {
       },
       z * 0.8,
     );
-    for (let H of [-0.3, 0.3])
+    for (const H of [-0.3, 0.3])
       t.add(
         "plastic_grey",
         Ge(0.08, 0.03, 0.09, 0.008),
@@ -1891,15 +1891,15 @@ function aR(i, e) {
     t.pop();
   };
   (_(-0.45, 0), _(0.45, tt + 0.07 + n.range(0, 0.05)));
-  for (let [M, E, w, S] of [
+  for (const [M, E, w, S] of [
     [0.45, 0.93, 0.05, 1],
     [0.66, 0.9, -0.24, 0.8],
     [0.22, 0.86, -0.2, 0.85],
   ]) {
-    let z = eo(0.46 * S, 0.4 * S, 0.42 * S, 0.17 * S, 3, 3, 3),
+    const z = eo(0.46 * S, 0.4 * S, 0.42 * S, 0.17 * S, 3, 3, 3),
       H = n() * 20;
     (to(z, (O) => {
-      let q = gn(O.x * 9 + H, O.y * 9, O.z * 9) - 0.5;
+      const q = gn(O.x * 9 + H, O.y * 9, O.z * 9) - 0.5;
       ((O.x += q * 0.06), (O.z += q * 0.06), (O.y += q * 0.04));
     }),
       t.add(
@@ -1925,8 +1925,8 @@ function aR(i, e) {
     null,
     0.7,
   );
-  for (let M of [-0.7, 0.7])
-    for (let E of [-0.3, 0.17]) {
+  for (const M of [-0.7, 0.7])
+    for (const E of [-0.3, 0.17]) {
       (t.push({
         p: [M, 0, E],
         r: [0, n() * 6, 0],
@@ -1939,7 +1939,7 @@ function aR(i, e) {
           },
           0.7,
         ));
-      for (let w of [1, -1])
+      for (const w of [1, -1])
         t.add(
           "steel_galv",
           zr(
@@ -1985,7 +1985,7 @@ function aR(i, e) {
 }
 
 function lR(i, e) {
-  let t = new Kn(i, "toolbox_cart", e.seed || 0),
+  const t = new Kn(i, "toolbox_cart", e.seed || 0),
     n = t.rng,
     [s, o] = Ja(e.color, "red"),
     r = (y = 1) => (typeof o == "number" ? o * y : o.map((b) => b * y)),
@@ -2014,7 +2014,7 @@ function lR(i, e) {
     p = 1 + (t.seed % 3),
     d = u - 0.03;
   (f.forEach((y, b) => {
-    let m = b === p ? 0.05 : n() < 0.3 ? 0.004 : 0,
+    const m = b === p ? 0.05 : n() < 0.3 ? 0.004 : 0,
       A = d - y / 2;
     if (
       (t.add(
@@ -2092,7 +2092,7 @@ function lR(i, e) {
       },
       r(0.95),
     ));
-  for (let y of [1, -1])
+  for (const y of [1, -1])
     t.add(
       s,
       Ge(0.014, 0.03, h * 2, 0.004),
@@ -2120,8 +2120,8 @@ function lR(i, e) {
     null,
     0.85,
   );
-  for (let y of [1, -1])
-    for (let b of [1, -1]) {
+  for (const y of [1, -1])
+    for (const b of [1, -1]) {
       (t.push({
         p: [a + y * (l / 2 - 0.07), 0, b * (h - 0.06)],
         r: [0, y > 0 ? n() * 6 : 0, 0],
@@ -2134,7 +2134,7 @@ function lR(i, e) {
           },
           0.7,
         ));
-      for (let m of [1, -1])
+      for (const m of [1, -1])
         t.add(
           "steel_galv",
           zr(
@@ -2190,7 +2190,7 @@ function lR(i, e) {
       p: [a, 0.45, -h - 0.002],
       r: [0, At, 0],
     }));
-  let v = u + 0.006;
+  const v = u + 0.006;
   (t.push({
     p: [a - 0.18, v, 0.08],
     r: [0, 0.5, 0],
@@ -2321,7 +2321,7 @@ function lR(i, e) {
       null,
       0.9,
     ));
-  let g = eo(0.2, 0.02, 0.15, 0.009, 4, 3, 4),
+  const g = eo(0.2, 0.02, 0.15, 0.009, 4, 3, 4),
     x = n() * 9;
   return (
     to(g, (y) => {

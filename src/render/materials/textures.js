@@ -6,7 +6,7 @@ import {
   SRGBColorSpace,
 } from "../../vendor/three-r180.js";
 
-var i3 = `
+const i3 = `
 precision highp float;
 uniform sampler2D tH; uniform vec2 uK; uniform float uTexel; in vec2 vUv; out vec4 o;
 float H(vec2 uv){ vec4 t = texture(tH, uv); return t.r + t.g / 255.0; }
@@ -19,20 +19,20 @@ void main(){
   o = vec4(n * 0.5 + 0.5, 1.0);
 }`;
 
-var s3 = `
+const s3 = `
 precision highp float;
 uniform sampler2D tA; uniform float uSq; in vec2 vUv; out vec4 o;
 void main(){ vec4 t = texture(tA, vUv); o = uSq > 0.5 ? vec4(t.rgb * t.rgb, t.a) : t; }`;
 
-var o3 =
+const o3 =
   '"Big Shoulders Display", "Barlow Condensed", "Arial Narrow", Impact, "Helvetica Neue", Arial, sans-serif';
 
-var r3 =
+const r3 =
   '"Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
 
-var oA = '"IBM Plex Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
+const oA = '"IBM Plex Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace';
 
-var Ut = {
+const Ut = {
   white: [226, 223, 213],
   black: [24, 24, 26],
   yellow: [222, 172, 30],
@@ -41,9 +41,9 @@ var Ut = {
   orange: [206, 100, 30],
 };
 
-var An = (i, e = 1) => `rgba(${i[0]},${i[1]},${i[2]},${e})`;
+const An = (i, e = 1) => `rgba(${i[0]},${i[1]},${i[2]},${e})`;
 
-var rA = new Set(["I", "1", " ", "-", ".", "/", ":", ",", "'", "!", "\xB7"]);
+const rA = new Set(["I", "1", " ", "-", ".", "/", ":", ",", "'", "!", "\xB7"]);
 
 function aA(i) {
   let e = i >>> 0;
@@ -65,14 +65,14 @@ function lA(i) {
 }
 
 function Wg(i, e) {
-  let t = document.createElement("canvas");
+  const t = document.createElement("canvas");
   return ((t.width = i), (t.height = e), t);
 }
 
 function ra(i, e, t, n, s, o = 0.35, r = 9) {
   i.beginPath();
   for (let a = 0; a < r; a++) {
-    let l = (a / r) * Math.PI * 2,
+    const l = (a / r) * Math.PI * 2,
       c = n * (1 - o + s() * o * 2),
       u = e + Math.cos(l) * c,
       h = t + Math.sin(l) * c;
@@ -84,16 +84,16 @@ function ra(i, e, t, n, s, o = 0.35, r = 9) {
 function Ks(i, e, t, n, s) {
   if (n <= 0) return;
   (i.save(), (i.globalCompositeOperation = "destination-out"));
-  let o = Math.floor((n * e * t) / 700);
+  const o = Math.floor((n * e * t) / 700);
   for (let r = 0; r < o; r++) {
-    let a = Math.pow(s(), 3) * t * 0.09 + 0.6;
+    const a = Math.pow(s(), 3) * t * 0.09 + 0.6;
     ((i.globalAlpha = 0.45 + s() * 0.55),
       ra(i, s() * e, s() * t, a, s, 0.5, 7),
       i.fill());
   }
   i.lineCap = "round";
   for (let r = 0; r < n * 16; r++) {
-    let a = s() * e,
+    const a = s() * e,
       l = s() * t,
       c = (s() - 0.5) * 0.7,
       u = (0.1 + s() * 0.5) * e;
@@ -108,7 +108,7 @@ function Ks(i, e, t, n, s) {
   for (let r = 0; r < (n * e * t) / 60; r++)
     i.fillRect(s() * e, s() * t, 1 + s(), 1 + s());
   for (let r = 0; r < n * 6; r++) {
-    let a = s() * e,
+    const a = s() * e,
       l = s() * t,
       c = (0.1 + s() * 0.25) * t,
       u = i.createRadialGradient(a, l, 0, a, l, c);
@@ -124,12 +124,12 @@ function Ks(i, e, t, n, s) {
 function a3(i, e, t, n, s, o) {
   i.font = `${s} ${t}px ${n}`;
   let r = 0;
-  for (let a of e) r += i.measureText(a).width + o;
+  for (const a of e) r += i.measureText(a).width + o;
   return r - o;
 }
 
 function qa(i, e, t, n, s, o, r = {}) {
-  let a = r.font === "sans" ? r3 : r.font === "mono" ? oA : o3,
+  const a = r.font === "sans" ? r3 : r.font === "mono" ? oA : o3,
     l = r.weight || 700,
     c = r.spacing !== void 0 ? r.spacing : s * 0.06,
     u = r.font !== "sans" && r.font !== "mono" && r.bridges !== !1,
@@ -143,8 +143,8 @@ function qa(i, e, t, n, s, o, r = {}) {
     d.scale(f, 1));
   let v = 4 / f,
     g = s * 1.08;
-  for (let y of e) {
-    let b = d.measureText(y).width;
+  for (const y of e) {
+    const b = d.measureText(y).width;
     (d.fillText(y, v, g),
       u &&
         !rA.has(y) &&
@@ -154,7 +154,7 @@ function qa(i, e, t, n, s, o, r = {}) {
         d.restore()),
       (v += b + c));
   }
-  let x =
+  const x =
     r.align === "center"
       ? t - (h * f) / 2
       : r.align === "right"
@@ -168,13 +168,13 @@ function l3(i, e = 4) {
     n = [],
     s = 0;
   function o(v, g = {}) {
-    let x = new CanvasTexture(v);
+    const x = new CanvasTexture(v);
     ((x.colorSpace = SRGBColorSpace),
       (x.anisotropy = e),
       (x.generateMipmaps = !0),
       (x.minFilter = LinearMipmapLinearFilter),
       (s += v.width * v.height * 4 * 1.34));
-    let y = new MeshStandardMaterial({
+    const y = new MeshStandardMaterial({
       map: x,
       transparent: !0,
       depthWrite: !1,
@@ -196,7 +196,7 @@ function l3(i, e = 4) {
     );
   }
   function r(v, g, x, y, b = {}) {
-    let m = Wg(g, x),
+    const m = Wg(g, x),
       A = m.getContext("2d"),
       _ = () => {
         (A.setTransform(1, 0, 0, 1, 0, 0),
@@ -208,7 +208,7 @@ function l3(i, e = 4) {
           y(A, g, x, aA(lA(v) + 17)));
       };
     _();
-    let M = o(m, b);
+    const M = o(m, b);
     return (
       b.text &&
         n.push(() => {
@@ -235,7 +235,7 @@ function l3(i, e = 4) {
   }
   function l(v, g, x, y, b, m, A, _) {
     v.fillStyle = v.strokeStyle = An(y);
-    let M = x;
+    const M = x;
     (v.save(),
       v.translate(M * 0.5, M * 0.5),
       b(v, M * 0.38, An(_ || y)),
@@ -255,7 +255,7 @@ function l3(i, e = 4) {
         maxW: g - M * 1.1,
       }));
   }
-  let c = {
+  const c = {
       hazard_flammable: () =>
         r(
           "hazard_flammable",
@@ -464,7 +464,7 @@ function l3(i, e = 4) {
               (b, m, A) => {
                 b.fillStyle = A;
                 for (let _ = 0; _ < 2; _++) {
-                  let M = -m * 0.35 + _ * m * 0.55,
+                  const M = -m * 0.35 + _ * m * 0.55,
                     E = m * (0.3 - _ * 0.06);
                   (b.beginPath(),
                     b.moveTo(-m * 1.05, M - m * 0.25),
@@ -520,7 +520,7 @@ function l3(i, e = 4) {
                   (b.lineWidth = m * 0.1),
                   (b.lineCap = "butt"));
                 for (let _ = 0; _ < 7; _++) {
-                  let M = Math.PI + ((_ + 0.5) / 7) * Math.PI;
+                  const M = Math.PI + ((_ + 0.5) / 7) * Math.PI;
                   (b.beginPath(),
                     b.moveTo(
                       Math.cos(M) * m * 0.7,
@@ -585,7 +585,7 @@ function l3(i, e = 4) {
               (v.lineWidth = 12),
               v.strokeRect(14, 14, g - 28, x - 28),
               (v.globalCompositeOperation = "destination-out"));
-            for (let b of [g * 0.25, g * 0.75]) v.fillRect(b - 6, 0, 12, x);
+            for (const b of [g * 0.25, g * 0.75]) v.fillRect(b - 6, 0, 12, x);
             ((v.globalCompositeOperation = "source-over"),
               qa(v, "BERTH 4", g / 2, x * 0.76, x * 0.66, An(Ut.yellow), {
                 align: "center",
@@ -633,7 +633,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             for (let b = 0; b < 46; b++) {
-              let m = g * (0.12 + 0.76 * (y() * 0.5 + y() * 0.5)),
+              const m = g * (0.12 + 0.76 * (y() * 0.5 + y() * 0.5)),
                 A = x * (0.25 + y() * 0.7),
                 _ = 1.5 + y() * y() * 12,
                 M = 0.05 + y() * 0.16,
@@ -657,7 +657,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             for (let b = 0; b < 40; b++) {
-              let m = g * (0.2 + 0.6 * (y() * 0.5 + y() * 0.5)),
+              const m = g * (0.2 + 0.6 * (y() * 0.5 + y() * 0.5)),
                 A = x * (0.2 + y() * 0.75),
                 _ = 1.2 + y() * y() * 9,
                 M = 0.08 + y() * 0.22,
@@ -694,7 +694,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             for (let b = 0; b < 26; b++) {
-              let m = y() * 7,
+              const m = y() * 7,
                 A = Math.pow(y(), 1.5) * g * 0.26,
                 _ = g / 2 + Math.cos(m) * A,
                 M = x / 2 + Math.sin(m) * A * 0.8,
@@ -708,7 +708,7 @@ function l3(i, e = 4) {
             }
             for (let b = 0; b < 30; b++) {
               v.fillStyle = `rgba(10,10,11,${0.3 + y() * 0.4})`;
-              let m = y() * 7,
+              const m = y() * 7,
                 A = g * (0.25 + y() * 0.2);
               (v.beginPath(),
                 v.arc(
@@ -733,7 +733,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             for (let b = 0; b < 18; b++) {
-              let m = g * (0.3 + y() * 0.4),
+              const m = g * (0.3 + y() * 0.4),
                 A = x * (0.12 + y() * 0.2),
                 _ = g * (0.1 + y() * 0.2),
                 M = v.createRadialGradient(m, A, _ * 0.5, m, A, _);
@@ -744,7 +744,7 @@ function l3(i, e = 4) {
                 v.fillRect(m - _, A - _, _ * 2, _ * 2));
             }
             for (let b = 0; b < 22; b++) {
-              let m = g * (0.25 + 0.5 * y()),
+              const m = g * (0.25 + 0.5 * y()),
                 A = x * (0.3 + y() * 0.6),
                 _ = 2 + y() * 9,
                 M = 0.08 + y() * 0.16,
@@ -776,7 +776,7 @@ function l3(i, e = 4) {
               (v.strokeStyle = "rgba(205,207,210,0.9)"),
               (v.lineWidth = 1));
             for (let m = 0; m < 14; m++) {
-              let A = y() * 7;
+              const A = y() * 7;
               (v.beginPath(),
                 v.moveTo(64 + Math.cos(A) * 9, 64 + Math.sin(A) * 9),
                 v.lineTo(
@@ -785,7 +785,7 @@ function l3(i, e = 4) {
                 ),
                 v.stroke());
             }
-            let b = v.createRadialGradient(64, 64, 2, 64, 64, 12);
+            const b = v.createRadialGradient(64, 64, 2, 64, 64, 12);
             (b.addColorStop(0, "rgba(4,4,5,1)"),
               b.addColorStop(0.75, "rgba(10,10,12,1)"),
               b.addColorStop(1, "rgba(70,72,76,0.9)"),
@@ -810,7 +810,7 @@ function l3(i, e = 4) {
           128,
           128,
           (v, g, x, y) => {
-            let b = v.createRadialGradient(64, 64, 20, 64, 64, 60);
+            const b = v.createRadialGradient(64, 64, 20, 64, 64, 60);
             (b.addColorStop(0, "rgba(176,172,162,0.5)"),
               b.addColorStop(1, "rgba(176,172,162,0)"),
               (v.fillStyle = b),
@@ -835,7 +835,7 @@ function l3(i, e = 4) {
                   v.lineTo(M, E));
               v.stroke();
             }
-            let m = v.createRadialGradient(64, 64, 1, 64, 64, 11);
+            const m = v.createRadialGradient(64, 64, 1, 64, 64, 11);
             (m.addColorStop(0, "rgba(18,17,16,1)"),
               m.addColorStop(1, "rgba(60,58,54,0.95)"),
               (v.fillStyle = m),
@@ -843,7 +843,7 @@ function l3(i, e = 4) {
               v.fill());
             for (let A = 0; A < 40; A++) {
               v.fillStyle = `rgba(${y() < 0.5 ? "90,86,80" : "190,186,176"},0.8)`;
-              let _ = y() * 7,
+              const _ = y() * 7,
                 M = 10 + y() * 24;
               v.fillRect(
                 64 + Math.cos(_) * M,
@@ -865,7 +865,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             for (let b = 0; b < 40; b++) {
-              let m = y() * 7,
+              const m = y() * 7,
                 A = Math.pow(y(), 1.2) * g * 0.3,
                 _ = g / 2 + Math.cos(m) * A,
                 M = x / 2 + Math.sin(m) * A,
@@ -878,7 +878,7 @@ function l3(i, e = 4) {
             }
             v.strokeStyle = "rgba(8,7,6,0.25)";
             for (let b = 0; b < 50; b++) {
-              let m = y() * 7,
+              const m = y() * 7,
                 A = g * 0.1,
                 _ = g * (0.25 + y() * 0.22);
               ((v.lineWidth = 1 + y() * 3),
@@ -900,12 +900,12 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             ((v.lineCap = "round"), (v.lineJoin = "round"));
-            let b = (m, A, _, M, E, w) => {
+            const b = (m, A, _, M, E, w) => {
               ((v.strokeStyle = `rgba(20,19,18,${0.6 + 0.35 * Math.min(1, E / 2.5)})`),
                 (v.lineWidth = E),
                 v.beginPath(),
                 v.moveTo(m, A));
-              let S = Math.floor(M / 9);
+              const S = Math.floor(M / 9);
               for (let z = 0; z < S; z++)
                 ((_ += (y() - 0.5) * 0.8),
                   (m += Math.cos(_) * 9),
@@ -944,7 +944,7 @@ function l3(i, e = 4) {
           256,
           (v, g, x, y) => {
             ((v.lineCap = "round"), (v.lineJoin = "round"));
-            let b = (_, M, E) => {
+            const b = (_, M, E) => {
                 ((v.strokeStyle = E),
                   (v.lineWidth = M),
                   v.beginPath(),
@@ -997,7 +997,7 @@ function l3(i, e = 4) {
                   [334, 176],
                 ],
               ];
-            for (let _ of A) (b(_, 12, "rgba(206,214,208,0.25)"), b(_, 7, m));
+            for (const _ of A) (b(_, 12, "rgba(206,214,208,0.25)"), b(_, 7, m));
             (b(
               [
                 [30, 222],
@@ -1017,7 +1017,7 @@ function l3(i, e = 4) {
                 m,
               ));
             for (let _ = 0; _ < 7; _++) {
-              let M = 50 + y() * 290,
+              const M = 50 + y() * 290,
                 E = 150 + y() * 50,
                 w = 12 + y() * 46,
                 S = v.createLinearGradient(0, E, 0, E + w);
@@ -1042,7 +1042,7 @@ function l3(i, e = 4) {
           288,
           200,
           (v, g, x, y) => {
-            let b = v.createLinearGradient(0, 0, g, x);
+            const b = v.createLinearGradient(0, 0, g, x);
             (b.addColorStop(0, "rgb(150,152,150)"),
               b.addColorStop(0.5, "rgb(176,178,176)"),
               b.addColorStop(1, "rgb(138,140,138)"),
@@ -1055,7 +1055,7 @@ function l3(i, e = 4) {
               (v.strokeStyle = "rgba(40,42,44,0.8)"),
               (v.lineWidth = 2),
               v.strokeRect(11, 11, g - 22, x - 22));
-            for (let [_, M] of [
+            for (const [_, M] of [
               [20, 20],
               [g - 20, 20],
               [20, x - 20],
@@ -1069,7 +1069,7 @@ function l3(i, e = 4) {
                 v.beginPath(),
                 v.arc(_ - 1.2, M - 1.2, 2, 0, 7),
                 v.fill());
-            let m = "rgba(28,30,32,0.92)";
+            const m = "rgba(28,30,32,0.92)";
             (qa(v, "SAFETY APPROVAL PLATE", g / 2, 46, 19, m, {
               font: "sans",
               weight: 600,
@@ -1130,12 +1130,12 @@ function l3(i, e = 4) {
   function f(v) {
     let g = t.get("d:" + v);
     if (g) return g;
-    let x = c[v];
+    const x = c[v];
     if (!x)
       (h.has(v) || (h.add(v), console.warn(`[mats] unknown decal "${v}"`)),
         (g = f("grime_streak")));
     else {
-      let y = x();
+      const y = x();
       ((g = {
         material: y.material,
         aspect: y.aspect,
@@ -1148,12 +1148,12 @@ function l3(i, e = 4) {
     let g = "n:" + v,
       x = t.get(g);
     if (x) return x;
-    let y = f("numbers_0_9").material,
+    const y = f("numbers_0_9").material,
       b = y.map.clone();
     (b.repeat.set(0.1, 1),
       b.offset.set((Math.abs(v | 0) % 10) / 10, 0),
       (b.needsUpdate = !0));
-    let m = y.clone();
+    const m = y.clone();
     return (
       (m.map = b),
       n.push(() => {
@@ -1175,7 +1175,7 @@ function l3(i, e = 4) {
       m = `l:${v}|${x}|${y}|${b}`,
       A = t.get(m);
     if (A) return A;
-    let _ = 128,
+    const _ = 128,
       M = 100,
       E = Wg(4, 4).getContext("2d"),
       w = y === "sans" ? r3 : o3,
@@ -1222,12 +1222,12 @@ function l3(i, e = 4) {
       let v = 0,
         g = () => {
           v = 0;
-          for (let x of n)
+          for (const x of n)
             try {
               x();
             } catch {}
         };
-      for (let x of [
+      for (const x of [
         '700 20px "Big Shoulders Display"',
         '900 20px "Big Shoulders Display"',
         '600 20px "Barlow Condensed"',

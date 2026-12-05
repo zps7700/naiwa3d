@@ -19,7 +19,7 @@ import {
 } from "../vendor/three-r180.js";
 import { SKY_COLORS, SUN_LIGHT } from "../core/config.js";
 
-var SKY_NOISE_GLSL = `
+const SKY_NOISE_GLSL = `
 uniform sampler2D tNoise;
 float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return texture2D(tNoise, (i + f + 0.5) / 256.0).r; }
 float fbm5(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a * n2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 17.3; a *= 0.5; } return s / 0.96875; }
@@ -27,7 +27,7 @@ float fbm3(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++){ s += a 
 float fbm7(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 7; i++){ s += a * n2(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 17.3; a *= 0.5; } return s / 0.9921875; }
 `;
 
-var SKY_COLOR_GLSL = `
+const SKY_COLOR_GLSL = `
 uniform vec3 uSunDir, uZen, uHor, uHorAway, uSunCol;
 float skyToSun(vec3 d){ return clamp(dot(normalize(d.xz + vec2(1e-5)), normalize(uSunDir.xz)) * 0.5 + 0.5, 0.0, 1.0); }
 vec3 horizonColor(vec3 d){
@@ -56,7 +56,7 @@ function createNoiseTexture() {
       (e[o * 4 + 1] = n() * 256),
       (e[o * 4 + 2] = n() * 256),
       (e[o * 4 + 3] = 255));
-  let s = new DataTexture(e, 256, 256, RGBAFormat, UnsignedByteType);
+  const s = new DataTexture(e, 256, 256, RGBAFormat, UnsignedByteType);
   return (
     (s.wrapS = s.wrapT = RepeatWrapping),
     (s.magFilter = s.minFilter = LinearFilter),
@@ -67,7 +67,7 @@ function createNoiseTexture() {
   );
 }
 
-var H6 = `
+const H6 = `
 // YUANDENG_SKY
 precision highp float;
 varying vec3 vDir;
@@ -153,7 +153,7 @@ void main(){
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
 }`;
 
-var V6 = `
+const V6 = `
 varying vec3 vDir;
 void main(){ vDir = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; }`;
 
@@ -196,7 +196,7 @@ function W6(i) {
 }
 
 function Hy(i) {
-  let e = new ShaderMaterial({
+  const e = new ShaderMaterial({
       name: "yuandeng-sky",
       side: BackSide,
       depthWrite: !1,
@@ -225,14 +225,14 @@ function Hy(i) {
 }
 
 function Vy(i, e) {
-  let t = new PMREMGenerator(i),
+  const t = new PMREMGenerator(i),
     n = e.material.clone();
   ((n.uniforms.tNoise.value = e.material.uniforms.tNoise.value),
     (n.uniforms.uEnv.value = 1));
-  let s = new Scene(),
+  const s = new Scene(),
     o = new Mesh(e.geometry, n);
   ((o.frustumCulled = !1), s.add(o));
-  let r = t.fromScene(s, 0, 0.1, 100);
+  const r = t.fromScene(s, 0, 0.1, 100);
   return (n.dispose(), t.dispose(), r);
 }
 

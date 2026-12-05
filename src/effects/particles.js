@@ -38,13 +38,13 @@ function yv(i) {
       );
     };
   for (let l = 0; l < 4096; l++) n[l] = o();
-  let r = (l, c) => {
+  const r = (l, c) => {
     let u = Math.floor(l),
       h = Math.floor(c),
       f = l - u,
       p = c - h;
     ((f = f * f * (3 - 2 * f)), (p = p * p * (3 - 2 * p)));
-    let d = u & 63,
+    const d = u & 63,
       v = (u + 1) & 63,
       g = (h & 63) * 64,
       x = ((h + 1) & 63) * 64,
@@ -72,17 +72,17 @@ function yv(i) {
   };
 }
 
-var To = (i, e, t) => {
+const To = (i, e, t) => {
   let n = (t - i) / (e - i);
   return ((n = n < 0 ? 0 : n > 1 ? 1 : n), n * n * (3 - 2 * n));
 };
 
-var Wc = 4;
+const Wc = 4;
 
-var H1 = 2;
+const H1 = 2;
 
 function Bb(i = 128) {
-  let e = i * Wc,
+  const e = i * Wc,
     t = i * H1,
     n = new Uint8Array(e * t * 4),
     s = yv(9173),
@@ -90,7 +90,7 @@ function Bb(i = 128) {
     r = new Float32Array(i * i),
     a = new Float32Array(i * i);
   for (let c = 0; c < Wc * H1; c++) {
-    let u = c % Wc,
+    const u = c % Wc,
       h = Math.floor(c / Wc),
       f = c * 13.37 + 3.1,
       p = c * 7.77 + 1.3;
@@ -103,7 +103,7 @@ function Bb(i = 128) {
           m,
           A;
         if (c === 6) {
-          let M = x * 0.5 + 0.5,
+          const M = x * 0.5 + 0.5,
             E = 0.16 + 0.5 * M * M,
             w = (s.fbm(g * 2 + f, M * 2 + p, 3) - 0.5) * 0.25,
             S = 1 - To(E * 0.3, E, Math.abs(g + w * M)),
@@ -114,7 +114,7 @@ function Bb(i = 128) {
             (m = S * H),
             (A = b * 0.5));
         } else {
-          let M = c === 7,
+          const M = c === 7,
             E = M ? 0.3 : 0.6,
             w = (s.fbm(g * 1.4 + f, x * 1.4 + p, 3) - 0.5) * E,
             S = (s.fbm(g * 1.4 + p + 5.2, x * 1.4 + f + 1.7, 3) - 0.5) * E,
@@ -130,7 +130,7 @@ function Bb(i = 128) {
             (A =
               U * 0.55 + U * s.fbm(z * 3.1 + f * 3, H * 3.1 + p * 3, 3) * 0.9));
         }
-        let _ = d * i + v;
+        const _ = d * i + v;
         ((r[_] = b * y), (a[_] = m), (o[_] = A * y));
       }
     for (let d = 0; d < i; d++)
@@ -146,7 +146,7 @@ function Bb(i = 128) {
           E = -A * _,
           w = 1 / Math.sqrt(M * M + E * E + 1);
         ((M *= w), (E *= w));
-        let S = ((h * i + d) * e + u * i + v) * 4,
+        const S = ((h * i + d) * e + u * i + v) * 4,
           z = d * i + v;
         ((n[S] = Math.round((M * 0.5 + 0.5) * 255)),
           (n[S + 1] = Math.round((E * 0.5 + 0.5) * 255)),
@@ -154,7 +154,7 @@ function Bb(i = 128) {
           (n[S + 3] = Math.min(255, r[z] * 255)));
       }
   }
-  let l = new DataTexture(n, e, t, RGBAFormat, UnsignedByteType);
+  const l = new DataTexture(n, e, t, RGBAFormat, UnsignedByteType);
   return (
     (l.magFilter = LinearFilter),
     (l.minFilter = LinearMipmapLinearFilter),
@@ -166,33 +166,33 @@ function Bb(i = 128) {
   );
 }
 
-var Af = 4;
+const Af = 4;
 
-var bv = 2;
+const bv = 2;
 
-var oo = 0;
+const oo = 0;
 
-var _v = 1;
+const _v = 1;
 
-var n0 = 2;
+const n0 = 2;
 
-var OR = 3;
+const OR = 3;
 
-var Mv = 4;
+const Mv = 4;
 
-var V1 = 5;
+const V1 = 5;
 
-var Gc = 6;
+const Gc = 6;
 
-var W1 = 7;
+const W1 = 7;
 
 function Ob(i = 128) {
-  let e = i * Af,
+  const e = i * Af,
     t = i * bv,
     n = new Uint8Array(e * t * 4),
     s = yv(4441),
     o = [0, 1].map(() => {
-      let a = 7 + Math.floor(s.rnd() * 4),
+      const a = 7 + Math.floor(s.rnd() * 4),
         l = [];
       for (let c = 0; c < a; c++)
         l.push({
@@ -204,7 +204,7 @@ function Ob(i = 128) {
       return l;
     });
   for (let a = 0; a < 8; a++) {
-    let l = a % Af,
+    const l = a % Af,
       c = Math.floor(a / Af);
     for (let u = 0; u < i; u++)
       for (let h = 0; h < i; h++) {
@@ -214,18 +214,18 @@ function Ob(i = 128) {
           v = 1 - To(0.86, 0.99, Math.max(Math.abs(f), Math.abs(p))),
           g = 0;
         if (a === oo) {
-          let b = Math.max(0, 1 - d);
+          const b = Math.max(0, 1 - d);
           g = b * b * b * 0.75 + Math.exp(-d * d * 22) * 0.5;
         } else if (a === _v) {
-          let b = Math.pow(Math.max(0, 1 - f * f), 1.5);
+          const b = Math.pow(Math.max(0, 1 - f * f), 1.5);
           g = Math.exp(-(p * p) / (0.42 * 0.42)) * b;
         } else if (a === n0 || a === OR) {
-          let b = o[a - n0],
+          const b = o[a - n0],
             m = Math.atan2(p, f);
-          for (let A of b) {
+          for (const A of b) {
             let _ = Math.abs(m - A.a) % (Math.PI * 2);
             _ > Math.PI && (_ = Math.PI * 2 - _);
-            let M = Math.sin(Math.min(_, 1.5)) * d;
+            const M = Math.sin(Math.min(_, 1.5)) * d;
             _ < 1.5 &&
               (g +=
                 A.g *
@@ -237,7 +237,7 @@ function Ob(i = 128) {
             Math.exp(-d * d * 70) * 1.2 +
             Math.max(0, 1 - d * 2.2) * 0.06;
         } else if (a === Mv) {
-          let b = Math.atan2(p, f),
+          const b = Math.atan2(p, f),
             m =
               0.78 +
               (s.noise(Math.cos(b) * 2 + 5, Math.sin(b) * 2 + 5) - 0.5) * 0.04;
@@ -246,7 +246,7 @@ function Ob(i = 128) {
               (0.6 + 0.4 * s.noise(Math.cos(b) * 5 + 9, Math.sin(b) * 5 + 9)) +
             0.05 * To(0.2, 0.78, d) * (1 - To(0.78, 0.8, d));
         } else if (a === V1) {
-          let b = (s.fbm(f * 1.6 + 3.3, p * 1.6 + 8.1, 3) - 0.5) * 0.5,
+          const b = (s.fbm(f * 1.6 + 3.3, p * 1.6 + 8.1, 3) - 0.5) * 0.5,
             m = (s.fbm(f * 1.6 + 7.7, p * 1.6 + 2.2, 3) - 0.5) * 0.5,
             A = f + b,
             _ = p + m,
@@ -263,12 +263,12 @@ function Ob(i = 128) {
           (f > 0.8 && (A *= Math.max(0, 1 - _ * _)), (g = A * 1.15));
         }
         g *= v;
-        let x = Math.max(0, Math.min(255, g * 255)),
+        const x = Math.max(0, Math.min(255, g * 255)),
           y = ((c * i + u) * e + l * i + h) * 4;
         ((n[y] = n[y + 1] = n[y + 2] = x), (n[y + 3] = 255));
       }
   }
-  let r = new DataTexture(n, e, t, RGBAFormat, UnsignedByteType);
+  const r = new DataTexture(n, e, t, RGBAFormat, UnsignedByteType);
   return (
     (r.magFilter = LinearFilter),
     (r.minFilter = LinearMipmapLinearFilter),
@@ -280,11 +280,11 @@ function Ob(i = 128) {
   );
 }
 
-var dl = 4;
+const dl = 4;
 
-var xv = 2;
+const xv = 2;
 
-var da = {
+const da = {
   bullet_metal: [0, 1],
   bullet_concrete: [2, 3],
   bullet_wood: [4],
@@ -294,23 +294,23 @@ var da = {
 };
 
 function Hb(i = 256) {
-  let e = i * dl,
+  const e = i * dl,
     t = i * xv,
     n = document.createElement("canvas");
   ((n.width = e), (n.height = t));
-  let s = document.createElement("canvas");
+  const s = document.createElement("canvas");
   ((s.width = e), (s.height = t));
-  let o = document.createElement("canvas");
+  const o = document.createElement("canvas");
   ((o.width = e), (o.height = t));
-  let r = n.getContext("2d"),
+  const r = n.getContext("2d"),
     a = s.getContext("2d"),
     l = o.getContext("2d", {
       willReadFrequently: !0,
     });
   ((l.fillStyle = "rgb(128,128,128)"), l.fillRect(0, 0, e, t));
-  let c = (_, M) => {
-      let E = l.createRadialGradient(0, 0, 0, 0, 0, M);
-      for (let [w, S] of _) E.addColorStop(w, `rgb(${S},${S},${S})`);
+  const c = (_, M) => {
+      const E = l.createRadialGradient(0, 0, 0, 0, 0, M);
+      for (const [w, S] of _) E.addColorStop(w, `rgb(${S},${S},${S})`);
       ((l.fillStyle = E),
         l.beginPath(),
         l.arc(0, 0, M, 0, Math.PI * 2),
@@ -318,11 +318,11 @@ function Hb(i = 256) {
     },
     h = yv(77123).rnd;
   ((a.fillStyle = "rgb(0,235,0)"), a.fillRect(0, 0, e, t));
-  let f = Math.PI * 2,
+  const f = Math.PI * 2,
     p = (_, M, E, w = 22, S = 1) => {
       _.beginPath();
       for (let z = 0; z < w; z++) {
-        let H = (z / w) * f,
+        const H = (z / w) * f,
           O = M * (1 + (h() - 0.5) * E),
           q = Math.cos(H) * O,
           U = Math.sin(H) * O * S;
@@ -335,7 +335,7 @@ function Hb(i = 256) {
       let O = E,
         q = M;
       _.moveTo(Math.cos(q) * O, Math.sin(q) * O);
-      let U = 5 + Math.floor(h() * 4);
+      const U = 5 + Math.floor(h() * 4);
       for (let T = 1; T <= U; T++)
         ((O = E + ((w - E) * T) / U),
           (q += (h() - 0.5) * S),
@@ -347,10 +347,10 @@ function Hb(i = 256) {
         _.stroke());
     },
     v = (_, M) => {
-      let E = ((_ % dl) + 0.5) * i,
+      const E = ((_ % dl) + 0.5) * i,
         w = (Math.floor(_ / dl) + 0.5) * i,
         S = i / 2;
-      for (let z of [r, a, l])
+      for (const z of [r, a, l])
         (z.save(),
           z.beginPath(),
           z.rect(E - S, w - S, i, i),
@@ -359,11 +359,11 @@ function Hb(i = 256) {
       (M(S), r.restore(), a.restore(), l.restore());
     },
     g = (_, M, E, w) => {
-      let S = _.createRadialGradient(0, 0, M, 0, 0, E);
-      for (let [z, H] of w) S.addColorStop(z, H);
+      const S = _.createRadialGradient(0, 0, M, 0, 0, E);
+      for (const [z, H] of w) S.addColorStop(z, H);
       return S;
     };
-  for (let _ of da.bullet_metal)
+  for (const _ of da.bullet_metal)
     v(_, (M) => {
       ((r.fillStyle = g(r, M * 0.1, M * 0.6, [
         [0, "rgba(14,13,12,0.4)"],
@@ -371,9 +371,9 @@ function Hb(i = 256) {
         [1, "rgba(20,20,20,0)"],
       ])),
         r.fillRect(-M, -M, 2 * M, 2 * M));
-      let E = 6 + Math.floor(h() * 5);
+      const E = 6 + Math.floor(h() * 5);
       for (let T = 0; T < E; T++) {
-        let D = h() * f;
+        const D = h() * f;
         d(
           r,
           D,
@@ -384,17 +384,17 @@ function Hb(i = 256) {
           "rgba(8,8,8,0.55)",
         );
       }
-      let w = M * (0.24 + h() * 0.08),
+      const w = M * (0.24 + h() * 0.08),
         S = 0.7 + h() * 0.5,
         z = h() * f,
         H = (T, D, C, G, j, N) => {
-          for (let F of [r, a]) (F.save(), F.translate(T, D), F.rotate(G));
-          let Q = [];
+          for (const F of [r, a]) (F.save(), F.translate(T, D), F.rotate(G));
+          const Q = [];
           for (let F = 0; F < N; F++) Q.push(1 + (h() - 0.5) * j);
-          let K = (F, X) => {
+          const K = (F, X) => {
             F.beginPath();
             for (let ne = 0; ne < N; ne++) {
-              let re = (ne / N) * f,
+              const re = (ne / N) * f,
                 $ = C * Q[ne] * X,
                 ue = Math.cos(re) * $,
                 me = Math.sin(re) * $ * S;
@@ -407,7 +407,7 @@ function Hb(i = 256) {
             (r.strokeStyle = "rgba(92,54,36,0.95)"),
             (r.lineWidth = Math.max(1.5, C * 0.14)),
             r.stroke());
-          let ie = 150 + Math.floor(h() * 50);
+          const ie = 150 + Math.floor(h() * 50);
           (K(r, 1),
             (r.fillStyle = g(r, 0, C * 1.2, [
               [0, `rgb(${ie - 30},${ie - 26},${ie - 20})`],
@@ -422,9 +422,9 @@ function Hb(i = 256) {
             a.restore());
         };
       H(0, 0, w, z, 0.75, 11);
-      let O = 2 + Math.floor(h() * 4);
+      const O = 2 + Math.floor(h() * 4);
       for (let T = 0; T < O; T++) {
-        let D = h() * f,
+        const D = h() * f,
           C = w * (1 + h() * 0.7);
         H(
           Math.cos(D) * C,
@@ -436,7 +436,7 @@ function Hb(i = 256) {
         );
       }
       for (let T = 0; T < 9; T++) {
-        let D = h() * f,
+        const D = h() * f,
           C = w * 0.3,
           G = w * (0.6 + h() * 0.3);
         (r.beginPath(),
@@ -447,11 +447,11 @@ function Hb(i = 256) {
           (r.lineWidth = 0.8),
           r.stroke());
       }
-      let q = M * (0.1 + h() * 0.025),
+      const q = M * (0.1 + h() * 0.025),
         U = 8 + Math.floor(h() * 5);
       for (let T = 0; T < U; T++) {
         if (h() < 0.15) continue;
-        let D = ((T + (h() - 0.5) * 0.6) / U) * f,
+        const D = ((T + (h() - 0.5) * 0.6) / U) * f,
           C = q * (1.25 + h() * 0.9),
           G = 0.16 + h() * 0.16,
           j = 205 + Math.floor(h() * 50);
@@ -492,7 +492,7 @@ function Hb(i = 256) {
         (a.fillStyle = "rgb(0,250,0)"),
         a.fill());
     });
-  for (let _ of da.bullet_concrete)
+  for (const _ of da.bullet_concrete)
     v(_, (M) => {
       ((r.fillStyle = g(r, M * 0.2, M * 0.9, [
         [0, "rgba(186,180,168,0.22)"],
@@ -500,9 +500,9 @@ function Hb(i = 256) {
         [1, "rgba(170,165,155,0)"],
       ])),
         r.fillRect(-M, -M, 2 * M, 2 * M));
-      let E = 4 + Math.floor(h() * 4);
+      const E = 4 + Math.floor(h() * 4);
       for (let O = 0; O < E; O++) {
-        let q = h() * f,
+        const q = h() * f,
           U = M * (0.5 + h() * 0.42);
         (d(r, q, M * 0.25, U, 0.35, 1.3 + h() * 1.3, "rgba(20,19,18,0.75)"),
           h() < 0.5 &&
@@ -516,14 +516,14 @@ function Hb(i = 256) {
               "rgba(20,19,18,0.5)",
             ));
       }
-      let w = M * (0.33 + h() * 0.09),
+      const w = M * (0.33 + h() * 0.09),
         S = 12,
         z = [];
       for (let O = 0; O < S; O++) z.push(1 + (h() - 0.5) * 0.6);
-      let H = (O, q, U, T) => {
+      const H = (O, q, U, T) => {
         O.beginPath();
         for (let D = 0; D < S; D++) {
-          let C = (D / S) * f,
+          const C = (D / S) * f,
             G = w * z[D] * q;
           D
             ? O.lineTo(Math.cos(C) * G + U, Math.sin(C) * G + T)
@@ -547,11 +547,11 @@ function Hb(i = 256) {
         (r.lineWidth = 1.2),
         r.stroke());
       for (let O = 0; O < 6; O++) {
-        let q = h() * f;
+        const q = h() * f;
         d(r, q, w * 0.2, w * 0.9, 0.5, 1, "rgba(28,27,25,0.5)");
       }
       for (let O = 0; O < 60; O++) {
-        let q = h() * f,
+        const q = h() * f,
           U = Math.sqrt(h()) * w * 0.85;
         ((r.fillStyle =
           h() < 0.55 ? "rgba(36,34,32,0.6)" : "rgba(196,191,180,0.6)"),
@@ -578,7 +578,7 @@ function Hb(i = 256) {
           w * 1.15,
         ));
       for (let O = 0; O < 22; O++) {
-        let q = h() * f,
+        const q = h() * f,
           U = w * (1.15 + h() * 1.3);
         ((r.fillStyle =
           h() < 0.5 ? "rgba(190,185,175,0.45)" : "rgba(30,29,27,0.45)"),
@@ -587,13 +587,13 @@ function Hb(i = 256) {
           r.fill());
       }
     });
-  for (let _ of da.bullet_wood)
+  for (const _ of da.bullet_wood)
     v(_, (M) => {
       (p(r, M * 0.27, 0.7, 11, 1.45),
         (r.fillStyle = "rgba(206,182,140,0.85)"),
         r.fill());
       for (let E = 0; E < 46; E++) {
-        let w = (h() - 0.5) * M * 0.62,
+        const w = (h() - 0.5) * M * 0.62,
           S = M * (0.25 + h() * 0.6) * (1 - Math.abs(w) / (M * 0.4)),
           z = (h() - 0.5) * M * 0.2;
         (r.beginPath(),
@@ -621,7 +621,7 @@ function Hb(i = 256) {
           M * 0.17,
         ));
     });
-  for (let _ of da.scorch)
+  for (const _ of da.scorch)
     v(_, (M) => {
       ((r.fillStyle = g(r, 0, M * 0.98, [
         [0, "rgba(6,5,5,0.92)"],
@@ -632,7 +632,7 @@ function Hb(i = 256) {
       ])),
         r.fillRect(-M, -M, 2 * M, 2 * M));
       for (let E = 0; E < 90; E++) {
-        let w = h() * f,
+        const w = h() * f,
           S = M * (0.1 + h() * 0.3),
           z = M * (0.5 + h() * 0.46);
         (r.beginPath(),
@@ -644,7 +644,7 @@ function Hb(i = 256) {
           r.fill());
       }
       for (let E = 0; E < 60; E++) {
-        let w = h() * f,
+        const w = h() * f,
           S = M * (0.15 + h() * 0.6);
         ((r.fillStyle =
           h() < 0.3 ? "rgba(150,140,128,0.25)" : "rgba(0,0,0,0.4)"),
@@ -653,10 +653,10 @@ function Hb(i = 256) {
           r.fill());
       }
     });
-  for (let _ of da.soot)
+  for (const _ of da.soot)
     v(_, (M) => {
       for (let E = 0; E < 14; E++) {
-        let w = h() * f,
+        const w = h() * f,
           S = h() * M * 0.3,
           z = M * (0.15 + h() * 0.3),
           H = Math.cos(w) * S,
@@ -669,7 +669,7 @@ function Hb(i = 256) {
       }
       (p(r, M * 0.1, 0.4, 12), (r.fillStyle = "rgba(0,0,0,0.9)"), r.fill());
     });
-  for (let _ of da.bullet_glass)
+  for (const _ of da.bullet_glass)
     v(_, (M) => {
       ((r.fillStyle = g(r, 0, M * 0.5, [
         [0, "rgba(235,240,242,0.55)"],
@@ -677,7 +677,7 @@ function Hb(i = 256) {
       ])),
         r.fillRect(-M, -M, 2 * M, 2 * M));
       for (let E = 0; E < 13; E++) {
-        let w = ((E + h() * 0.6) / 13) * f;
+        const w = ((E + h() * 0.6) / 13) * f;
         d(
           r,
           w,
@@ -689,10 +689,10 @@ function Hb(i = 256) {
         );
       }
       for (let E = 0; E < 3; E++) {
-        let w = M * (0.2 + E * 0.17 + h() * 0.05);
+        const w = M * (0.2 + E * 0.17 + h() * 0.05);
         for (let S = 0; S < 9; S++) {
           if (h() < 0.45) continue;
-          let z = (S / 9) * f;
+          const z = (S / 9) * f;
           (r.beginPath(),
             r.arc(0, 0, w, z, z + 0.5),
             (r.strokeStyle = "rgba(240,246,248,0.6)"),
@@ -702,13 +702,13 @@ function Hb(i = 256) {
       }
       (p(r, M * 0.07, 0.3, 10), (r.fillStyle = "#060606"), r.fill());
     });
-  let x = new CanvasTexture(n);
+  const x = new CanvasTexture(n);
   ((x.colorSpace = SRGBColorSpace), (x.anisotropy = 4));
-  let y = new CanvasTexture(s);
+  const y = new CanvasTexture(s);
   y.colorSpace = NoColorSpace;
   let b = 2 / i,
     m = (_) => {
-      let M = _ % dl,
+      const M = _ % dl,
         E = Math.floor(_ / dl);
       return [
         (M + b) / dl,
@@ -719,17 +719,17 @@ function Hb(i = 256) {
     },
     A = null;
   try {
-    let _ = l.getImageData(0, 0, e, t),
+    const _ = l.getImageData(0, 0, e, t),
       M = _.data;
     if (M && M.length === e * t * 4) {
-      let E = l.createImageData(e, t),
+      const E = l.createImageData(e, t),
         w = E.data,
         S = 5 / 255;
       for (let z = 0; z < t; z++) {
-        let H = Math.max(0, z - 1) * e,
+        const H = Math.max(0, z - 1) * e,
           O = Math.min(t - 1, z + 1) * e;
         for (let q = 0; q < e; q++) {
-          let U = Math.max(0, q - 1),
+          const U = Math.max(0, q - 1),
             T = Math.min(e - 1, q + 1),
             D = (M[(z * e + T) * 4] - M[(z * e + U) * 4]) * S,
             C = (M[(O + q) * 4] - M[(H + q) * 4]) * S,
@@ -756,7 +756,7 @@ function Hb(i = 256) {
   };
 }
 
-var HR = `
+const HR = `
 attribute vec4 aPos;    // xyz centre, w size (m)
 attribute vec4 aAxis;   // mode 1: stretch axis (length = streak length); mode 2: plane normal; w = roll (rad)
 attribute vec4 aCol;    // rgb (HDR), a
@@ -809,7 +809,7 @@ void main() {
   vSoftD = clamp(size * 0.4, 0.04, 0.7);
 }`;
 
-var Xb = `
+const Xb = `
 uniform sampler2D uTex;
 uniform sampler2D uDepth;
 uniform vec2 uRes;
@@ -833,7 +833,7 @@ float softFade() {
   return s;
 }`;
 
-var VR =
+const VR =
   Xb +
   `
 uniform vec3 uSun, uSunDir, uAmbLo, uAmbHi;
@@ -870,7 +870,7 @@ void main() {
   gl_FragColor.rgb *= gl_FragColor.a;                         // premultiply after the (possibly no-op) output transform
 }`;
 
-var WR =
+const WR =
   Xb +
   `
 void main() {
@@ -882,7 +882,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-var Vb = new Vector2();
+const Vb = new Vector2();
 
 function Ev(
   i,
@@ -899,7 +899,7 @@ function Ev(
     ambHi: u,
   },
 ) {
-  let h = new InstancedBufferGeometry();
+  const h = new InstancedBufferGeometry();
   (h.setAttribute(
     "position",
     new BufferAttribute(
@@ -910,8 +910,8 @@ function Ev(
     ),
   ),
     h.setIndex([0, 1, 2, 0, 2, 3]));
-  let f = (S) => {
-      let z = new InstancedBufferAttribute(new Float32Array(e * 4), 4);
+  const f = (S) => {
+      const z = new InstancedBufferAttribute(new Float32Array(e * 4), 4);
       return (z.setUsage(DynamicDrawUsage), h.setAttribute(S, z), z);
     },
     p = f("aPos"),
@@ -919,7 +919,7 @@ function Ev(
     v = f("aCol"),
     g = f("aMisc");
   h.instanceCount = 0;
-  let x = {
+  const x = {
     uTex: {
       value: n,
     },
@@ -957,7 +957,7 @@ function Ev(
         value: u,
       },
     });
-  let y = new ShaderMaterial({
+  const y = new ShaderMaterial({
     uniforms: x,
     vertexShader: HR,
     fragmentShader: t ? VR : WR,
@@ -974,7 +974,7 @@ function Ev(
     blendDstAlpha: OneFactor,
   });
   y.name = t ? "fx_lit" : "fx_add";
-  let b = new Mesh(h, y);
+  const b = new Mesh(h, y);
   ((b.frustumCulled = !1),
     (b.renderOrder = r),
     (b.castShadow = !1),
@@ -985,9 +985,9 @@ function Ev(
       let O = S.getRenderTarget(),
         q;
       O ? (q = O.height) : (S.getDrawingBufferSize(Vb), (q = Vb.y));
-      let U = H.projectionMatrix.elements;
+      const U = H.projectionMatrix.elements;
       x.uPx.value = 2 / (Math.max(U[5], 0.001) * Math.max(q, 1));
-      let T = i.render,
+      const T = i.render,
         D = T && T.depthTexture;
       D &&
       D.image &&
@@ -1002,7 +1002,7 @@ function Ev(
           x.uNearFar.value.set(H.near, H.far))
         : ((x.uDepth.value = null), (x.uSoft.value = 0));
     }));
-  let m = p.array,
+  const m = p.array,
     A = d.array,
     _ = v.array,
     M = g.array,
@@ -1018,9 +1018,9 @@ function Ev(
         E.n = 0;
       },
       push(S, z, H, O, q, U, T, D, C, G, j, N, Q, K, ie, F) {
-        let X = E.n;
+        const X = E.n;
         if (X >= e) return !1;
-        let ne = X * 4;
+        const ne = X * 4;
         return (
           (m[ne] = S),
           (m[ne + 1] = z),
@@ -1047,10 +1047,10 @@ function Ev(
     w = [p, d, v, g];
   return (
     (E.end = () => {
-      let S = E.n;
+      const S = E.n;
       if (((h.instanceCount = S), (b.visible = S > 0), !!S))
         for (let z = 0; z < 4; z++) {
-          let H = w[z];
+          const H = w[z];
           (H.clearUpdateRanges(),
             H.addUpdateRange(0, S * 4),
             (H.needsUpdate = !0));
@@ -1060,16 +1060,16 @@ function Ev(
   );
 }
 
-var qc = 1;
+const qc = 1;
 
-var Xc = 2;
+const Xc = 2;
 
-var GR = 4;
+const GR = 4;
 
-var Rf = class {
+const Rf = class {
   constructor(e, t) {
     ((this.cap = e), (this.sorted = t), (this.n = 0), (this.freeTop = e));
-    let n = () => new Float32Array(e);
+    const n = () => new Float32Array(e);
     ((this.px = n()),
       (this.py = n()),
       (this.pz = n()),
@@ -1112,7 +1112,7 @@ var Rf = class {
   }
   emit(e, t, n, s, o, r, a, l, c) {
     if (this.freeTop === 0) return -1;
-    let u = this.free[--this.freeTop];
+    const u = this.free[--this.freeTop];
     return (
       (this.order[this.n++] = u),
       (this.px[u] = e),
@@ -1169,22 +1169,22 @@ var Rf = class {
       b = 0,
       m = this.n;
     for (let A = 0; A < m; A++) {
-      let _ = d[A];
+      const _ = d[A];
       if (f[_] < 0) f[_] = 0;
       else {
         if (((f[_] += e), f[_] >= p[_])) {
           this.free[this.freeTop++] = _;
           continue;
         }
-        let M = 1 - Math.exp(-this.drag[_] * e),
+        const M = 1 - Math.exp(-this.drag[_] * e),
           E = this.wind[_];
         ((c[_] += (s.x * E - c[_]) * M),
           (u[_] += (s.y * E - u[_]) * M),
           (h[_] += (s.z * E - h[_]) * M),
           (u[_] -= this.grav[_] * e));
-        let w = this.turb[_];
+        const w = this.turb[_];
         if (w > 0) {
-          let H = this.seed[_];
+          const H = this.seed[_];
           ((c[_] += Math.sin(a[_] * 2.3 + H + o * 1.7) * w * e),
             (h[_] += Math.cos(r[_] * 1.9 + H * 1.3 + o * 1.3) * w * e),
             (u[_] += Math.sin(l[_] * 2.1 + H * 0.7 + o * 2.1) * w * 0.4 * e));
@@ -1193,7 +1193,7 @@ var Rf = class {
           (a[_] += u[_] * e),
           (l[_] += h[_] * e),
           (this.rot[_] += this.rotv[_] * e));
-        let S = v[_],
+        const S = v[_],
           z = this.gy[_] + 0.012;
         if (S && a[_] < z) {
           if (S & Xc) {
@@ -1210,7 +1210,7 @@ var Rf = class {
         }
       }
       if (this.sorted) {
-        let M = r[_] - g,
+        const M = r[_] - g,
           E = a[_] - x,
           w = l[_] - y;
         this.key[_] = M * M + E * E + w * w;
@@ -1218,7 +1218,7 @@ var Rf = class {
       d[b++] = _;
     }
     if (((this.n = b), this.sorted && b > 1)) {
-      let A = this.key;
+      const A = this.key;
       for (let _ = 1; _ < b; _++) {
         let M = d[_],
           E = A[M],
@@ -1237,7 +1237,7 @@ var Rf = class {
         H = this.fin[_],
         O = this.fout[_];
       if ((H > 0 && M < H && (z *= M / H), M > O)) {
-        let Q = 1 - (M - O) / (1 - O);
+        const Q = 1 - (M - O) / (1 - O);
         z *= Q * Q * (3 - 2 * Q);
       }
       let q = this.r[_],
@@ -1249,13 +1249,13 @@ var Rf = class {
           (U *= Math.pow(E, 1.4)),
           (T *= Math.pow(E, 3)));
       else if (D === 2) {
-        let Q = 1 - Math.pow(M, 1.6),
+        const Q = 1 - Math.pow(M, 1.6),
           K = Q * Math.sqrt(Q);
         ((q *= K),
           (U *= (0.22 + 0.78 * Math.pow(Q, 1.3)) * K),
           (T *= (0.04 + 0.96 * Math.pow(Q, 3.5)) * K));
       } else if (D === 3) {
-        let Q = 0.55 + 0.45 * Math.sin(o * 17 + this.seed[_] * 9);
+        const Q = 0.55 + 0.45 * Math.sin(o * 17 + this.seed[_] * 9);
         ((q *= Q), (U *= Q * (0.6 + 0.4 * E)), (T *= Q * E));
       }
       let C = this.mode[_],
@@ -1263,7 +1263,7 @@ var Rf = class {
         j = 1,
         N = 0;
       if (C === 1) {
-        let Q = this.stretch[_];
+        const Q = this.stretch[_];
         ((G = c[_] * Q), (j = u[_] * Q), (N = h[_] * Q));
       }
       if (
@@ -1291,10 +1291,10 @@ var Rf = class {
   }
 };
 
-var q1 = class {
+const q1 = class {
   constructor(e = 48) {
     ((this.cap = e), (this.n = 0));
-    let t = () => new Float32Array(e);
+    const t = () => new Float32Array(e);
     ((this.fx = t()),
       (this.fy = t()),
       (this.fz = t()),
@@ -1317,7 +1317,7 @@ var q1 = class {
   add(e, t, n, s, o, r, a) {
     let l = this.n;
     l >= this.cap ? (l = 0) : this.n++;
-    let c = t.x - e.x,
+    const c = t.x - e.x,
       u = t.y - e.y,
       h = t.z - e.z,
       f = Math.sqrt(c * c + u * u + h * h);
@@ -1344,7 +1344,7 @@ var q1 = class {
   update(e, t, n, s) {
     let o = this.n;
     for (let r = 0; r < o; r++) {
-      let a = this.speed[r],
+      const a = this.speed[r],
         l = this.dist[r],
         c = this.len[r];
       this.frames[r] === 0
@@ -1358,7 +1358,7 @@ var q1 = class {
       if (h >= l) {
         if (this.frames[r] >= 2) {
           if ((o--, r !== o)) {
-            for (let E of qR) this[E][r] = this[E][o];
+            for (const E of qR) this[E][r] = this[E][o];
             this.frames[r] = this.frames[o];
           }
           r--;
@@ -1367,7 +1367,7 @@ var q1 = class {
         ((h = Math.max(0, l - c * 0.5)), (u = l));
       }
       this.frames[r] = Math.min(250, this.frames[r] + 1);
-      let f = (u + h) * 0.5,
+      const f = (u + h) * 0.5,
         p = Math.max(u - h, 0.05),
         d = this.dx[r],
         v = this.dy[r],
@@ -1438,15 +1438,15 @@ var qR = [
   "b",
 ];
 
-var ws = new Matrix4();
+const ws = new Matrix4();
 
-var Oo = new Quaternion();
+const Oo = new Quaternion();
 
-var X1 = new Vector3();
+const X1 = new Vector3();
 
-var Y1 = new Vector3();
+const Y1 = new Vector3();
 
-var Wb = new Vector3();
+const Wb = new Vector3();
 
 export {
   Wc,

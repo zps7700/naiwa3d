@@ -3,7 +3,7 @@ import { Vector3 } from "../vendor/three-r180.js";
 import { clamp, damp, saturate, smoothstep } from "../core/math.js";
 import { createMenus } from "../ui/menus.js";
 
-var GAME_FLOW = {
+const GAME_FLOW = {
   introSeconds: 3.5,
   retryIntroSeconds: 1.3,
   interactRange: 2.2,
@@ -37,7 +37,7 @@ var GAME_FLOW = {
   titleFov: 50,
 };
 
-var jC = [
+const jC = [
   "北",
   "东北",
   "东",
@@ -48,7 +48,7 @@ var jC = [
   "西北",
 ];
 
-var _l = {
+const _l = {
   intro:
     "突击手，这里是指挥。港务长控制着泊位。切断它的三个上行链路——堆场、工棚、码头。",
   contact: "它发现你了。飞鸥升空，猎犬出动。把它们全部干掉。",
@@ -62,7 +62,7 @@ var _l = {
 };
 
 function createGameFlow(context) {
-  let e = (context.render && context.render.post) || {},
+  const e = (context.render && context.render.post) || {},
     t = typeof e.saturation == "number" ? e.saturation : 1,
     n = context.player,
     s = context.level,
@@ -158,12 +158,12 @@ function createGameFlow(context) {
       },
       update: B,
       debugCut() {
-        let P = c.relays.find((V) => !V.cut);
+        const P = c.relays.find((V) => !V.cut);
         P && me(P);
       },
     };
   function M(P) {
-    let V = _.state;
+    const V = _.state;
     P !== V &&
       ((_.state = P),
       (u = 0),
@@ -172,20 +172,20 @@ function createGameFlow(context) {
         prev: V,
       }));
   }
-  let E = {
+  const E = {
     pos: [],
     look: [],
     len: 1,
     t: 0,
   };
   function w() {
-    let P = (s && s.cinematicPath) || [];
+    const P = (s && s.cinematicPath) || [];
     if (
       ((E.pos = P.map((Y) => new Vector3(...Y.pos))),
       (E.look = P.map((Y) => new Vector3(...Y.look))),
       E.pos.length < 2)
     ) {
-      let Y = (s && s.playerStart && s.playerStart.pos) || new Vector3();
+      const Y = (s && s.playerStart && s.playerStart.pos) || new Vector3();
       ((E.pos = [new Vector3(Y.x, 2.2, Y.z), new Vector3(Y.x + 8, 2, Y.z)]),
         (E.look = [
           new Vector3(Y.x + 30, 2.5, Y.z - 2),
@@ -198,7 +198,7 @@ function createGameFlow(context) {
     E.len = Math.max(V, 4);
   }
   function S(P, V, Y) {
-    let L = P.length - 1,
+    const L = P.length - 1,
       Z = clamp(V, 0, 1) * L,
       J = Math.min(L - 1, Math.floor(Z)),
       oe = Z - J,
@@ -221,9 +221,9 @@ function createGameFlow(context) {
     );
   }
   function z(P) {
-    let V = Math.max(26, E.len / GAME_FLOW.titleSpeed);
+    const V = Math.max(26, E.len / GAME_FLOW.titleSpeed);
     ((E.t += P), E.t >= V && (E.t = 0));
-    let Y = E.t / V,
+    const Y = E.t / V,
       L = Y * Y * (3 - 2 * Y) * 0.25 + Y * 0.75,
       Z = context.camera,
       J = context.time.t;
@@ -264,7 +264,7 @@ function createGameFlow(context) {
       (c.extractHint = 0),
       c.used.clear(),
       (c.relays = A().map((P, V) => {
-        let Y = (/([a-z0-9])$/i.exec(String(P.id || "")) || [
+        const Y = (/([a-z0-9])$/i.exec(String(P.id || "")) || [
           0,
           String.fromCharCode(65 + V),
         ])[1].toUpperCase();
@@ -290,7 +290,7 @@ function createGameFlow(context) {
   }
   function O(P, V) {
     try {
-      let Y = P && P.object && P.object.userData;
+      const Y = P && P.object && P.object.userData;
       Y && typeof Y.setState == "function" && Y.setState(V);
     } catch (Y) {
       console.error("[game] relay setState threw", Y);
@@ -298,7 +298,7 @@ function createGameFlow(context) {
   }
   function q() {
     if (!o.setMarkers) return;
-    let P = c.relays
+    const P = c.relays
       .filter((V) => !V.cut)
       .map((V) => ({
         id: V.id,
@@ -352,7 +352,7 @@ function createGameFlow(context) {
   }
   function D() {
     if (c.allCut) return "前往逃生船";
-    let P = c.relays.length - c.cut;
+    const P = c.relays.length - c.cut;
     return c.cut === 0
       ? "点亮三座失落灯阵"
       : P === 1
@@ -360,7 +360,7 @@ function createGameFlow(context) {
         : `点亮剩余 ${P} 座灯阵`;
   }
   function C(P) {
-    let V = r.describeMode ? r.describeMode() : "";
+    const V = r.describeMode ? r.describeMode() : "";
     (l.setLookMode(V),
       !(!P && V === x) &&
         ((x = V),
@@ -420,7 +420,7 @@ function createGameFlow(context) {
       setTimeout(() => C(!0), 700));
   }
   function N(P) {
-    let V = P === "gull" ? "air" : "ground",
+    const V = P === "gull" ? "air" : "ground",
       Y = (s && s.enemySpawns) || [],
       L = Y.filter((Z) => Z.type === V);
     return L.length ? L : Y;
@@ -436,7 +436,7 @@ function createGameFlow(context) {
     let Z = N(P),
       J = null,
       oe = -1e9;
-    for (let le of Z) {
+    for (const le of Z) {
       let R = Math.hypot(le.pos.x - Y.x, le.pos.z - Y.z),
         I = context.rng() * 1.5;
       if (
@@ -449,11 +449,11 @@ function createGameFlow(context) {
         } catch {}
         ae || (I += 2.5);
       }
-      let se = c.used.get(le);
+      const se = c.used.get(le);
       (se !== void 0 && c.time - se < 6 && (I -= 3),
         I > oe && ((oe = I), (J = le)));
     }
-    let fe = new Vector3();
+    const fe = new Vector3();
     if (J) {
       (c.used.set(J, c.time), fe.copy(J.pos));
       let le = (context.rng() - 0.5) * 2.4,
@@ -466,7 +466,7 @@ function createGameFlow(context) {
       }
       I && ((fe.x += le), (fe.z += R));
     } else {
-      let le = context.rng() * Math.PI * 2;
+      const le = context.rng() * Math.PI * 2;
       fe.set(
         clamp(Y.x + Math.cos(le) * 26, -34, 26),
         0,
@@ -485,8 +485,8 @@ function createGameFlow(context) {
     return L;
   }
   function ie() {
-    let P = (s.playerStart && s.playerStart.pos) || n.pos;
-    for (let V of ["gull", "hound"])
+    const P = (s.playerStart && s.playerStart.pos) || n.pos;
+    for (const V of ["gull", "hound"])
       for (let Y = 0; Y < GAME_FLOW.patrol[V]; Y++)
         K(
           V,
@@ -501,7 +501,7 @@ function createGameFlow(context) {
         );
   }
   function F(P) {
-    let V = GAME_FLOW.waves[Math.min(P, GAME_FLOW.waves.length - 1)],
+    const V = GAME_FLOW.waves[Math.min(P, GAME_FLOW.waves.length - 1)],
       Y = [];
     for (let oe = 0; oe < V.gull; oe++) Y.push("gull");
     for (let oe = 0; oe < V.hound; oe++)
@@ -509,7 +509,7 @@ function createGameFlow(context) {
     let L = 0,
       Z = 0;
     (Y.forEach((oe, fe) => {
-      let le = Q(oe);
+      const le = Q(oe);
       ((L += le.x - n.pos.x),
         (Z += le.z - n.pos.z),
         c.queue.push({
@@ -519,13 +519,13 @@ function createGameFlow(context) {
         }));
     }),
       (c.waveHot = 30));
-    let J = ((Math.atan2(L, -Z) * 180) / Math.PI + 360) % 360;
+    const J = ((Math.atan2(L, -Z) * 180) / Math.PI + 360) % 360;
     o.warn && o.warn("接敌 — " + jC[Math.round(J / 45) % 8], 3.4);
   }
   function X(P) {
-    let V = ne();
+    const V = ne();
     for (let Y = 0; Y < c.queue.length; Y++) {
-      let L = c.queue[Y];
+      const L = c.queue[Y];
       if (c.time < L.at) continue;
       if (V >= GAME_FLOW.maxAlive) {
         L.at = c.time + 1;
@@ -554,7 +554,7 @@ function createGameFlow(context) {
           V < GAME_FLOW.pursuitMinAlive)
       ) {
         ((c.pursuitT = GAME_FLOW.pursuitEvery), c.pursuitLeft--);
-        let Y = context.rng() < 0.6 ? "gull" : "hound";
+        const Y = context.rng() < 0.6 ? "gull" : "hound";
         c.queue.push({
           type: Y,
           pos: Q(Y),
@@ -575,9 +575,9 @@ function createGameFlow(context) {
     }
   }
   function re(P) {
-    let V = (context.enemies && context.enemies.list) || [];
+    const V = (context.enemies && context.enemies.list) || [];
     for (let Y = 0; Y < V.length; Y++) {
-      let L = V[Y];
+      const L = V[Y];
       if (
         L &&
         L.alive &&
@@ -603,9 +603,9 @@ function createGameFlow(context) {
   function $() {
     let P = null,
       V = GAME_FLOW.interactRange;
-    for (let Y of c.relays) {
+    for (const Y of c.relays) {
       if (Y.cut) continue;
-      let L = Y.o.pos.x - n.pos.x,
+      const L = Y.o.pos.x - n.pos.x,
         Z = Y.o.pos.z - n.pos.z,
         J = Math.hypot(L, Z);
       J > V ||
@@ -619,8 +619,8 @@ function createGameFlow(context) {
     return P;
   }
   function ue(P) {
-    let V = n.alive ? $() : null;
-    for (let L of c.relays)
+    const V = n.alive ? $() : null;
+    for (const L of c.relays)
       L.cut ||
         (L === V && r.down("interact")
           ? (L.cutting || ((L.cutting = !0), O(L.o, "cutting")),
@@ -642,9 +642,9 @@ function createGameFlow(context) {
     V && !V.cut
       ? o.setPrompt && o.setPrompt("Cut relay " + V.short, saturate(V.t))
       : o.setPrompt && o.setPrompt(null);
-    let Y = s.extraction;
+    const Y = s.extraction;
     if (Y && Y.pos) {
-      let L = Math.hypot(Y.pos.x - n.pos.x, Y.pos.z - n.pos.z),
+      const L = Math.hypot(Y.pos.x - n.pos.x, Y.pos.z - n.pos.z),
         Z = L < (Y.radius || 2.5) && Math.abs(Y.pos.y - n.pos.y) < 3.5;
       (Z && c.allCut && n.alive
         ? ee()
@@ -661,7 +661,7 @@ function createGameFlow(context) {
   }
   function me(P) {
     ((P.cut = !0), (P.cutting = !1), (P.t = 1), c.cut++, O(P.o, "cut"));
-    let V = c.relays.length;
+    const V = c.relays.length;
     (context.events.emit("objective:done", {
       id: P.id,
       index: c.cut,
@@ -706,7 +706,7 @@ function createGameFlow(context) {
       context.events.emit("extraction:reached", {}),
       o.clearRadio && o.clearRadio(),
       o.radio && o.radio(_l.done, 2.2));
-    let P = (context.combat && context.combat.stats) || {
+    const P = (context.combat && context.combat.stats) || {
         shots: 0,
         hits: 0,
         kills: 0,
@@ -762,13 +762,13 @@ function createGameFlow(context) {
         (X(P),
           (c.alertT = Math.max(0, c.alertT - P)),
           (c.waveHot = Math.max(0, c.waveHot - P)));
-        let V = ne();
+        const V = ne();
         c.waveHot > 0 &&
           V === 0 &&
           !c.queue.length &&
           c.waveHot < 24 &&
           (c.waveHot = 0);
-        let Y =
+        const Y =
           c.allCut || c.queue.length || (c.waveHot > 0 && V > 0)
             ? 1
             : c.alertT > 0 || (V > 0 && re(26))

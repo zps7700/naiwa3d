@@ -15,55 +15,55 @@ import { clamp, damp, lerp, saturate } from "../core/math.js";
 import { Kc, mi, w_ } from "./geometry.js";
 import { Bf, F_, N_, U_, Vv, Wv } from "./rig.js";
 
-var weaponShowcaseModule = {};
+const weaponShowcaseModule = {};
 
 defineModuleExports(weaponShowcaseModule, {
   create: () => createWeapon,
   showcase: () => showcaseWeapon,
 });
 
-var gi = Vector3;
+const gi = Vector3;
 
-var fm = Quaternion;
+const fm = Quaternion;
 
-var Gv = 30;
+const Gv = 30;
 
-var B_ = 150;
+const B_ = 150;
 
-var O_ = 720;
+const O_ = 720;
 
-var H_ = 26;
+const H_ = 26;
 
-var V_ = 300;
+const V_ = 300;
 
-var eu = {
+const eu = {
   p: [0.118, -0.122, -0.275],
   r: [0.034, 0.085, -0.03],
 };
 
-var qv = {
+const qv = {
   p: [0, -mi.sightY, -0.135],
   r: [0, 0, 0],
 };
 
-var tu = {
+const tu = {
   p: [-0.035, 0.004, 0.03],
   r: [-0.04, 0.62, 0.26],
 };
 
-var nu = {
+const nu = {
   p: [-0.03, 0.1, -0.02],
   r: [0.46, 0.22, -0.8],
 };
 
-var W_ = 2.1;
+const W_ = 2.1;
 
-var G_ = 2.72;
+const G_ = 2.72;
 
-var Yo = (i) => ((i = saturate(i)), i * i * i * (i * (6 * i - 15) + 10));
+const Yo = (i) => ((i = saturate(i)), i * i * i * (i * (6 * i - 15) + 10));
 
 // Rifle-butt melee: wind-up, hit window, recover.
-var MELEE = {
+const MELEE = {
   dur: 0.48,
   hit: 0.12,
   damage: 65,
@@ -71,11 +71,11 @@ var MELEE = {
   arc: 0.55,
 };
 
-var meleeDir = new Vector3();
+const meleeDir = new Vector3();
 
-var meleeOrigin = new Vector3();
+const meleeOrigin = new Vector3();
 
-var pa = (i, e) => ({
+const pa = (i, e) => ({
   x: 0,
   v: 0,
   k: i,
@@ -83,19 +83,19 @@ var pa = (i, e) => ({
 });
 
 function ma(i, e, t) {
-  let n = t > 0.012 ? Math.ceil(t / 0.008) : 1,
+  const n = t > 0.012 ? Math.ceil(t / 0.008) : 1,
     s = t / n;
   for (let o = 0; o < n; o++)
     ((i.v += ((e - i.x) * i.k - i.v * i.c) * s), (i.x += i.v * s));
   return i.x;
 }
 
-var i0 = (i, e, t, n = "XYZ") => new fm().setFromEuler(new Euler(i, e, t, n));
+const i0 = (i, e, t, n = "XYZ") => new fm().setFromEuler(new Euler(i, e, t, n));
 
 async function createWeapon(context) {
-  let e = new Group();
+  const e = new Group();
   e.name = "viewmodel-pac9";
-  let t = w_(),
+  const t = w_(),
     n = {
       anodized_black: 2,
       gunmetal: 2,
@@ -110,7 +110,7 @@ async function createWeapon(context) {
         scale: n[Me] || 1,
       }),
     o = (Me, we) => {
-      let be = new Mesh(Me, we);
+      const be = new Mesh(Me, we);
       return (
         (be.castShadow = !1),
         (be.receiveShadow = !0),
@@ -125,28 +125,28 @@ async function createWeapon(context) {
       vertexColors: !0,
     });
   ((r.name = "pac9_anodised"), Bf(r, 0));
-  let a = new MeshStandardMaterial({
+  const a = new MeshStandardMaterial({
     color: 16777215,
     roughness: 0.92,
     metalness: 0,
     vertexColors: !0,
   });
   a.name = "pac9_matte";
-  let l = new MeshStandardMaterial({
+  const l = new MeshStandardMaterial({
     color: new Color(0.016, 0.016, 0.0165),
     roughness: 0.5,
     metalness: 0.7,
     vertexColors: !0,
   });
   ((l.name = "pac9_phosphate"), Bf(l, 1));
-  let c = new MeshStandardMaterial({
+  const c = new MeshStandardMaterial({
     color: new Color(0.0125, 0.0128, 0.0135),
     roughness: 0.62,
     metalness: 0,
     vertexColors: !0,
   });
   ((c.name = "pac9_polymer"), Bf(c, 2));
-  let u = new MeshStandardMaterial({
+  const u = new MeshStandardMaterial({
     color: new Color(0.105, 0.08, 0.05),
     roughness: 0.62,
     metalness: 0,
@@ -155,12 +155,12 @@ async function createWeapon(context) {
   ((u.name = "pac9_polymer_tan"),
     Bf(u, 2),
     e.add(o(t.ano, r), o(t.gun, l), o(t.poly, c), o(t.plain, a)));
-  let h = o(t.bolt, l);
+  const h = o(t.bolt, l);
   e.add(h);
-  let f = new Group(),
+  const f = new Group(),
     p = new gi().fromArray(mi.magPos);
   f.position.copy(p);
-  let d = o(t.round, s("brass"));
+  const d = o(t.round, s("brass"));
   (f.add(o(t.mag, u), d), e.add(f));
   let v = null,
     g = null,
@@ -211,8 +211,8 @@ async function createWeapon(context) {
     x.position.fromArray(mi.muzzle),
     (x.visible = !1),
     e.add(x));
-  let y = (Me, we, be) => {
-      let Oe = new gi(we[0], we[1], we[2])
+  const y = (Me, we, be) => {
+      const Oe = new gi(we[0], we[1], we[2])
         .normalize()
         .applyQuaternion(Me.clone().invert());
       return (be && (Oe.x *= -1), [Oe.x, Oe.y, Oe.z]);
@@ -245,16 +245,16 @@ async function createWeapon(context) {
       .sub(new gi(0.006, -0.031, -0.085).applyQuaternion(b)));
   // Milk-frog skin: plain shaded material so the 5-bit vertex palette reads
   // exactly as authored (orange back, cream palm, brown toe tips).
-  let fp = new MeshStandardMaterial({
+  const fp = new MeshStandardMaterial({
     color: 16777215,
     roughness: 0.58,
     metalness: 0,
     vertexColors: !0,
   });
   fp.name = "frog_skin";
-  let _ = fp;
+  const _ = fp;
   A.add(o(m.fabric, _));
-  let M = o(m.index[0].clone(), _);
+  const M = o(m.index[0].clone(), _);
   (A.add(M), e.add(A));
   let E = m.index[0].attributes,
     w = m.index[1].attributes,
@@ -262,7 +262,7 @@ async function createWeapon(context) {
   function z(Me) {
     if (Math.abs(Me - S) < 0.004) return;
     S = Me;
-    let we = M.geometry.attributes.position,
+    const we = M.geometry.attributes.position,
       be = M.geometry.attributes.normal,
       Oe = E.position.array,
       pt = w.position.array,
@@ -273,7 +273,7 @@ async function createWeapon(context) {
         (be.array[bt] = ut[bt] + (nn[bt] - ut[bt]) * Me));
     ((we.needsUpdate = !0), (be.needsUpdate = !0));
   }
-  let H = i0(0, 0, Math.PI / 2).multiply(i0(0.06, 0, 0)),
+  const H = i0(0, 0, Math.PI / 2).multiply(i0(0.06, 0, 0)),
     O = Vv({
       mirror: !0,
       fingers: [
@@ -292,7 +292,7 @@ async function createWeapon(context) {
     }),
     q = new Group();
   (q.add(o(O.fabric, _)), e.add(q));
-  let U = new gi(0, -0.015, -0.055),
+  const U = new gi(0, -0.015, -0.055),
     T = (Me, we, be = U) => ({
       q: Me.clone(),
       p: new gi(we[0], we[1], we[2]).sub(be.clone().applyQuaternion(Me)),
@@ -367,13 +367,13 @@ async function createWeapon(context) {
   function le(Me, we) {
     let be = 0;
     for (; be < Me.length - 2 && we > Me[be + 1][0];) be++;
-    let Oe = Me[be],
+    const Oe = Me[be],
       pt = Me[be + 1],
       ut = Yo((we - Oe[0]) / Math.max(1e-4, pt[0] - Oe[0]));
     (Y.copy(Oe[1].p).lerp(pt[1].p, ut), L.copy(Oe[1].q).slerp(pt[1].q, ut));
   }
   (q.position.copy(G.p), q.quaternion.copy(G.q));
-  let R = C.clone().invert();
+  const R = C.clone().invert();
   (e.traverse((Me) => {
     Me.layers.set(zc);
   }),
@@ -392,7 +392,7 @@ async function createWeapon(context) {
     console.log(
       `[weapon] ${mi.name}: ${Math.round(I)} tris, ${se} meshes (flash only while firing)`,
     ));
-  let ae = context.rng && context.rng.fork ? context.rng.fork() : Math.random,
+  const ae = context.rng && context.rng.fork ? context.rng.fork() : Math.random,
     k = {
       t: 0,
       cooldown: 0,
@@ -475,7 +475,7 @@ async function createWeapon(context) {
       },
       snap() {
         k.adsLin = context.input.ads ? 1 : 0;
-        for (let Me of [
+        for (const Me of [
           "kZ",
           "kP",
           "kY",
@@ -518,7 +518,7 @@ async function createWeapon(context) {
         meleeT: -1,
         meleeHit: !1,
       }));
-    for (let Me of ["kZ", "kP", "kY", "kR", "swY", "swP", "jY", "jP", "bump"])
+    for (const Me of ["kZ", "kP", "kY", "kR", "swY", "swP", "jY", "jP", "bump"])
       ((k[Me].x = 0), (k[Me].v = 0));
     ((d.visible = !0),
       (f.visible = !0),
@@ -527,10 +527,10 @@ async function createWeapon(context) {
       q.position.copy(G.p),
       q.quaternion.copy(G.q));
   }
-  let Te = new Matrix4();
+  const Te = new Matrix4();
   function Pe(Me, we) {
     (e.updateMatrix(), we.fromArray(Me).applyMatrix4(e.matrix));
-    let be = context.camera,
+    const be = context.camera,
       Oe =
         Math.tan((be.fov * Math.PI) / 360) /
         Math.tan((context.viewCamera.fov * Math.PI) / 360);
@@ -545,7 +545,7 @@ async function createWeapon(context) {
   }
   function Fe() {
     if (k.reload || ve.ammo >= ve.magSize || ve.reserve <= 0) return !1;
-    let Me = ve.ammo <= 0;
+    const Me = ve.ammo <= 0;
     return (
       (k.reload = {
         t: 0,
@@ -561,7 +561,7 @@ async function createWeapon(context) {
       !0
     );
   }
-  let ze = new gi(),
+  const ze = new gi(),
     We = new gi(),
     Ne = new gi(),
     dt = new gi(),
@@ -588,7 +588,7 @@ async function createWeapon(context) {
     k.meleeT += Me;
     if (!k.meleeHit && k.meleeT >= MELEE.hit) {
       k.meleeHit = !0;
-      let be = context.camera,
+      const be = context.camera,
         Oe = meleeDir.set(0, 0, -1).applyQuaternion(be.quaternion).normalize(),
         pt = meleeOrigin.copy(context.player.eye || be.position);
       try {
@@ -604,13 +604,13 @@ async function createWeapon(context) {
   }
 
   function Be() {
-    let Me = context.player,
+    const Me = context.player,
       we = context.camera;
     (ve.ammo--,
       k.burst++,
       (k.lastShot = k.t),
       (k.heat = Math.min(1.3, k.heat + 0.05)));
-    let be = ve.spread,
+    const be = ve.spread,
       Oe = ae() * Math.PI * 2,
       pt = Math.tan(be) * Math.sqrt(ae());
     (ze
@@ -627,7 +627,7 @@ async function createWeapon(context) {
     } catch {}
     (ut && ut.point ? Ne.copy(ut.point) : Ne.copy(Ie).addScaledVector(ze, V_),
       Re(We));
-    let nn = context.fx;
+    const nn = context.fx;
     (nn &&
       (nn.tracer && nn.tracer(We, Ne),
       nn.shell &&
@@ -646,7 +646,7 @@ async function createWeapon(context) {
         muzzle: We,
         ads: k.adsE,
       }));
-    let bt = lerp(1, 0.55, k.adsE) * (Me.crouching ? 0.85 : 1),
+    const bt = lerp(1, 0.55, k.adsE) * (Me.crouching ? 0.85 : 1),
       Os = k.burst,
       pn = Os <= 9 ? 1 : 0.38,
       Ti =
@@ -662,17 +662,17 @@ async function createWeapon(context) {
       (k.kR.v += (ae() - 0.5) * 1.8 * bt),
       (k.bloom = Math.min(1, k.bloom + 0.17)),
       (k.flashT = k.flashDur = 0.036 + ae() * 0.02));
-    let ho = x.material.uniforms;
+    const ho = x.material.uniforms;
     ((ho.uSeed.value = ae() * 100),
       (ho.uJet.value = 0.6 + ae() * 0.6),
       (x.rotation.z = (ae() - 0.5) * 0.4));
-    let Rs = (0.8 + ae() * 0.5) * lerp(1, 0.62, k.adsE);
+    const Rs = (0.8 + ae() * 0.5) * lerp(1, 0.62, k.adsE);
     (x.scale.set(Rs, Rs, Rs * (0.8 + ae() * 0.5)),
       (k.boltT = 0),
       ve.ammo <= 0 && ((k.boltLocked = !0), (d.visible = !1)));
   }
   function Xe(Me) {
-    let we = context.player,
+    const we = context.player,
       be = context.input;
     if (!we || !be || !we.alive) {
       ((k.prevFire = !1), x && (x.visible = !1));
@@ -680,13 +680,13 @@ async function createWeapon(context) {
     }
     k.t += Me;
     // 第三人称会隐藏第一人称枪模，但开火逻辑不该跟着一起关掉。
-    let Oe =
+    const Oe =
         !!be.fire &&
         (e.visible || (context.player && context.player.view === 1)) &&
         !ce.noFire,
       pt = Oe && !k.prevFire;
     ((k.prevFire = Oe), Oe || (k.dryDone = !1));
-    let ut = !!we.sprinting && !Oe && !be.ads && !k.reload;
+    const ut = !!we.sprinting && !Oe && !be.ads && !k.reload;
     ((k.sprintT = damp(k.sprintT, ut ? 1 : 0, 9, Me)),
       be.pressed && be.pressed("reload") && Fe(),
       be.pressed && be.pressed("melee") && MeleeStrike(),
@@ -704,9 +704,9 @@ async function createWeapon(context) {
         }),
       k.reload)
     ) {
-      let Je = k.reload;
+      const Je = k.reload;
       ce.reloadT != null ? (Je.t = ce.reloadT) : (Je.t += Me);
-      let Pt = Je.t,
+      const Pt = Je.t,
         Vt = (Tt, Ai) =>
           Pt >= Ai && !Je.f[Tt]
             ? ((Je.f[Tt] = 1),
@@ -722,7 +722,7 @@ async function createWeapon(context) {
         Vt("magin", ee))
       ) {
         k.bump.v += 0.55;
-        let Tt = Math.min(ve.magSize - ve.ammo, ve.reserve);
+        const Tt = Math.min(ve.magSize - ve.ammo, ve.reserve);
         ((ve.ammo += Tt), (ve.reserve -= Tt), Je.empty || (k.boltLocked = !1));
       }
       (Pt >= 1.5 && !Je.f.tap && ((Je.f.tap = 1), (k.bump.v += 0.4)),
@@ -744,7 +744,7 @@ async function createWeapon(context) {
             f.quaternion.copy(Z),
             f.position.copy(p).sub(j.p).applyQuaternion(Z).add(Y))
           : (f.quaternion.identity(), f.position.copy(p)));
-      let ss = Yo(Pt / 0.3),
+      const ss = Yo(Pt / 0.3),
         Hs = 1 - Yo((Pt - (Je.T - 0.46)) / 0.4);
       ((k.reloadW = Math.min(ss, Hs)),
         (k.rackW = Je.empty ? Yo((Pt - 1.62) / 0.3) * Hs : 0),
@@ -760,7 +760,7 @@ async function createWeapon(context) {
           q.quaternion.copy(G.q)));
     }
     k.cooldown -= Me;
-    let bt = !k.reload && k.sprintT < 0.45 && k.meleeT < 0;
+    const bt = !k.reload && k.sprintT < 0.45 && k.meleeT < 0;
     if (Oe && bt)
       if (ve.ammo > 0) {
         let Je = 0;
@@ -796,11 +796,11 @@ async function createWeapon(context) {
             alpha: 0.22,
           }))),
       (k.heat = Math.max(0, k.heat - Me * 0.2)));
-    let Os = !!be.ads && !k.reload && k.sprintT < 0.35;
+    const Os = !!be.ads && !k.reload && k.sprintT < 0.35;
     ((k.adsLin = clamp(k.adsLin + (Os ? Me : -Me) / 0.18, 0, 1)),
       (k.adsE = Yo(k.adsLin)),
       (ve.ads = k.adsE));
-    let pn = we.speed || 0,
+    const pn = we.speed || 0,
       Ti = saturate(pn / 6),
       ho =
         lerp(0.0125, 0.0012, k.adsE) +
@@ -824,7 +824,7 @@ async function createWeapon(context) {
       zo = 0,
       $i = 0;
     if (k.inspect >= 0) {
-      let Je = (k.inspect += Me);
+      const Je = (k.inspect += Me);
       ((Un = Yo(Je / 0.5) * (1 - Yo((Je - 1.4) / 0.5))),
         (zo = Yo((Je - 1.5) / 0.5) * (1 - Yo((Je - 2.8) / 0.5))),
         ($i = Yo(Je / 0.5) * (1 - Yo((Je - 2.9) / 0.5))),
@@ -848,7 +848,7 @@ async function createWeapon(context) {
       (h.position.z = mi.boltTravel * Math.max(ba * 0.95, nn)),
       (k.finger = damp(k.finger, (Oe && bt) || ce.flash ? 1 : 0, 30, Me)),
       z(k.finger));
-    let Hn = x.material.uniforms;
+    const Hn = x.material.uniforms;
     if (
       (ce.flash && ((k.flashT = k.flashDur = 0.05), (Hn.uSeed.value = 3.7)),
       (k.flashT -= Me),
@@ -859,11 +859,11 @@ async function createWeapon(context) {
       ce.freeze)
     )
       return;
-    let fo = we.onGround !== !1,
+    const fo = we.onGround !== !1,
       ln = we.vel ? we.vel.y : 0;
     ((k.bobAmt = damp(k.bobAmt, fo ? saturate(pn / 3.6) : 0, 8, Me)),
       (k.bobPhase += Me * (pn > 0.3 && fo ? 5.2 + pn * 1.55 : 0)));
-    let Zo = k.bobPhase,
+    const Zo = k.bobPhase,
       yr = k.bobAmt * lerp(1, 0.12, k.adsE) * (1 + k.sprintT * 1.4),
       lu = Math.sin(Zo) * 0.006 * yr,
       de =
@@ -883,7 +883,7 @@ async function createWeapon(context) {
       k.wasGround && !fo && ln > 1 && ((k.jY.v -= 0.22), (k.jP.v += 0.7)),
       !k.wasGround && fo)
     ) {
-      let Je = clamp(-k.lastVy * 0.06, 0, 0.6);
+      const Je = clamp(-k.lastVy * 0.06, 0, 0.6);
       ((k.jY.v -= Je), (k.jP.v -= Je * 3.2), (k.kR.v += (ae() - 0.5) * Je * 2));
     }
     ((k.wasGround = fo),
@@ -895,7 +895,7 @@ async function createWeapon(context) {
       ma(k.kY, 0, Me),
       ma(k.kR, 0, Me),
       ma(k.bump, 0, Me));
-    let ge = be.move ? be.move.x : 0,
+    const ge = be.move ? be.move.x : 0,
       ye = be.move ? be.move.y : 0,
       Le = 1 - k.adsE,
       ke = k.adsE,
@@ -963,7 +963,7 @@ async function createWeapon(context) {
         Math.sin(he * 0.5) * 0.004 * te;
     (e.position.set(it, gt, Ot), e.rotation.set(xn, $t, Ht, "YXZ"));
     if (k.meleeT >= 0) {
-      let Tt = Yo(k.meleeT / MELEE.dur),
+      const Tt = Yo(k.meleeT / MELEE.dur),
         Ai = Math.sin(Tt * Math.PI),
         Ri = Math.sin(Tt * Math.PI * 2);
       ((e.position.x += -0.1 * Ai + 0.05 * Ri),
@@ -978,7 +978,7 @@ async function createWeapon(context) {
 }
 
 async function showcaseWeapon(context) {
-  let e = await createWeapon(context);
+  const e = await createWeapon(context);
   context.weapon = e;
   let t = e.root,
     n = new gi(0, 1.68, 4),
@@ -1003,7 +1003,7 @@ async function showcaseWeapon(context) {
     a = null;
   function l(u, h = {}) {
     a = u;
-    let f = o[u],
+    const f = o[u],
       p = context.input,
       d = context.player;
     ((p.ads = !1),
@@ -1028,7 +1028,7 @@ async function showcaseWeapon(context) {
           ((e.debug.reloadT = +h.wt), (e.debug.empty = !!h.wempty)));
     else {
       (context.camera.add(t), t.traverse((b) => b.layers.set(zc)));
-      let y = s[h.wlook] || s.south;
+      const y = s[h.wlook] || s.south;
       ((v = [n.x, n.y, n.z]),
         (g = [n.x + y[0] * 50, n.y + y[1] * 50, n.z + y[2] * 50]),
         (x = 74),
@@ -1060,7 +1060,7 @@ async function showcaseWeapon(context) {
   window.__setShot = (u) => {
     u && u.wpose ? l(u.wpose, u) : r && r(u);
   };
-  let c = l(context.params.wpose || "hip", context.params);
+  const c = l(context.params.wpose || "hip", context.params);
   return {
     cam: c.cam,
     target: c.target,

@@ -18,14 +18,14 @@ import {
 import { SKY_COLORS, SUN_LIGHT, WORLD_BOUNDS } from "../../core/config.js";
 import { Li } from "./geometry.js";
 
-var B1 = [
+const B1 = [
   [-0.92, 0.39, 9.5, 0.06],
   [-0.75, -0.66, 5.7, 0.04],
   [-0.99, 0.12, 3.3, 0.026],
   [-0.5, 0.87, 2, 0.016],
 ];
 
-var Db = [
+const Db = [
   [-0.8, 0.6, 1.31, 0.02],
   [-0.95, -0.31, 0.83, 0.014],
   [-0.35, -0.94, 0.57, 0.01],
@@ -35,49 +35,49 @@ var Db = [
   [-0.86, -0.51, 0.21, 0.0035],
 ];
 
-for (let i of B1.concat(Db)) {
-  let e = Math.hypot(i[0], i[1]);
+for (const i of B1.concat(Db)) {
+  const e = Math.hypot(i[0], i[1]);
   ((i[0] /= e),
     (i[1] /= e),
     (i[4] = (2 * Math.PI) / i[2]),
     (i[5] = Math.sqrt(9.81 * i[4])));
 }
 
-var fi = (i) => (Number.isInteger(i) ? i.toFixed(1) : i.toFixed(5));
+const fi = (i) => (Number.isInteger(i) ? i.toFixed(1) : i.toFixed(5));
 
 function Lb(i, e, t) {
   let n = 1 - MathUtils.smoothstep(Math.hypot(i - 30, e), 50, 220),
     s = 0;
-  for (let o of B1)
+  for (const o of B1)
     s += o[3] * Math.sin(o[4] * (o[0] * i + o[1] * e) - o[5] * t);
   return WORLD_BOUNDS.seaY + s * n;
 }
 
-var CR = B1.map(
+const CR = B1.map(
   (i) =>
     `  { float ph = ${fi(i[4])} * dot(vec2(${fi(i[0])}, ${fi(i[1])}), swp.xz) - ${fi(i[5])} * uTime; sdisp.y += ${fi(i[3])} * sin(ph); sdisp.xz += vec2(${fi(i[0])}, ${fi(i[1])}) * (${fi(i[3] * 0.6)} * cos(ph)); }`,
 ).join(`
 `);
 
-var PR = B1.map(
+const PR = B1.map(
   (i) =>
     `  slopeA += vec2(${fi(i[0])}, ${fi(i[1])}) * (${fi(i[3] * i[4])} * cos(${fi(i[4])} * dot(vec2(${fi(i[0])}, ${fi(i[1])}), sxz) - ${fi(i[5])} * uTime));`,
 ).join(`
 `);
 
-var IR = Db.map(
+const IR = Db.map(
   (i) =>
     `  slopeB += vec2(${fi(i[0])}, ${fi(i[1])}) * (${fi(i[3] * i[4])} * cos(${fi(i[4])} * dot(vec2(${fi(i[0])}, ${fi(i[1])}), sxz) - ${fi(i[5])} * uTime));`,
 ).join(`
 `);
 
-var zR = `
+const zR = `
 uniform float uTime; uniform sampler2D uDetail, uDetailN; uniform vec3 uHazeA, uHazeB, uSunDirW;
 varying vec3 vGWorld; varying float vSAmp;
 float gRough; vec2 gNxz; float gOcc; float gSDist; float gSpark;
 `;
 
-var DR = `
+const DR = `
 {
   vec2 sxz = vGWorld.xz;
   float sd = length(cameraPosition - vGWorld); gSDist = sd;
@@ -163,7 +163,7 @@ var DR = `
 }
 `;
 
-var LR = `
+const LR = `
 {
   vec3 sdir = normalize(vGWorld - cameraPosition);
   float toSun = pow(max(dot(normalize(sdir.xz + vec2(1e-5)), normalize(uSunDirW.xz)), 0.0), 3.0);
@@ -213,15 +213,15 @@ function kb(i, e) {
       ((u[f++] = n[E]), (u[f++] = t), (u[f++] = r[M]));
   for (let M = 0; M < l - 1; M++)
     for (let E = 0; E < a - 1; E++) {
-      let w = M * a + E,
+      const w = M * a + E,
         S = w + 1,
         z = w + a,
         H = z + 1;
       h.push(w, z, S, S, z, H);
     }
-  let p = (M, E, w, S) => {
-    let z = f / 3;
-    for (let [H, O] of [
+  const p = (M, E, w, S) => {
+    const z = f / 3;
+    for (const [H, O] of [
       [M, E],
       [w, E],
       [M, S],
@@ -231,14 +231,14 @@ function kb(i, e) {
     h.push(z, z + 2, z + 1, z + 1, z + 2, z + 3);
   };
   (p(-880, -ZFAR, 16.35, ZFAR), p(-880, ZFAR, 16.35, ZFAR + 1));
-  let d = new BufferGeometry();
+  const d = new BufferGeometry();
   d.setAttribute("position", new BufferAttribute(u, 3));
-  let v = new Float32Array(u.length);
+  const v = new Float32Array(u.length);
   for (let M = 1; M < v.length; M += 3) v[M] = 1;
   (d.setAttribute("normal", new BufferAttribute(v, 3)),
     d.setIndex(h),
     (d.boundingSphere = new Sphere(new Vector3(0, t, 0), 1300)));
-  let g = SKY_COLORS.horizonAway.clone().multiplyScalar(0.85),
+  const g = SKY_COLORS.horizonAway.clone().multiplyScalar(0.85),
     x = SKY_COLORS.horizon.clone().multiplyScalar(0.8),
     y = {
       uTime: {
@@ -321,13 +321,13 @@ ${CR}
           )));
     }),
     (b.customProgramCacheKey = () => "saltline-sea-1"));
-  let m = new Mesh(d, b);
+  const m = new Mesh(d, b);
   ((m.name = "sea"),
     (m.receiveShadow = !0),
     (m.castShadow = !1),
     (m.frustumCulled = !1),
     (m.matrixAutoUpdate = !1));
-  let A = new MeshStandardMaterial({
+  const A = new MeshStandardMaterial({
       color: 724238,
       roughness: 0.55,
       metalness: 0,
@@ -351,7 +351,7 @@ ${CR}
   );
 }
 
-var Ub = `
+const Ub = `
 uniform vec3 uBoxMin[4]; uniform vec3 uBoxMax[4];
 bool wInside(vec3 p){
   for (int i = 0; i < 4; i++) { if (all(greaterThan(p, uBoxMin[i])) && all(lessThan(p, uBoxMax[i]))) return true; }
@@ -360,7 +360,7 @@ bool wInside(vec3 p){
 float wPhase(float c){ float g = 0.72; return (1.0 - g * g) / (12.566 * pow(1.0 + g * g - 2.0 * g * c, 1.5)); }
 `;
 
-var kR = `
+const kR = `
 uniform float uTime, uRain, uPix, uDrip; uniform vec3 uVel, uBox, uSunDir, uSunCol, uAmb;
 attribute vec4 aSeed;
 varying vec3 vCol; varying float vA; varying vec2 vUv;
@@ -402,7 +402,7 @@ void main(){
   gl_Position = kill > 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`;
 
-var FR = `
+const FR = `
 varying vec3 vCol; varying float vA; varying vec2 vUv;
 void main(){
   float x = 1.0 - abs(vUv.x) * 2.0;
@@ -410,7 +410,7 @@ void main(){
   gl_FragColor = vec4(vCol, vA * x * e);
 }`;
 
-var UR = `
+const UR = `
 uniform float uTime, uRain; uniform vec3 uSunDir, uSunCol, uAmb, uMaskRect; uniform sampler2D uMask;
 attribute vec4 aSeed;
 varying vec3 vCol; varying float vA; varying vec2 vUv; varying float vLife;
@@ -444,7 +444,7 @@ void main(){
   gl_Position = kill > 0.5 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`;
 
-var NR = `
+const NR = `
 varying vec3 vCol; varying float vA; varying vec2 vUv; varying float vLife;
 void main(){
   float x = vUv.x * 2.0, y = vUv.y;
@@ -459,7 +459,7 @@ void main(){
 }`;
 
 function Fb(i, e, t) {
-  let n = new InstancedBufferGeometry();
+  const n = new InstancedBufferGeometry();
   (n.setAttribute(
     "position",
     new BufferAttribute(
@@ -468,7 +468,7 @@ function Fb(i, e, t) {
     ),
   ),
     n.setIndex([0, 1, 2, 2, 1, 3]));
-  let s = new Float32Array((i + e) * 4);
+  const s = new Float32Array((i + e) * 4);
   for (let o = 0; o < (i + e) * 4; o++) s[o] = t();
   for (let o = i; o < i + e; o++) s[o * 4 + 3] = -1;
   return (
@@ -480,7 +480,7 @@ function Fb(i, e, t) {
 }
 
 function Nb(i, e) {
-  let t = i.rng && i.rng.fork ? i.rng.fork() : Math.random,
+  const t = i.rng && i.rng.fork ? i.rng.fork() : Math.random,
     n = Math.max(0.15, i.quality.rain || 0.5),
     s = Math.round(9e3 * n),
     o = 260,
@@ -547,7 +547,7 @@ function Nb(i, e) {
     (v.name = "rain"),
     (v.matrixAutoUpdate = !1),
     (v.castShadow = v.receiveShadow = !1));
-  let g = {
+  const g = {
       ...h,
       uMask: {
         value: e.mask,
@@ -592,25 +592,25 @@ function Nb(i, e) {
         (h.uTime.value = _),
         (h.uRain.value = b),
         (v.visible = y.visible = b > 0.01));
-      let S = i.camera;
+      const S = i.camera;
       if (S) {
-        let O = i.render && i.render.resolution;
+        const O = i.render && i.render.resolution;
         (O && O.x > 8 ? M.copy(O) : i.renderer.getDrawingBufferSize(M),
           (p.uPix.value =
             (2 * Math.tan((S.fov * Math.PI) / 360)) / Math.max(1, M.y)));
       }
-      let z = (i.level && i.level.interiorBoxes) || [];
+      const z = (i.level && i.level.interiorBoxes) || [];
       for (let O = 0; O < 4; O++) {
-        let q = z[O];
+        const q = z[O];
         q && q.min && q.max
           ? (a[O].set(q.min.x - 0.15, q.min.y - 1, q.min.z - 0.15),
             l[O].set(q.max.x + 0.15, q.max.y + 0.3, q.max.z + 0.15))
           : (a[O].set(0, 0, 0), l[O].set(0, 0, 0));
       }
       p.uDrip.value = z.length ? 1 : 0;
-      let H = (i.level && i.level.skylights) || [];
+      const H = (i.level && i.level.skylights) || [];
       for (let O = 0; O < 8; O++) {
-        let q = H[O];
+        const q = H[O];
         q && q.w > 0
           ? f[O].set(q.x, q.z, q.w * 0.5, (q.d || q.w) * 0.5)
           : f[O].set(0, 0, -1, -1);

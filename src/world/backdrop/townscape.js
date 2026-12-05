@@ -44,7 +44,7 @@ function rngFrom(seed) {
 }
 
 function mat(x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
-  let m = new Matrix4().makeRotationFromEuler(new Euler(rx, ry, rz, "YXZ"));
+  const m = new Matrix4().makeRotationFromEuler(new Euler(rx, ry, rz, "YXZ"));
   m.scale(new Vector3(sx, sy, sz));
   m.setPosition(x, y, z);
   return m;
@@ -62,7 +62,7 @@ class Batch {
     this.n = 0;
   }
   add(geo, matrix) {
-    let p = geo.attributes.position,
+    const p = geo.attributes.position,
       nr = geo.attributes.normal,
       uv = geo.attributes.uv,
       nm = matrix ? new Matrix4().copy(matrix).invert().transpose() : null,
@@ -87,7 +87,7 @@ class Batch {
     return this;
   }
   geometry() {
-    let g = new BufferGeometry();
+    const g = new BufferGeometry();
     g.setAttribute("position", new BufferAttribute(new Float32Array(this.pos), 3));
     g.setAttribute("normal", new BufferAttribute(new Float32Array(this.nrm), 3));
     g.setAttribute("uv", new BufferAttribute(new Float32Array(this.uv), 2));
@@ -105,22 +105,22 @@ class Batch {
 function bambooTexture() {
   const W = 512,
     H = 1024;
-  let cv = document.createElement("canvas");
+  const cv = document.createElement("canvas");
   cv.width = W;
   cv.height = H;
-  let g = cv.getContext("2d");
+  const g = cv.getContext("2d");
   g.clearRect(0, 0, W, H);
-  let rnd = rngFrom(31337);
+  const rnd = rngFrom(31337);
 
   // stalks: slightly bowed vertical culms, lighter toward the crown
   const stalks = 16;
   for (let s = 0; s < stalks; s++) {
-    let x0 = 30 + rnd() * (W - 60),
+    const x0 = 30 + rnd() * (W - 60),
       bow = (rnd() - 0.5) * 46,
       w0 = 5 + rnd() * 7,
       top = H * (0.03 + rnd() * 0.08),
       dark = 0.55 + rnd() * 0.3;
-    let grad = g.createLinearGradient(0, H, 0, top);
+    const grad = g.createLinearGradient(0, H, 0, top);
     grad.addColorStop(0, `rgba(${Math.round(46 * dark)},${Math.round(58 * dark)},${Math.round(30 * dark)},1)`);
     grad.addColorStop(0.45, `rgba(${Math.round(72 * dark)},${Math.round(88 * dark)},${Math.round(44 * dark)},1)`);
     grad.addColorStop(1, `rgba(${Math.round(96 * dark)},${Math.round(114 * dark)},${Math.round(58 * dark)},1)`);
@@ -135,7 +135,7 @@ function bambooTexture() {
     g.strokeStyle = `rgba(${Math.round(30 * dark)},${Math.round(40 * dark)},${Math.round(22 * dark)},0.85)`;
     g.lineWidth = Math.max(1.5, w0 * 0.32);
     for (let y = H * 0.96; y > top; y -= 46 + rnd() * 26) {
-      let t = (H - y) / (H - top),
+      const t = (H - y) / (H - top),
         cx = x0 + bow * (t * t);
       g.beginPath();
       g.moveTo(cx - w0 * 0.62, y);
@@ -153,19 +153,19 @@ function bambooTexture() {
     [64, 82, 38],
   ];
   for (let c = 0; c < 190; c++) {
-    let cx = rnd() * W,
+    const cx = rnd() * W,
       cy = H * (0.02 + rnd() * 0.62),
       spread = 22 + rnd() * 66,
       blades = 5 + Math.floor(rnd() * 7);
     for (let b = 0; b < blades; b++) {
-      let a = (rnd() - 0.5) * 2.5,
+      const a = (rnd() - 0.5) * 2.5,
         len = 26 + rnd() * 44,
         wid = 2.4 + rnd() * 3.2,
         col = leafColors[Math.floor(rnd() * leafColors.length)];
       g.save();
       g.translate(cx + (rnd() - 0.5) * spread, cy + (rnd() - 0.5) * spread * 0.7);
       g.rotate(a);
-      let lg = g.createLinearGradient(0, 0, 0, len);
+      const lg = g.createLinearGradient(0, 0, 0, len);
       lg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},1)`);
       lg.addColorStop(1, `rgba(${Math.round(col[0] * 0.72)},${Math.round(col[1] * 0.78)},${Math.round(col[2] * 0.7)},0.92)`);
       g.fillStyle = lg;
@@ -177,7 +177,7 @@ function bambooTexture() {
       g.restore();
     }
   }
-  let tex = new CanvasTexture(cv);
+  const tex = new CanvasTexture(cv);
   tex.colorSpace = SRGBColorSpace;
   tex.minFilter = LinearMipmapLinearFilter;
   tex.magFilter = LinearFilter;
@@ -193,20 +193,20 @@ let LEAF_TEX = null;
 function bambooLeafTexture() {
   if (LEAF_TEX) return LEAF_TEX;
   const S = 256;
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = c.height = S;
-  let g = c.getContext("2d");
+  const g = c.getContext("2d");
   g.clearRect(0, 0, S, S);
-  let rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(4242);
-  let palette = ["#5d7433", "#6f8640", "#80974b", "#4d6230", "#8d9c58", "#667d3a"];
+  const rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(4242);
+  const palette = ["#5d7433", "#6f8640", "#80974b", "#4d6230", "#8d9c58", "#667d3a"];
   // Dense sprays: with only a few thin leaves the mipmaps averaged the alpha
   // channel down and alphaTest ate the whole card at any distance.
   for (let twig = 0; twig < 9; twig++) {
-    let x0 = 20 + rnd() * (S - 40),
+    const x0 = 20 + rnd() * (S - 40),
       y0 = S - 4,
       ang = -Math.PI / 2 + (rnd() - 0.5) * 1.5,
       len = 70 + rnd() * 95;
-    let x1 = x0 + Math.cos(ang) * len,
+    const x1 = x0 + Math.cos(ang) * len,
       y1 = y0 + Math.sin(ang) * len;
     g.strokeStyle = "#4a5c2c";
     g.lineWidth = 2.4;
@@ -214,9 +214,9 @@ function bambooLeafTexture() {
     g.moveTo(x0, y0);
     g.lineTo(x1, y1);
     g.stroke();
-    let leaves = 11 + ((rnd() * 7) | 0);
+    const leaves = 11 + ((rnd() * 7) | 0);
     for (let i = 0; i < leaves; i++) {
-      let t = 0.12 + (i / leaves) * 0.88,
+      const t = 0.12 + (i / leaves) * 0.88,
         lx = x0 + (x1 - x0) * t,
         ly = y0 + (y1 - y0) * t,
         a = ang + (rnd() - 0.5) * 2.0,
@@ -244,7 +244,7 @@ function bambooLeafTexture() {
 }
 
 function buildBambooGrove(context, runs, seed) {
-  let rnd = rngFrom(seed),
+  const rnd = rngFrom(seed),
     culms = new Batch(),
     leaves = new Batch(),
     // 竹丛下部的叶按更暗的一档单独成一批：光从上面来，下半截本来就该压暗，
@@ -257,14 +257,14 @@ function buildBambooGrove(context, runs, seed) {
     mound = new ConeGeometry(1, 1, 16, 1, true),
     bedSpots = [];
 
-  for (let run of runs) {
+  for (const run of runs) {
     for (let i = 0; i < run.count; i++) {
-      let x = run.x0 + rnd() * (run.x1 - run.x0),
+      const x = run.x0 + rnd() * (run.x1 - run.x0),
         z = run.z0 + rnd() * (run.z1 - run.z0),
         h = run.h0 + rnd() * (run.h1 - run.h0),
         n = 5 + ((rnd() * 4) | 0);
       for (let k = 0; k < n; k++) {
-        let ox = (rnd() - 0.5) * 1.5,
+        const ox = (rnd() - 0.5) * 1.5,
           oz = (rnd() - 0.5) * 1.5,
           hh = h * (0.82 + rnd() * 0.3),
           rr = 0.022 + rnd() * 0.016,
@@ -275,15 +275,15 @@ function buildBambooGrove(context, runs, seed) {
         // 竹节：同一根竹竿上每隔 0.13h 套一圈微鼓的短环（同一 batch、同一材质，
         // 只靠加粗和明暗读出来）。没有节，整丛就是一把绿色圆棍。
         for (let nd = 0.18; nd < 0.94; nd += 0.20) {
-          let ny = hh * nd,
+          const ny = hh * nd,
             nx = x + ox + lean * ny,
             nz = z + oz + lean2 * ny;
           culms.add(culmGeo, mat(nx, ny, nz, lean2, 0, -lean, rr * 2.7, hh * 0.014, rr * 2.7));
         }
         // leaf sprays along the top half of each culm
-        let sprays = 13 + ((rnd() * 5) | 0);
+        const sprays = 13 + ((rnd() * 5) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
-          let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
+          const f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
             ly = hh * f,
             lx = x + ox + lean * ly,
             lz = z + oz + lean2 * ly,
@@ -297,24 +297,24 @@ function buildBambooGrove(context, runs, seed) {
           bucket.add(quad, mat(lx, ly - sz * 0.08, lz, (rnd() - 0.5) * 0.4, ra + Math.PI / 4, (rnd() - 0.5) * 0.3, sz * 1.5, sz * 0.78, 1));
         }
       }
-      let br = 1.7 + rnd() * 1.0;
+      const br = 1.7 + rnd() * 1.0;
       bedSpots.push([x, z, br]);
       beds.add(disc, mat(x, 0.09, z, 0, rnd() * PI, 0, br, 1, br));
       beds.add(mound, mat(x, 0.06, z, 0, rnd() * PI, 0, br * 0.9, 0.3, br * 0.9));
     }
   }
 
-  let bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
+  const bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
   bedMesh.name = "bamboo_beds";
   bedMesh.renderOrder = 1;
   context.scene.add(bedMesh);
 
-  let culmMat = context.mats.get("paint_green", { color: 0x44532a });
+  const culmMat = context.mats.get("paint_green", { color: 0x44532a });
   culmMat.name = "bamboo_culm";
-  let culmMesh = createMesh(culms.geometry(), culmMat, { cast: true, recv: false });
+  const culmMesh = createMesh(culms.geometry(), culmMat, { cast: true, recv: false });
   culmMesh.name = "bamboo_culms";
 
-  let leafMat = new MeshStandardMaterial({
+  const leafMat = new MeshStandardMaterial({
     map: bambooLeafTexture(),
     transparent: false,
     alphaTest: 0.24,
@@ -324,16 +324,16 @@ function buildBambooGrove(context, runs, seed) {
     color: 0x7f9459,
   });
   leafMat.name = "bamboo_leaf";
-  let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
+  const leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
   leafMesh.name = "bamboo_leaves";
 
-  let leafLowMat = leafMat.clone();
+  const leafLowMat = leafMat.clone();
   leafLowMat.color = new Color(0x4c6236);
   leafLowMat.name = "bamboo_leaf_low";
-  let leafLowMesh = createMesh(leavesLow.geometry(), leafLowMat, { cast: false, recv: false });
+  const leafLowMesh = createMesh(leavesLow.geometry(), leafLowMat, { cast: false, recv: false });
   leafLowMesh.name = "bamboo_leaves_low";
 
-  let root = new Group();
+  const root = new Group();
   root.name = "bamboo-grove";
   root.add(culmMesh);
   root.add(leafMesh);
@@ -345,14 +345,14 @@ function buildBambooGrove(context, runs, seed) {
 // far-bank village: solid gabled houses with lit lattice windows
 // ---------------------------------------------------------------------------
 function buildVillage(context, opts) {
-  let rnd = rngFrom(opts.seed || 99),
+  const rnd = rngFrom(opts.seed || 99),
     walls = new Batch(),
     roofs = new Batch(),
     windows = new Batch(),
     trims = new Batch(),
     unit = new BoxGeometry(1, 1, 1);
   for (let i = 0; i < opts.count; i++) {
-    let x = opts.x0 + rnd() * (opts.x1 - opts.x0),
+    const x = opts.x0 + rnd() * (opts.x1 - opts.x0),
       z = opts.z0 + rnd() * (opts.z1 - opts.z0),
       w = 4.5 + rnd() * 6,
       d = 4.5 + rnd() * 5,
@@ -362,9 +362,9 @@ function buildVillage(context, opts) {
     // keep a clear forecourt around the watchtower so it can be seen at all
     if (Math.hypot(x - 35.2, z + 13) < 15) continue;
     walls.add(unit, mat(x, h / 2, z, 0, ry, 0, w, h, d));
-    let slopeLen = Math.hypot(d / 2, rise) + 0.5,
+    const slopeLen = Math.hypot(d / 2, rise) + 0.5,
       ang = Math.atan2(rise, d / 2);
-    for (let s of [-1, 1])
+    for (const s of [-1, 1])
       roofs.add(
         unit,
         mat(x, h + rise / 2, z + (s * d) / 4, s > 0 ? ang : -ang, ry, 0, w + 1.3, 0.26, slopeLen),
@@ -373,10 +373,10 @@ function buildVillage(context, opts) {
     // eave line: a dark beam along the canal-facing side
     trims.add(unit, mat(x - w / 2 - 0.04, h - 0.16, z, 0, ry, 0, 0.16, 0.3, d + 1.2));
     // lit lattice windows, larger and brighter than street lights
-    let cols = Math.max(1, Math.round(w / 2.4));
+    const cols = Math.max(1, Math.round(w / 2.4));
     for (let c = 0; c < cols; c++) {
       if (rnd() < 0.28) continue;
-      let wy = 1.35 + rnd() * Math.max(0.3, h - 2.1),
+      const wy = 1.35 + rnd() * Math.max(0.3, h - 2.1),
         wz = z - d * 0.3 + (d * 0.6 * (c + 0.5)) / cols,
         ww = 0.95 + rnd() * 0.5,
         wh = 0.9 + rnd() * 0.45;
@@ -384,11 +384,11 @@ function buildVillage(context, opts) {
       trims.add(unit, mat(x - w / 2 - 0.12, wy, wz, 0, 0, 0, 0.1, wh + 0.16, ww + 0.16));
     }
   }
-  let wallMat = context.mats.get("plaster_stained", { color: 0x8f96a0 }),
+  const wallMat = context.mats.get("plaster_stained", { color: 0x8f96a0 }),
     roofMat = context.mats.get("roof_tile"),
     winMat = context.mats.get("window_paper"),
     trimMat = context.mats.get("timber");
-  let g = new Group();
+  const g = new Group();
   g.name = "far-village";
   g.add(createMesh(walls.geometry(), wallMat, { cast: false, recv: true }));
   g.add(createMesh(roofs.geometry(), roofMat, { cast: false, recv: true }));
@@ -401,16 +401,16 @@ function buildVillage(context, opts) {
 // river mist: soft horizontal sheets that catch the moonlight
 // ---------------------------------------------------------------------------
 function mistTexture() {
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = c.height = 128;
-  let x = c.getContext("2d"),
+  const x = c.getContext("2d"),
     g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
   g.addColorStop(0, "rgba(255,255,255,0.6)");
   g.addColorStop(0.45, "rgba(255,255,255,0.28)");
   g.addColorStop(1, "rgba(255,255,255,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, 128, 128);
-  let t = new CanvasTexture(c);
+  const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.minFilter = LinearMipmapLinearFilter;
   t.magFilter = LinearFilter;
@@ -418,13 +418,13 @@ function mistTexture() {
 }
 
 function buildMist(seed) {
-  let tex = mistTexture(),
+  const tex = mistTexture(),
     g = new Group(),
     sheets = [],
     rnd = rngFrom(seed);
   g.name = "river-mist";
   for (let i = 0; i < 14; i++) {
-    let m = new Mesh(
+    const m = new Mesh(
       new PlaneGeometry(20 + rnd() * 24, 9 + rnd() * 9),
       new MeshBasicMaterial({
         map: tex,
@@ -444,7 +444,7 @@ function buildMist(seed) {
   return {
     group: g,
     update(t) {
-      for (let m of sheets)
+      for (const m of sheets)
         m.position.x = m.userData.baseX + Math.sin(t * m.userData.drift + m.userData.phase) * 1.8;
     },
   };
@@ -454,7 +454,7 @@ function buildMist(seed) {
 // lantern strings along the far quay + a few real lights
 // ---------------------------------------------------------------------------
 function buildLanterns(context, root, spots) {
-  let emissive = context.mats.emissive(0xff9550, 4.0),
+  const emissive = context.mats.emissive(0xff9550, 4.0),
     g = new Group(),
     bulb = new CylinderGeometry(0.15, 0.15, 0.32, 8),
     cap = new BoxGeometry(0.24, 0.05, 0.24),
@@ -462,17 +462,17 @@ function buildLanterns(context, root, spots) {
     capped = context.mats.get("roof_ridge");
   g.name = "backdrop-lanterns";
   spots.forEach(([x, y, z], i) => {
-    let b = createMesh(bulb, emissive, { cast: false, recv: false });
+    const b = createMesh(bulb, emissive, { cast: false, recv: false });
     b.position.set(x, y, z);
     g.add(b);
-    let c = createMesh(cap, capped, { cast: false, recv: false });
+    const c = createMesh(cap, capped, { cast: false, recv: false });
     c.position.set(x, y + 0.19, z);
     g.add(c);
-    let l = createMesh(cord, capped, { cast: false, recv: false });
+    const l = createMesh(cord, capped, { cast: false, recv: false });
     l.position.set(x, y + 0.7, z);
     g.add(l);
     if (i % 4 === 0) {
-      let pl = new PointLight(0xff9a4a, 11, 14, 2);
+      const pl = new PointLight(0xff9a4a, 11, 14, 2);
       pl.position.set(x, y - 0.2, z);
       g.add(pl);
     }
@@ -480,13 +480,13 @@ function buildLanterns(context, root, spots) {
   // 灯笼之间拉一根细钢索：原来每盏只有一根 1 m 的短绳吊在半空，上方什么都没有，
   // 夜里看就是一排悬在空中的发光方块（用户截图里的"空中漂浮的灯笼"）。
   for (let i = 1; i < spots.length; i++) {
-    let [x0, y0, z0] = spots[i - 1],
+    const [x0, y0, z0] = spots[i - 1],
       [x1, y1, z1] = spots[i],
       dx = x1 - x0,
       dz = z1 - z0,
       len = Math.hypot(dx, dz);
     if (len < 0.2 || len > 14) continue;
-    let wire = createMesh(new BoxGeometry(0.035, 0.035, len + 0.1), capped, { cast: false, recv: false });
+    const wire = createMesh(new BoxGeometry(0.035, 0.035, len + 0.1), capped, { cast: false, recv: false });
     wire.position.set((x0 + x1) / 2, (y0 + y1) / 2 + 1.2, (z0 + z1) / 2);
     wire.rotation.y = Math.atan2(dx, dz);
     g.add(wire);
@@ -499,26 +499,26 @@ function buildLanterns(context, root, spots) {
 // moored sampans
 // ---------------------------------------------------------------------------
 function buildSampans(context, root) {
-  let wood = context.mats.get("timber"),
+  const wood = context.mats.get("timber"),
     tarp = context.mats.get("tarp"),
     unit = new BoxGeometry(1, 1, 1),
     g = new Group();
   g.name = "sampans";
-  for (let [x, z, ry, s] of [
+  for (const [x, z, ry, s] of [
     [19.4, -10, 0.05, 1.0],
     [26.8, 17, -0.08, 0.92],
     [18.6, 21, 0.12, 0.8],
   ]) {
-    let b = new Group();
-    let hull = createMesh(unit, wood, { cast: true, recv: true });
+    const b = new Group();
+    const hull = createMesh(unit, wood, { cast: true, recv: true });
     hull.scale.set(4.4 * s, 0.34, 1.4 * s);
     hull.position.y = -0.1;
     b.add(hull);
-    let canopy = createMesh(unit, tarp, { cast: true, recv: true });
+    const canopy = createMesh(unit, tarp, { cast: true, recv: true });
     canopy.scale.set(1.9 * s, 0.5, 1.15 * s);
     canopy.position.set(-0.4, 0.32, 0);
     b.add(canopy);
-    let pole = createMesh(unit, wood, { cast: true, recv: true });
+    const pole = createMesh(unit, wood, { cast: true, recv: true });
     pole.scale.set(0.05, 3.4, 0.05);
     pole.position.set(1.5, 1.6, 0);
     b.add(pole);
@@ -543,15 +543,15 @@ function willowTexture() {
   if (WILLOW_TEX) return WILLOW_TEX;
   const W = 256,
     H = 512;
-  let c = document.createElement("canvas");
+  const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
-  let g = c.getContext("2d");
+  const g = c.getContext("2d");
   g.clearRect(0, 0, W, H);
-  let rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(911);
-  let palette = ["#6f7f3a", "#7d8c44", "#8f9a4c", "#5d6d33", "#9aa356"];
+  const rnd = ((n) => () => ((n = (n * 1664525 + 1013904223) % 4294967296) / 4294967296))(911);
+  const palette = ["#6f7f3a", "#7d8c44", "#8f9a4c", "#5d6d33", "#9aa356"];
   for (let i = 0; i < 34; i++) {
-    let sx = 12 + rnd() * (W - 24),
+    const sx = 12 + rnd() * (W - 24),
       len = H * (0.42 + rnd() * 0.56),
       sway = 6 + rnd() * 26,
       dir = rnd() < 0.5 ? -1 : 1,
@@ -562,14 +562,14 @@ function willowTexture() {
     g.beginPath();
     g.moveTo(sx, 0);
     for (let t = 0; t <= 1.001; t += 0.05) {
-      let y = t * len,
+      const y = t * len,
         x = sx + Math.sin(t * 3.1) * sway * 0.35 * dir + t * 10 * dir;
       g.lineTo(x, y);
     }
     g.stroke();
     // leaves: little tapered dashes either side of the strand
     for (let k = 0; k < 16; k++) {
-      let t = 0.15 + rnd() * 0.85,
+      const t = 0.15 + rnd() * 0.85,
         y = t * len,
         x = sx + Math.sin(t * 3.1) * sway * 0.35 * dir + t * 10 * dir,
         ang = (rnd() - 0.5) * 1.5,
@@ -591,13 +591,13 @@ function willowTexture() {
 
 function buildWillows(context, spots, seed) {
   spots = []; // willows are off: the drooping cards read as drifting green sheets
-  let rnd = rngFrom(seed),
+  const rnd = rngFrom(seed),
     quad = new PlaneGeometry(1, 1),
     cards = new Batch(),
     trunks = new Batch(),
     trunkGeo = new CylinderGeometry(0.16, 0.24, 3.2, 6, 1, true);
-  for (let [x, z] of spots) {
-    let h = 6.0 + rnd() * 2.6,
+  for (const [x, z] of spots) {
+    const h = 6.0 + rnd() * 2.6,
       w = h * (0.78 + rnd() * 0.26),
       ry = rnd() * PI,
       yy = 0.6 + rnd() * 0.5;
@@ -605,7 +605,7 @@ function buildWillows(context, spots, seed) {
     cards.add(quad, mat(x, yy + h / 2, z, 0, ry + PI / 2, 0, w, h, 1));
     trunks.add(trunkGeo, mat(x, 1.5, z, 0, ry, 0, 1, 1, 1));
   }
-  let matCard = new MeshStandardMaterial({
+  const matCard = new MeshStandardMaterial({
     map: willowTexture(),
     transparent: false,
     alphaTest: 0.4,
@@ -615,19 +615,19 @@ function buildWillows(context, spots, seed) {
     color: 0xc7d0b2,
   });
   matCard.name = "willow_card";
-  let mesh = createMesh(cards.geometry(), matCard, { cast: false, recv: true });
+  const mesh = createMesh(cards.geometry(), matCard, { cast: false, recv: true });
   mesh.name = "willow_grove";
-  let trunkMesh = createMesh(trunks.geometry(), context.mats.get("timber"), { cast: true, recv: true });
+  const trunkMesh = createMesh(trunks.geometry(), context.mats.get("timber"), { cast: true, recv: true });
   trunkMesh.name = "willow_trunks";
   mesh.add(trunkMesh);
   return mesh;
 }
 
 export function createTownscapeBackdrop(context) {
-  let root = new Group();
+  const root = new Group();
   root.name = "backdrop";
 
-  let grove = buildBambooGrove(
+  const grove = buildBambooGrove(
     context,
     [
       // behind the north row
@@ -659,16 +659,16 @@ export function createTownscapeBackdrop(context) {
       23,
     ),
   );
-  for (let seg of [[-30, -7], [15, 28]]) root.add(buildVillage(context, { x0: 38.5, x1: 47, z0: seg[0], z1: seg[1], count: 6, seed: 55 + seg[0] }));
+  for (const seg of [[-30, -7], [15, 28]]) root.add(buildVillage(context, { x0: 38.5, x1: 47, z0: seg[0], z1: seg[1], count: 6, seed: 55 + seg[0] }));
   root.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
 
-  let spots = [];
+  const spots = [];
   for (let z = -28; z <= 28; z += 4.6) spots.push([31.0, 3.1, z]);
   for (let x = 36; x <= 45; x += 3.4) spots.push([x, 4.2, 26.5]);
   buildLanterns(context, root, spots);
   buildSampans(context, root);
 
-  let mist = buildMist(12);
+  const mist = buildMist(12);
   root.add(mist.group);
   context.scene.add(root);
 
@@ -677,7 +677,7 @@ export function createTownscapeBackdrop(context) {
   root.traverse((o) => {
     if (o.isMesh) {
       meshes++;
-      let g = o.geometry;
+      const g = o.geometry;
       tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
     }
   });

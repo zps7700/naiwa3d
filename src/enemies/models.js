@@ -30,7 +30,7 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 import { MeshoptDecoder } from "../vendor/meshopt_decoder.module.js";
 
 
-var iu = class {
+const iu = class {
   constructor() {
     ((this.bones = []),
       (this.index = {}),
@@ -38,9 +38,9 @@ var iu = class {
       (this.order = []));
   }
   bone(e, t, n = 0, s = 0, o = 0) {
-    let r = t ? this.bones[this.index[t]] : null;
+    const r = t ? this.bones[this.index[t]] : null;
     if (t && !r) throw new Error("rig: unknown parent bone " + t);
-    let a = {
+    const a = {
       name: e,
       parent: r ? r.i : -1,
       local: [n, s, o],
@@ -54,27 +54,27 @@ var iu = class {
     return ((this.index[e] = a.i), this.bones.push(a), a);
   }
   add(e, t, n, s = [1, 1, 1], o = !0) {
-    let r = this.bones[this.index[t]];
+    const r = this.bones[this.index[t]];
     if (!r) throw new Error("rig: unknown bone " + t);
-    let a = n,
+    const a = n,
       paint = a.attributes.color || null;
     a.attributes.normal || a.computeVertexNormals();
-    for (let p of Object.keys(a.attributes))
+    for (const p of Object.keys(a.attributes))
       p !== "position" &&
         p !== "normal" &&
         p !== "uv" &&
         p !== "color" &&
         a.deleteAttribute(p);
-    let l = a.attributes.position.count;
+    const l = a.attributes.position.count;
     (a.attributes.uv ||
       a.setAttribute("uv", new BufferAttribute(new Float32Array(l * 2), 2)),
       a.translate(r.world[0], r.world[1], r.world[2]));
-    let c = new Float32Array(l * 3),
+    const c = new Float32Array(l * 3),
       u = new Uint16Array(l * 4),
       h = new Float32Array(l * 4),
       f = a.attributes.normal;
     for (let p = 0; p < l; p++) {
-      let d = o ? 0.74 + 0.26 * (f.getY(p) * 0.5 + 0.5) : 1;
+      const d = o ? 0.74 + 0.26 * (f.getY(p) * 0.5 + 0.5) : 1;
       // implicit-surface parts bake their own colours; multiply them by the
       // same top-light term so blended meshes sit in the same shading as the
       // flat-shaded detail geometry.
@@ -94,11 +94,11 @@ var iu = class {
     );
   }
   build(e) {
-    let t = (e || this.order).filter(
+    const t = (e || this.order).filter(
         (o) => this.slots[o] && this.slots[o].length,
       ),
       n = t.map((o) => {
-        let r = this.slots[o],
+        const r = this.slots[o],
           l = r.some((u) => !u.index)
             ? r.map((u) => (u.index ? u.toNonIndexed() : u))
             : r,
@@ -130,8 +130,8 @@ function pm(
     extra: r = null,
   } = {},
 ) {
-  let a = i.bones.map((p) => {
-    let d = new Bone();
+  const a = i.bones.map((p) => {
+    const d = new Bone();
     return (
       (d.name = p.name),
       d.position.set(p.local[0], p.local[1], p.local[2]),
@@ -141,7 +141,7 @@ function pm(
   i.bones.forEach((p, d) => {
     p.parent >= 0 && a[p.parent].add(a[d]);
   });
-  let l = new Group(),
+  const l = new Group(),
     c = new SkinnedMesh(
       i.geometry,
       i.slots.map((p) => e[p]),
@@ -153,18 +153,18 @@ function pm(
       p.parent < 0 && c.add(a[d]);
     }),
     l.updateMatrixWorld(!0));
-  let u = new Skeleton(a);
+  const u = new Skeleton(a);
   (c.bind(u),
     (c.boundingSphere = new Sphere(new Vector3(o[0], o[1], o[2]), s)),
     (c.boundingBox = new Box3(
       new Vector3(o[0] - s, o[1] - s, o[2] - s),
       new Vector3(o[0] + s, o[1] + s, o[2] + s),
     )));
-  let h = {};
+  const h = {};
   a.forEach((p) => {
     h[p.name] = p;
   });
-  let f = {
+  const f = {
     group: l,
     mesh: c,
     bones: h,
@@ -172,7 +172,7 @@ function pm(
     extraMesh: null,
   };
   if (r) {
-    let p = new SkinnedMesh(
+    const p = new SkinnedMesh(
       r.def.geometry,
       r.def.slots.map((d) => e[d]),
     );
@@ -196,7 +196,7 @@ function pm(
 }
 
 function q_(i, e, t, n, s, o, r, a) {
-  let l = e * e + t * t,
+  const l = e * e + t * t,
     c = Math.sqrt(Math.max(l - o * o, 1e-6));
   ((i.abd = Math.atan2(t, e) - Math.atan2(-c, s * o)),
     i.abd > Math.PI
@@ -206,7 +206,7 @@ function q_(i, e, t, n, s, o, r, a) {
     h = (r + a) * 0.995,
     f = Math.abs(r - a) + 0.03;
   ((i.reach = u / (r + a)), u > h ? (u = h) : u < f && (u = f));
-  let p = Math.atan2(n, c),
+  const p = Math.atan2(n, c),
     d = (r * r + u * u - a * a) / (2 * r * u),
     v = (r * r + a * a - u * u) / (2 * r * a),
     g = Math.acos(d < -1 ? -1 : d > 1 ? 1 : d),
@@ -214,66 +214,66 @@ function q_(i, e, t, n, s, o, r, a) {
   return ((i.hip = g - p), (i.knee = -(Math.PI - x)), i);
 }
 
-var Ss = [1.15, 1.15, 1.15];
+const Ss = [1.15, 1.15, 1.15];
 
-var vm = [0.95, 0.96, 0.97];
+const vm = [0.95, 0.96, 0.97];
 
-var Ts = [1, 0.34, 0.08];
+const Ts = [1, 0.34, 0.08];
 
-var s0 = [0.1, 0.11, 0.12];
+const s0 = [0.1, 0.11, 0.12];
 
-var ga = [0.035, 0.035, 0.038];
+const ga = [0.035, 0.035, 0.038];
 
-var Of = [1, 0.7, 0.07];
+const Of = [1, 0.7, 0.07];
 
-var As = [1, 1, 1];
+const As = [1, 1, 1];
 
-var Yn = [2.4, 2.5, 2.6];
+const Yn = [2.4, 2.5, 2.6];
 
-var an = [0.45, 0.46, 0.48];
+const an = [0.45, 0.46, 0.48];
 
-var IC = [9, 9, 9.6];
+const IC = [9, 9, 9.6];
 
-var zC = [5.5, 4, 1.6];
+const zC = [5.5, 4, 1.6];
 
-var va = Math.PI / 2;
+const va = Math.PI / 2;
 
-var ft = (i, e, t, n = 0.008) => beveledBoxGeometry(i, e, t, n);
+const ft = (i, e, t, n = 0.008) => beveledBoxGeometry(i, e, t, n);
 
-var Ce = (i, e, t, n, s = 0, o = 0, r = 0, a = 1) =>
+const Ce = (i, e, t, n, s = 0, o = 0, r = 0, a = 1) =>
   transformGeometry(i, {
     p: [e, t, n],
     r: [s, o, r],
     s: a,
   });
 
-var ds = (i, e, t, n = 12) => cylinderGeometry(i, e, t, n);
+const ds = (i, e, t, n = 12) => cylinderGeometry(i, e, t, n);
 
-var Ro = (i, e, t, n = 12) =>
+const Ro = (i, e, t, n = 12) =>
   transformGeometry(cylinderGeometry(i, e, t, n), {
     r: [0, 0, -va],
   });
 
-var Si = (i, e, t, n = 12) =>
+const Si = (i, e, t, n = 12) =>
   transformGeometry(cylinderGeometry(i, e, t, n), {
     r: [va, 0, 0],
   });
 
-var mm = new Vector3();
+const mm = new Vector3();
 
-var gm = new Vector3();
+const gm = new Vector3();
 
-var X_ = new Quaternion();
+const X_ = new Quaternion();
 
-var DC = new Vector3(0, 1, 0);
+const DC = new Vector3(0, 1, 0);
 
-var Y_ = new Matrix4();
+const Y_ = new Matrix4();
 
-var LC = new Vector3(1, 1, 1);
+const LC = new Vector3(1, 1, 1);
 
 function su(i, e, t, n = t, s = 8) {
   (mm.set(i[0], i[1], i[2]), gm.set(e[0], e[1], e[2]));
-  let o = mm.distanceTo(gm),
+  const o = mm.distanceTo(gm),
     r = cylinderGeometry(n, t, o, s);
   return (
     X_.setFromUnitVectors(DC, gm.clone().sub(mm).normalize()),
@@ -283,18 +283,18 @@ function su(i, e, t, n = t, s = 8) {
   );
 }
 
-var Ur = (i, e = 14, t = 10, n = 1, s = 1, o = 1) => {
-  let r = new SphereGeometry(i, e, t);
+const Ur = (i, e = 14, t = 10, n = 1, s = 1, o = 1) => {
+  const r = new SphereGeometry(i, e, t);
   return (r.scale(n, s, o), r);
 };
 
-var $_ = (i, e, t) => Ce(Ro(0.0075, 0.0075, 0.006, 6), i, e, t);
+const $_ = (i, e, t) => Ce(Ro(0.0075, 0.0075, 0.006, 6), i, e, t);
 
-var Yv = (i, e, t) => Ce(ds(0.0075, 0.0075, 0.006, 6), i, e, t);
+const Yv = (i, e, t) => Ce(ds(0.0075, 0.0075, 0.006, 6), i, e, t);
 
-var kC = (i, e, t) => Ce(Si(0.0075, 0.0075, 0.006, 6), i, e, t);
+const kC = (i, e, t) => Ce(Si(0.0075, 0.0075, 0.006, 6), i, e, t);
 
-var $v = {
+const $v = {
   stand: 0.72,
   L1: 0.4,
   L2: 0.42,
@@ -313,7 +313,7 @@ var $v = {
 };
 
 function createWalkerModel() {
-  let i = $v,
+  const i = $v,
     e = new iu();
   (e.bone("root", null, 0, 0, 0),
     e.bone("body", "root", 0, i.stand, 0),
@@ -324,13 +324,13 @@ function createWalkerModel() {
     e.bone("antenna", "body", -0.105, 0.15, -0.46),
     e.bone("beacon", "body", 0.105, 0.2, -0.455));
   for (let n = 0; n < 4; n++) {
-    let s = i.legs[n],
+    const s = i.legs[n],
       o = i.side[n];
     (e.bone("abd" + s, "body", o * i.hipX, i.hipY, i.fore[n] * i.hipZ),
       e.bone("thigh" + s, "abd" + s, o * i.l0, 0, 0),
       e.bone("shin" + s, "thigh" + s, 0, -i.L1, 0));
   }
-  let t = (n, s, o, r, a) => e.add(n, s, o, r, a);
+  const t = (n, s, o, r, a) => e.add(n, s, o, r, a);
   (t("metal", "body", Ce(ft(0.27, 0.2, 0.98, 0.02), 0, -0.01, 0), an),
     t("shell", "body", Ce(ft(0.35, 0.05, 0.3, 0.014), 0, 0.125, 0.33), Ss),
     t("shell", "body", Ce(ft(0.35, 0.05, 0.36, 0.014), 0, 0.125, -0.012), Ss),
@@ -340,8 +340,8 @@ function createWalkerModel() {
       Ce(ft(0.1, 0.052, 0.36, 0.01), 0, 0.126, -0.012 + 0),
       vm,
     ));
-  for (let n of [-0.15, 0.15])
-    for (let s of [0.21, 0.45, -0.17, 0.145])
+  for (const n of [-0.15, 0.15])
+    for (const s of [0.21, 0.45, -0.17, 0.145])
       t("metal", "body", Yv(n, 0.152, s), Yn);
   t("metal", "body", Ce(ft(0.31, 0.03, 0.25, 0.006), 0, 0.112, -0.335), As);
   for (let n = 0; n < 10; n++)
@@ -353,7 +353,7 @@ function createWalkerModel() {
     );
   (t("metal", "body", Ce(ft(0.3, 0.012, 0.02, 0.003), 0, 0.186, -0.24), an),
     t("metal", "body", Ce(ft(0.3, 0.012, 0.02, 0.003), 0, 0.186, -0.43), an));
-  for (let n of [1, -1]) {
+  for (const n of [1, -1]) {
     (t(
       "shell",
       "body",
@@ -406,8 +406,8 @@ function createWalkerModel() {
         Ce(ft(0.004, 0.012, 0.085, 0.001), n * 0.161, -0.02 + s * 0.022, 0.305),
         an,
       );
-    for (let s of [-0.035, 0.08])
-      for (let o of [-0.21, 0.06, 0.115, 0.21])
+    for (const s of [-0.035, 0.08])
+      for (const o of [-0.21, 0.06, 0.115, 0.21])
         t("metal", "body", $_(n * 0.167, s, o), Yn);
     t(
       "metal",
@@ -425,7 +425,7 @@ function createWalkerModel() {
       ),
       Yn,
     );
-    for (let s of [0, 0.26])
+    for (const s of [0, 0.26])
       t(
         "metal",
         "body",
@@ -479,7 +479,7 @@ function createWalkerModel() {
       ),
       n % 2 ? s0 : Of,
     );
-  for (let n of [-0.115, 0.115])
+  for (const n of [-0.115, 0.115])
     (t("metal", "body", Ce(Si(0.021, 0.021, 0.014, 10), n, 0.012, 0.547), an),
       t(
         "glow",
@@ -520,8 +520,8 @@ function createWalkerModel() {
       ),
       Yn,
     ));
-  for (let n of [-0.125, 0.125])
-    for (let s of [-0.055, 0.055]) t("metal", "body", kC(n, s, -0.523), Yn);
+  for (const n of [-0.125, 0.125])
+    for (const s of [-0.055, 0.055]) t("metal", "body", kC(n, s, -0.523), Yn);
   (t(
     "shell",
     "body",
@@ -544,7 +544,7 @@ function createWalkerModel() {
       an,
     ));
   for (let n = 0; n < 3; n++) {
-    let s = 0.2 + n * 0.28;
+    const s = 0.2 + n * 0.28;
     t(
       "shell",
       "neck",
@@ -583,7 +583,7 @@ function createWalkerModel() {
       [1, 1, 1],
       !1,
     ));
-  for (let n of [-0.056, 0.056])
+  for (const n of [-0.056, 0.056])
     (t("metal", "head", Ce(Si(0.015, 0.015, 0.012, 10), n, -0.022, 0.132), an),
       t(
         "metal",
@@ -593,7 +593,7 @@ function createWalkerModel() {
       ));
   (t("shell", "head", Ce(ft(0.062, 0.008, 0.2, 0.003), 0, 0.06, -0.005), Ts),
     t("metal", "head", Ce(Ro(0.032, 0.032, 0.214, 12), 0, 0, -0.055), an));
-  for (let n of [1, -1])
+  for (const n of [1, -1])
     t(
       "shell",
       "head",
@@ -608,11 +608,11 @@ function createWalkerModel() {
       [0.2, 0.3, 0.5],
     ),
     t("metal", "head", Ce(ft(0.12, 0.03, 0.13, 0.008), 0, -0.068, 0.02), As));
-  for (let n of [-0.08, 0.08])
-    for (let s of [-0.09, 0.07]) t("metal", "head", Yv(n, 0.061, s), Yn);
+  for (const n of [-0.08, 0.08])
+    for (const s of [-0.09, 0.07]) t("metal", "head", Yv(n, 0.061, s), Yn);
   (t("metal", "turret", Ce(ds(0.105, 0.118, 0.034, 18), 0, 0, 0), an),
     t("metal", "turret", Ce(ft(0.18, 0.02, 0.16, 0.005), 0, 0.026, 0), As));
-  for (let n of [1, -1])
+  for (const n of [1, -1])
     (t(
       "shell",
       "turret",
@@ -689,7 +689,7 @@ function createWalkerModel() {
     t("metal", "antenna", Ce(ds(0.0028, 0.005, 0.62, 5), 0, 0.36, 0), an),
     t("shell", "antenna", Ce(Ur(0.009, 6, 4), 0, 0.67, 0), Ts));
   for (let n = 0; n < 4; n++) {
-    let s = i.legs[n],
+    const s = i.legs[n],
       o = i.side[n],
       r = "abd" + s,
       a = "thigh" + s,
@@ -701,7 +701,7 @@ function createWalkerModel() {
       t("shell", a, Ce(Ro(0.081, 0.081, 0.016, 18), o * 0.012, 0, 0), Ts),
       t("metal", a, Ce(Ro(0.048, 0.048, 0.082, 12), 0, 0, 0), an));
     for (let c = 0; c < 5; c++) {
-      let u = c * 1.2566;
+      const u = c * 1.2566;
       t(
         "metal",
         a,
@@ -787,7 +787,7 @@ function createWalkerModel() {
 // 噜噜 (Lulu) biped rig: chubby pumpkin-hatted operator that replaces the
 // four-legged walker. Two short legs + two stubby arms, so the hound AI's
 // leg IK is bypassed by the biped branch in drone.js.
-var LULU_RIG = {
+const LULU_RIG = {
   biped: !0,
   stand: 0.72,
   legs: ["FL", "FR", "RL", "RR"],
@@ -809,17 +809,17 @@ var LULU_RIG = {
 // The model is one rigid mesh, so the hound controller still builds a skeleton
 // and the mesh rides the body bone: bob, lean and the death tumble keep working
 // without any per-limb skinning.
-var LULU_HEIGHT = 1.5;
-var LULU_GLB_URL = new URL("./assets/lulu.glb", import.meta.url).href;
-var luluTemplate = null;
-var luluLoad = null;
+const LULU_HEIGHT = 1.5;
+const LULU_GLB_URL = new URL("./assets/lulu.glb", import.meta.url).href;
+let luluTemplate = null;
+let luluLoad = null;
 
 function loadLuluTemplate(attempt = 0) {
   if (!luluLoad)
     luluLoad = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
       .loadAsync(LULU_GLB_URL)
       .then((gltf) => {
-        let root = gltf.scene,
+        const root = gltf.scene,
           box = new Box3().setFromObject(root),
           size = box.getSize(new Vector3()),
           center = box.getCenter(new Vector3()),
@@ -861,7 +861,7 @@ preloadLulu();
 // Lulu carries the same PAC-9 as the player: a static prop built from the
 // player's weapon geometry, hung off the right-hand bone.
 function luluGun() {
-  let g = createPac9Prop(0.92);
+  const g = createPac9Prop(0.92);
   // carried diagonally across the chest: straight-on would read as a sliver
   // on such a round, wide body.
   g.rotation.y = 0.18;
@@ -869,7 +869,7 @@ function luluGun() {
 }
 
 function createLuluModel() {
-  let e = new iu();
+  const e = new iu();
 
   (e.bone("root", null, 0, 0, 0),
     e.bone("body", "root", 0, 0.72, 0),
@@ -881,7 +881,7 @@ function createLuluModel() {
     e.bone("beacon", "body", 0, 0.62, 0.01));
   // arms use the FL/FR chains, legs the RL/RR chains
   for (let n = 0; n < 4; n++) {
-    let s = LULU_RIG.legs[n],
+    const s = LULU_RIG.legs[n],
       o = LULU_RIG.side[n],
       arm = LULU_RIG.fore[n] > 0;
     (e.bone(
@@ -897,7 +897,7 @@ function createLuluModel() {
 
   // pm() needs a geometry to skin, but the GLB replaces every vertex, so the
   // skinned shell is intentionally empty and only carries the bone hierarchy.
-  let shell = new BufferGeometry();
+  const shell = new BufferGeometry();
   shell.setAttribute("position", new BufferAttribute(new Float32Array(0), 3));
   loadLuluTemplate();
   return {
@@ -907,11 +907,11 @@ function createLuluModel() {
     geometry: shell,
     tris: 0,
     attach(rig) {
-      let gun = luluGun();
+      const gun = luluGun();
       (rig.bones.gun.add(gun), (rig.muzzle = gun.getObjectByName("muzzle")));
       loadLuluTemplate().then((template) => {
         if (!template) return;
-        let mesh = template.clone(!0);
+        const mesh = template.clone(!0);
         mesh.position.y = -LULU_RIG.stand;
         rig.bones.body.add(mesh);
         rig.lulu = mesh;
@@ -920,7 +920,7 @@ function createLuluModel() {
   };
 }
 
-var DRONE_MODEL = {
+const DRONE_MODEL = {
   rotors: [
     [0.33, 0.035, 0.3],
     [-0.33, 0.035, 0.3],
@@ -935,7 +935,7 @@ var DRONE_MODEL = {
 };
 
 function FC() {
-  let i = [
+  const i = [
     [0.176, -0.036],
     [0.196, -0.032],
     [0.206, 0],
@@ -949,7 +949,7 @@ function FC() {
 }
 
 function createDroneModel() {
-  let i = DRONE_MODEL,
+  const i = DRONE_MODEL,
     e = new iu(),
     t = new iu(),
     n = (l, c, u, h, f) => {
@@ -965,7 +965,7 @@ function createDroneModel() {
     n("strobeG", "body", 0, 0, 0),
     n("strobeR", "body", 0, 0, 0),
     n("strobeW", "body", 0, 0, 0));
-  let s = (l, c, u, h, f) => e.add(l, c, u, h, f);
+  const s = (l, c, u, h, f) => e.add(l, c, u, h, f);
   (s("shell", "body", Ce(Ur(1, 20, 12, 0.118, 0.074, 0.27), 0, 0.02, 0), Ss),
     s(
       "shell",
@@ -999,8 +999,8 @@ function createDroneModel() {
     ),
     s("shell", "body", Ce(ft(0.118, 0.014, 0.2, 0.005), 0, 0.089, -0.03), vm),
     s("shell", "body", Ce(ft(0.03, 0.006, 0.2, 0.002), 0, 0.0975, -0.03), Ts));
-  for (let l of [-0.05, 0.05])
-    for (let c of [-0.12, 0.06]) s("metal", "body", Yv(l, 0.097, c), Yn);
+  for (const l of [-0.05, 0.05])
+    for (const c of [-0.12, 0.06]) s("metal", "body", Yv(l, 0.097, c), Yn);
   (s("metal", "body", Ce(ft(0.175, 0.06, 0.37, 0.016), 0, -0.035, -0.005), an),
     s("metal", "body", Ce(ft(0.12, 0.075, 0.11, 0.014), 0, 0.005, -0.265), As),
     s("shell", "body", Ce(ft(0.124, 0.02, 0.03, 0.005), 0, 0.03, -0.3), Ts),
@@ -1011,7 +1011,7 @@ function createDroneModel() {
       [0.3, 1.6, 0.4],
       !1,
     ));
-  for (let l of [1, -1]) {
+  for (const l of [1, -1]) {
     for (let c = 0; c < 4; c++)
       s(
         "metal",
@@ -1038,7 +1038,7 @@ function createDroneModel() {
       ),
       Yn,
     );
-    for (let c of [0.07, -0.1])
+    for (const c of [0.07, -0.1])
       s(
         "shell",
         "body",
@@ -1061,9 +1061,9 @@ function createDroneModel() {
   (s("metal", "body", Ce(ds(0.007, 0.007, 0.04, 6), 0, 0.105, 0.1), Yn),
     s("shell", "body", Ce(ds(0.034, 0.036, 0.018, 14), 0, 0.132, 0.1), Ss),
     s("metal", "body", Ce(ft(0.07, 0.03, 0.09, 0.008), 0, -0.075, 0.235), As));
-  let o = FC();
+  const o = FC();
   for (let l = 0; l < 4; l++) {
-    let [c, u, h] = i.rotors[l],
+    const [c, u, h] = i.rotors[l],
       f = Math.sign(c),
       p = Math.sign(h);
     (s(
@@ -1110,7 +1110,7 @@ function createDroneModel() {
         Ts,
       ));
     for (let v = 0; v < 3; v++) {
-      let g = v * 2.094 + 0.5 + l;
+      const g = v * 2.094 + 0.5 + l;
       s(
         "metal",
         "body",
@@ -1127,7 +1127,7 @@ function createDroneModel() {
       );
     }
     for (let v = -1; v <= 1; v++) {
-      let g = Math.atan2(p, f) + v * 0.2;
+      const g = Math.atan2(p, f) + v * 0.2;
       s(
         "shell",
         "body",
@@ -1168,7 +1168,7 @@ function createDroneModel() {
         Ce(ft(0.02, 0.004, 0.031, 0.001), -0.158, 0.008, 0, -0.22, 0, 0),
         Of,
       ));
-    let d = new RingGeometry(0.03, 0.168, 24, 1);
+    const d = new RingGeometry(0.03, 0.168, 24, 1);
     (d.rotateX(-va),
       t.add("disc", "body", Ce(d, c, u + 0.008, h), [1, 1, 1], !1));
   }
@@ -1208,7 +1208,7 @@ function createDroneModel() {
       Ce(ft(0.156, 0.01, 0.03, 0.003), 0, -0.014, 0),
       As,
     ));
-  for (let l of [1, -1])
+  for (const l of [1, -1])
     s(
       "metal",
       "gimbalYaw",
@@ -1245,7 +1245,7 @@ function createDroneModel() {
       !1,
     ));
   {
-    let u = new ConeGeometry(1.25, 9, 20, 6, !0);
+    const u = new ConeGeometry(1.25, 9, 20, 6, !0);
     (u.translate(0, -9 / 2, 0),
       u.rotateX(-va),
       t.add("cone", "lamp", u, [1, 1, 1], !1));
@@ -1254,7 +1254,7 @@ function createDroneModel() {
     s("metal", "gun", Ce(Ro(0.012, 0.012, 0.07, 8), 0, -0.005, 0), Yn),
     s("metal", "gun", Ce(ft(0.052, 0.046, 0.13, 0.008), 0, -0.032, 0), As),
     s("shell", "gun", Ce(ft(0.054, 0.012, 0.05, 0.003), 0, -0.02, -0.03), Ts));
-  for (let l of [-0.014, 0.014])
+  for (const l of [-0.014, 0.014])
     (s("metal", "gun", Ce(Si(0.0085, 0.0085, 0.2, 8), l, -0.032, 0.16), an),
       s("metal", "gun", Ce(Si(0.012, 0.012, 0.03, 8), l, -0.032, 0.255), As));
   (s("metal", "gun", Ce(ft(0.045, 0.012, 0.012, 0.002), 0, -0.032, 0.2), Yn),
@@ -1264,7 +1264,7 @@ function createDroneModel() {
       Ce(ft(0.03, 0.05, 0.05, 0.006), 0.04, -0.035, -0.02),
       an,
     ));
-  let r = e.build(["shell", "metal", "glow", "lens"]),
+  const r = e.build(["shell", "metal", "glow", "lens"]),
     a = t.build(["disc", "cone"]);
   return ((r.extra = a), r);
 }

@@ -22,14 +22,14 @@ import {
   tubeGeometry,
 } from "../../core/geometry.js";
 
-var cR = new Set(["traffic_cone", "jerry_can"]);
+const cR = new Set(["traffic_cone", "jerry_can"]);
 
 function ob(i) {
-  let e = new Group();
+  const e = new Group();
   e.name = "level-static";
-  let t = new Group();
+  const t = new Group();
   t.name = "level-dynamic";
-  let n = [],
+  const n = [],
     s = [],
     o = [],
     r = i.rng && i.rng.fork ? i.rng.fork() : Math.random,
@@ -42,7 +42,7 @@ function ob(i) {
       }),
     u = (T) => (typeof T == "string" ? l(T) : T);
   function h(T, D, C = {}) {
-    let G = createMesh(T, u(D), {
+    const G = createMesh(T, u(D), {
       cast: C.cast !== !1,
       recv: C.recv !== !1,
     });
@@ -54,7 +54,7 @@ function ob(i) {
     );
   }
   function f(T, D, C, G, j, N, Q, K = {}) {
-    let ie = K.bevel
+    const ie = K.bevel
       ? beveledBoxGeometry(D, C, G, K.bevel)
       : boxGeometry(D, C, G);
     return h(ie, T, {
@@ -75,7 +75,7 @@ function ob(i) {
     );
   }
   function d(T, D, C, G, j, N, Q = {}) {
-    let K = cylinderGeometry(Q.rTop ?? D, D, C, Q.seg || 12, !!Q.open),
+    const K = cylinderGeometry(Q.rTop ?? D, D, C, Q.seg || 12, !!Q.open),
       ie =
         Q.axis === "x"
           ? [0, 0, Math.PI / 2]
@@ -92,7 +92,7 @@ function ob(i) {
     return h(tubeGeometry(D, C, G.radial || 6, !1, G.tension ?? 0.5), T, G);
   }
   function g(T, D, C, G = 0.015, j = {}) {
-    let N = new Vector3(...D),
+    const N = new Vector3(...D),
       Q = new Vector3(...C),
       K = N.distanceTo(Q),
       ie = cylinderGeometry(G, G, K, j.seg || 6),
@@ -122,17 +122,17 @@ function ob(i) {
       r: ne = null,
     } = {},
   ) {
-    let re = new Group();
+    const re = new Group();
     (re.position.set(G, j, N),
       ne && re.rotation.set(ne[0] || 0, ne[1] || 0, ne[2] || 0));
-    let $ = X || (D === "y" ? "z" : "y"),
+    const $ = X || (D === "y" ? "z" : "y"),
       ue = ["x", "y", "z"].find((P) => P !== D && P !== $),
       me = (P, V, Y) => {
-        let L = {};
+        const L = {};
         return ((L[D] = P), (L[$] = V), (L[ue] = Y), [L.x, L.y, L.z]);
       },
       ee = (P) => {
-        let V = {
+        const V = {
           x: 0,
           y: 0,
           z: 0,
@@ -140,7 +140,7 @@ function ob(i) {
         return ((V[$] = P), [V.x, V.y, V.z]);
       },
       B = u(T);
-    for (let P of [-1, 1])
+    for (const P of [-1, 1])
       h(boxGeometry(...me(C, ie, K)), B, {
         parent: re,
         p: ee(P * (Q / 2 - ie / 2)),
@@ -154,7 +154,7 @@ function ob(i) {
     );
   }
   function y(T, D, C, G, j, N, Q = "z+", K = 0) {
-    let ie = new PlaneGeometry(D, C),
+    const ie = new PlaneGeometry(D, C),
       F = new Mesh(ie, T);
     return (
       (F.castShadow = !1),
@@ -173,7 +173,7 @@ function ob(i) {
   }
   function b(T, D, C, G, j, N, Q) {
     try {
-      let K = i.mats.decal(T);
+      const K = i.mats.decal(T);
       return !K || !K.material
         ? null
         : y(K.material, D, D / (K.aspect || 1), C, G, j, N, Q);
@@ -183,7 +183,7 @@ function ob(i) {
   }
   function m(T, D, C, G, j, N, Q) {
     try {
-      let K = i.mats.label(T, Q || {});
+      const K = i.mats.label(T, Q || {});
       return !K || !K.material
         ? null
         : y(K.material, D * (K.aspect || 4), D, C, G, j, N);
@@ -197,14 +197,14 @@ function ob(i) {
       ...K,
     });
   }
-  let _ = new Box3();
+  const _ = new Box3();
   function M(T, D, C = {}) {
-    let G = T.userData.colliders || [],
+    const G = T.userData.colliders || [],
       j = Math.abs(Math.sin(2 * D)) > 0.2;
-    for (let N of G) {
+    for (const N of G) {
       let Q = [N];
       if (j) {
-        let K = N.max[0] - N.min[0],
+        const K = N.max[0] - N.min[0],
           ie = N.max[2] - N.min[2],
           F = K >= ie ? 0 : 2,
           X = Math.max(K, ie),
@@ -213,7 +213,7 @@ function ob(i) {
         if (re > 1) {
           Q = [];
           for (let $ = 0; $ < re; $++) {
-            let ue = N.min.slice(),
+            const ue = N.min.slice(),
               me = N.max.slice();
             ((ue[F] = N.min[F] + (X * $) / re),
               (me[F] = N.min[F] + (X * ($ + 1)) / re),
@@ -225,7 +225,7 @@ function ob(i) {
           }
         }
       }
-      for (let K of Q)
+      for (const K of Q)
         if (
           (_.min.set(K.min[0], K.min[1], K.min[2]),
           _.max.set(K.max[0], K.max[1], K.max[2]),
@@ -233,7 +233,7 @@ function ob(i) {
           !(_.max.y - _.min.y < 0.2 && _.max.y < 0.3))
         ) {
           if (j) {
-            let ie = (_.max.x - _.min.x) * 0.07,
+            const ie = (_.max.x - _.min.x) * 0.07,
               F = (_.max.z - _.min.z) * 0.07;
             ((_.min.x += ie), (_.max.x -= ie), (_.min.z += F), (_.max.z -= F));
           }
@@ -245,7 +245,7 @@ function ob(i) {
     }
   }
   function E(T, D, C, G = 0, j = {}, N = 0, Q = {}) {
-    let K = i.props.build(T, j);
+    const K = i.props.build(T, j);
     return (
       K.position.set(D, N, C),
       (K.rotation.y = G),
@@ -265,7 +265,7 @@ function ob(i) {
     );
   }
   function w(T, D, C = 0, G = 0, j = {}) {
-    let N = E("stairs_metal", T, D, C, j, G),
+    const N = E("stairs_metal", T, D, C, j, G),
       Q = Math.abs(Math.cos(C)) > 0.5;
     return (
       n.push(
@@ -277,7 +277,7 @@ function ob(i) {
     );
   }
   function S(T, D, C = 0, G = 0, j = {}, N = [!0, !0]) {
-    let Q = N[0] && N[1] ? "both" : N[0] ? "left" : N[1] ? "right" : "none",
+    const Q = N[0] && N[1] ? "both" : N[0] ? "left" : N[1] ? "right" : "none",
       K = E(
         "catwalk",
         T,
@@ -294,7 +294,7 @@ function ob(i) {
       X = ie ? 0.6 : 1.5;
     return (n.push([T - F, D - X, T + F, D + X]), K);
   }
-  let z = {
+  const z = {
       20: "container20",
       40: "container40",
       hc: "container40hc",
@@ -313,7 +313,7 @@ function ob(i) {
     let N = 0,
       Q = [];
     for (let K = 0; K < C.length; K++) {
-      let [ie, F, X = {}] = C[K],
+      const [ie, F, X = {}] = C[K],
         ne = z[ie],
         re = (X.dx || 0) + (K ? a(-0.05, 0.05) * j : 0),
         $ = (X.dz || 0) + (K ? a(-0.04, 0.04) * j : 0),
@@ -337,7 +337,7 @@ function ob(i) {
         V = (P ? ee : 2.44) / 2,
         Y = (P ? 2.44 : ee) / 2;
       if ((n.push([T + re - V, D + $ - Y, T + re + V, D + $ + Y]), X.reefer)) {
-        let L = -(ee / 2 + 0.2),
+        const L = -(ee / 2 + 0.2),
           Z = Math.cos(ue),
           J = Math.sin(ue);
         E(
@@ -359,7 +359,7 @@ function ob(i) {
     };
   }
   function U(T, D) {
-    for (let C of n)
+    for (const C of n)
       if (T >= C[0] && T <= C[2] && D >= C[1] && D <= C[3]) return !0;
     return !1;
   }
@@ -394,20 +394,20 @@ function ob(i) {
   };
 }
 
-var Dr = 4;
+const Dr = 4;
 
 function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
-  let n = {
+  const n = {
     count: 0,
     material: null,
     update() {},
   };
   if (typeof document > "u") return n;
-  let s = new Map();
+  const s = new Map();
   if (
     (i.traverse((b) => {
       if (!b.isMesh || Array.isArray(b.material)) return;
-      let m = b.material;
+      const m = b.material;
       if (
         !m ||
         m.name !== "label" ||
@@ -430,8 +430,8 @@ function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
     s.size < 2)
   )
     return n;
-  let o = [...s.keys()].map((b) => {
-    let m = b.map.image;
+  const o = [...s.keys()].map((b) => {
+    const m = b.map.image;
     return {
       m: b,
       img: m,
@@ -443,8 +443,8 @@ function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
   let r = 0,
     a = 0,
     l = 0;
-  for (let b of o) {
-    let m = Math.min(b.w, t - 2 * Dr);
+  for (const b of o) {
+    const m = Math.min(b.w, t - 2 * Dr);
     (m < b.w && ((b.h = Math.max(4, Math.round((b.h * m) / b.w))), (b.w = m)),
       r + b.w + 2 * Dr > t && ((r = 0), (a += l), (l = 0)),
       (b.x = r + Dr),
@@ -452,44 +452,44 @@ function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
       (r += b.w + 2 * Dr),
       (l = Math.max(l, b.h + 2 * Dr)));
   }
-  let c = t,
+  const c = t,
     u = MathUtils.ceilPowerOfTwo(Math.max(16, a + l));
   if (u > 4096) return n;
-  let h = document.createElement("canvas");
+  const h = document.createElement("canvas");
   ((h.width = c), (h.height = u));
-  let f = h.getContext("2d"),
+  const f = h.getContext("2d"),
     p = () => {
       (f.setTransform(1, 0, 0, 1, 0, 0),
         (f.globalAlpha = 1),
         (f.globalCompositeOperation = "source-over"),
         f.clearRect(0, 0, c, u));
-      for (let b of o)
+      for (const b of o)
         (f.drawImage(b.img, b.x - Dr, b.y - Dr, b.w + 2 * Dr, b.h + 2 * Dr),
           f.clearRect(b.x, b.y, b.w, b.h),
           f.drawImage(b.img, b.x, b.y, b.w, b.h),
           (b.version = b.m.map.version));
     };
   p();
-  let d = o[0].m,
+  const d = o[0].m,
     v = new CanvasTexture(h);
   ((v.colorSpace = d.map.colorSpace),
     (v.anisotropy = d.map.anisotropy),
     (v.generateMipmaps = !0),
     (v.minFilter = LinearMipmapLinearFilter));
-  let g = d.clone();
+  const g = d.clone();
   ((g.map = v), (g.name = "label_atlas"));
-  let x = new Map();
-  for (let b of o) {
-    let m = b.x / c,
+  const x = new Map();
+  for (const b of o) {
+    const m = b.x / c,
       A = (b.x + b.w) / c,
       _ = 1 - b.y / u,
       M = 1 - (b.y + b.h) / u;
-    for (let E of s.get(b.m)) {
+    for (const E of s.get(b.m)) {
       let w = E.geometry.uuid + "|" + b.m.uuid,
         S = x.get(w);
       if (!S) {
         S = E.geometry.clone();
-        let z = S.attributes.uv;
+        const z = S.attributes.uv;
         if (z) {
           for (let H = 0; H < z.count; H++)
             z.setXY(
@@ -512,7 +512,7 @@ function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
     update(b) {
       if (!(y > 8)) {
         y += b;
-        for (let m of o)
+        for (const m of o)
           if (m.m.map.version !== m.version) {
             (p(), (v.needsUpdate = !0));
             break;
@@ -522,7 +522,7 @@ function rb(i, { scale: e = 0.5, maxW: t = 2048 } = {}) {
   };
 }
 
-var no = {
+const no = {
   X0: -16,
   X1: 12,
   Z0: -28,
@@ -533,21 +533,21 @@ var no = {
   FLOOR: 0.03,
 };
 
-var No = [-16, -11.1, -6.2, -0.8, 5.6, 12];
+const No = [-16, -11.1, -6.2, -0.8, 5.6, 12];
 
-var yt = {
+const yt = {
   x0: -6,
   x1: -1,
   h: 5,
 };
 
-var Yt = {
+const Yt = {
   z0: -22,
   z1: -17,
   h: 4.5,
 };
 
-var iv = [
+const iv = [
   ["S", 1, 4],
   ["S", 2, 5],
   ["S", 1, 11],
@@ -558,9 +558,9 @@ var iv = [
   ["N", 3, 17],
 ];
 
-var A1 = [-0.04, 0.25, 0.5, 0.75, 1];
+const A1 = [-0.04, 0.25, 0.5, 0.75, 1];
 
-var sv = 20;
+const sv = 20;
 
 function ab(i) {
   let {
@@ -602,10 +602,10 @@ function ab(i) {
     }));
   function D(L, Z, J, oe, fe, le) {
     if (oe - J < 0.02 || le - fe < 0.02) return;
-    let R = L,
+    const R = L,
       I = L - Z * T;
     if (fe < 1.2) {
-      let ae = L - Z * T * 0.5;
+      const ae = L - Z * T * 0.5;
       (s(
         S,
         J,
@@ -631,7 +631,7 @@ function ab(i) {
           },
         ));
     }
-    let se = Math.max(fe, 1.2);
+    const se = Math.max(fe, 1.2);
     le <= se ||
       (s(
         E,
@@ -654,10 +654,10 @@ function ab(i) {
   }
   function C(L, Z, J, oe, fe, le) {
     if (oe - J < 0.02 || le - fe < 0.02) return;
-    let R = L,
+    const R = L,
       I = L - Z * T;
     if (fe < 1.2) {
-      let ae = L - Z * T * 0.5;
+      const ae = L - Z * T * 0.5;
       (s(
         S,
         Math.min(R, ae),
@@ -683,7 +683,7 @@ function ab(i) {
           },
         ));
     }
-    let se = Math.max(fe, 1.2);
+    const se = Math.max(fe, 1.2);
     le <= se ||
       (s(
         E,
@@ -705,35 +705,35 @@ function ab(i) {
       ));
   }
   function G(L, Z, J, oe, fe, le, R = 0.25, I = 0.45, se = 0.26) {
-    let ae = Math.max(1, Math.floor((le - fe - 0.1) / I));
+    const ae = Math.max(1, Math.floor((le - fe - 0.1) / I));
     for (let k = 0; k <= ae; k++) {
-      let ce = fe + 0.08 + ((le - fe - 0.16) * k) / ae;
+      const ce = fe + 0.08 + ((le - fe - 0.16) * k) / ae;
       n(q, oe - J, 0.018, se, (J + oe) / 2, ce, L - Z * 0.06, {
         r: [Z * R, 0, 0],
       });
     }
-    for (let k of [J + 0.03, oe - 0.03, (J + oe) / 2])
+    for (const k of [J + 0.03, oe - 0.03, (J + oe) / 2])
       s(q, k - 0.03, fe, L - Z * 0.2, k + 0.03, le, L + Z * 0.06);
     (s(q, J, fe - 0.05, L - Z * 0.2, oe, fe, L + Z * 0.07),
       s(q, J, le, L - Z * 0.2, oe, le + 0.05, L + Z * 0.07));
   }
   function j(L, Z, J, oe, fe, le, R = 0.5, I = 0.45, se = 0.26) {
-    let ae = Math.max(1, Math.floor((le - fe - 0.1) / I));
+    const ae = Math.max(1, Math.floor((le - fe - 0.1) / I));
     for (let k = 0; k <= ae; k++) {
-      let ce = fe + 0.08 + ((le - fe - 0.16) * k) / ae;
+      const ce = fe + 0.08 + ((le - fe - 0.16) * k) / ae;
       n(q, se, 0.018, oe - J, L - Z * 0.06, ce, (J + oe) / 2, {
         r: [0, 0, -Z * R],
       });
     }
-    for (let k of [J + 0.03, oe - 0.03, (J + oe) / 2])
+    for (const k of [J + 0.03, oe - 0.03, (J + oe) / 2])
       s(q, L - Z * 0.2, fe, k - 0.03, L + Z * 0.06, le, k + 0.03);
     (s(q, L - Z * 0.2, fe - 0.05, J, L + Z * 0.07, fe, oe),
       s(q, L - Z * 0.2, le, J, L + Z * 0.07, le + 0.05, oe));
   }
-  let N = 5.45,
+  const N = 5.45,
     Q = 6.8;
   for (let L = 0; L < No.length - 1; L++) {
-    let Z = No[L],
+    const Z = No[L],
       J = No[L + 1];
     L === 2
       ? (D(d, 1, Z, yt.x0, 0, v),
@@ -748,7 +748,7 @@ function ab(i) {
     s(e("paint_grey"), 6.2, 0, p - 0.09, 7.2, 2.1, p - 0.05),
     C(h, -1, p, d, 0, v),
     C(f, 1, p, Yt.z0, 0, N - 0.05));
-  let K = {
+  const K = {
     z0: -15.55,
     z1: -13.35,
     y0: 3.3,
@@ -762,22 +762,22 @@ function ab(i) {
     n(E, 1, 0.03, 2, f + 1.3, 0.05, K.z0 + 1.6, {
       r: [0.02, 0.5, 0.03],
     }));
-  for (let L of [K.z0, K.z1])
+  for (const L of [K.z0, K.z1])
     s(O, f - 0.16, K.y0, L - 0.03, f - 0.1, N - 0.05, L + 0.03);
   (C(f, 1, Yt.z0, Yt.z1, Yt.h, N - 0.05), C(f, 1, p, d, Q + 0.05, v));
-  for (let [L, Z] of [
+  for (const [L, Z] of [
     [p + 0.3, -22.45],
     [-22.15, -16.85],
     [-16.55, d - 0.3],
   ])
     j(f, 1, L, Z, N, Q);
-  let ie = {
+  const ie = {
     y: 8.02,
     r: 0.56,
   };
   function F(L, Z, J) {
-    let oe = (fe, le, R) => {
-      let I = new Shape();
+    const oe = (fe, le, R) => {
+      const I = new Shape();
       if (
         (I.moveTo(-(d + 0.05), v - 0.02),
         I.lineTo(-x, g),
@@ -785,10 +785,10 @@ function ab(i) {
         I.closePath(),
         J)
       ) {
-        let ae = new Path();
+        const ae = new Path();
         (ae.absarc(-x, ie.y, ie.r, 0, Math.PI * 2, !0), I.holes.push(ae));
       }
-      let se = new ExtrudeGeometry(I, {
+      const se = new ExtrudeGeometry(I, {
         depth: fe,
         bevelEnabled: !1,
         curveSegments: 20,
@@ -810,11 +810,11 @@ function ab(i) {
     l(f - T, 0, -15.55, f + 0.06, 3.3, -13.35, "metal"),
     l(f - T, 5.4, -15.55, f + 0.06, g, -13.35, "metal"),
     l(f - T, Yt.h, Yt.z0, f + 0.06, g, Yt.z1, "metal"));
-  let X = [],
+  const X = [],
     ne = (f - h + 0.6) / sv,
     re = h - 0.3;
-  for (let L of ["S", "N"]) {
-    let Z = L === "S" ? 1 : -1,
+  for (const L of ["S", "N"]) {
+    const Z = L === "S" ? 1 : -1,
       J = [Z * A, 0, 0],
       oe = Math.cos(A),
       fe = Z * Math.sin(A);
@@ -838,7 +838,7 @@ function ab(i) {
           !iv.some((Ne) => Ne[0] === L && Ne[1] === R && Ne[2] === Te + 1);
         )
           Te++;
-        let Pe = re + _e * ne,
+        const Pe = re + _e * ne,
           Re = re + (Te + 1) * ne,
           Fe = (Pe + Re) / 2;
         (n(E, Re - Pe, 0.04, k + 0.02, Fe, ve + oe * 0.03, ce + fe * 0.03, {
@@ -847,7 +847,7 @@ function ab(i) {
           n(w, Re - Pe, 0.02, k + 0.02, Fe, ve - oe * 0.02, ce - fe * 0.02, {
             r: J,
           }));
-        let ze = x + Z * b * (1 - I),
+        const ze = x + Z * b * (1 - I),
           We = x + Z * b * (1 - se);
         (l(
           Math.max(Pe, h - 0.3),
@@ -864,9 +864,9 @@ function ab(i) {
           (_e = Te + 1));
       }
     }
-    for (let R of iv)
+    for (const R of iv)
       if (R[0] === L) {
-        let I = A1[R[1]],
+        const I = A1[R[1]],
           se = A1[R[1] + 1],
           ae = re + R[2] * ne,
           k = (I + se) / 2,
@@ -913,8 +913,8 @@ function ab(i) {
             },
           ));
       }
-    for (let R of [0.03, 0.2, 0.37, 0.54, 0.71, 0.88, 0.985]) {
-      let I = x + Z * b * (1 - R),
+    for (const R of [0.03, 0.2, 0.37, 0.54, 0.71, 0.88, 0.985]) {
+      const I = x + Z * b * (1 - R),
         se = v + m * R;
       n(
         O,
@@ -929,7 +929,7 @@ function ab(i) {
         },
       );
     }
-    let le = x + Z * (b + 0.38);
+    const le = x + Z * (b + 0.38);
     (s(
       q,
       h - 0.3,
@@ -950,30 +950,30 @@ function ab(i) {
       ));
     for (let R = 0; R < No.length; R++) {
       if (L === "S" && (R === 2 || R === 3)) continue;
-      let I = Math.min(f - 0.5, Math.max(h + 0.5, No[R])) + 0.42,
+      const I = Math.min(f - 0.5, Math.max(h + 0.5, No[R])) + 0.42,
         se = x + Z * (b + 0.13);
       (o(q, 0.055, v - 0.4, I, (v - 0.4) / 2 + 0.2, se, {
         seg: 8,
       }),
         r(q, [I, v - 0.2, se], [I, v - 0.12, le + Z * 0.08], 0.05));
-      for (let ae of [1.6, 3.6, 5.6])
+      for (const ae of [1.6, 3.6, 5.6])
         n(q, 0.16, 0.04, 0.14, I, ae, se - Z * 0.02);
       r(q, [I, 0.2, se], [I + 0.02, 0.06, se + Z * 0.22], 0.055);
     }
   }
-  for (let L of [-1, 1])
+  for (const L of [-1, 1])
     n(q, f - h + 0.7, 0.03, 0.34, (h + f) / 2, g + 0.03, x + L * 0.15, {
       r: [L * A, 0, 0],
     });
-  for (let L of [h - 0.31, f + 0.31])
-    for (let Z of [-1, 1])
+  for (const L of [h - 0.31, f + 0.31])
+    for (const Z of [-1, 1])
       n(q, 0.04, 0.22, _ + 0.4, L, (v + g) / 2 - 0.05, x + Z * (b / 2 + 0.1), {
         r: [Z * A, 0, 0],
       });
-  let $ = [d - T - 0.24, p + T + 0.24];
+  const $ = [d - T - 0.24, p + T + 0.24];
   for (let L = 0; L < No.length; L++) {
-    let Z = L === 0 ? h + T + 0.12 : L === No.length - 1 ? f - T - 0.12 : No[L];
-    for (let J of $)
+    const Z = L === 0 ? h + T + 0.12 : L === No.length - 1 ? f - T - 0.12 : No[L];
+    for (const J of $)
       (a(H, "y", v - 0.35, Z, y + (v - 0.35) / 2, J, {
         depth: 0.46,
         width: 0.22,
@@ -981,8 +981,8 @@ function ab(i) {
       }),
         n(U, 0.36, 0.03, 0.62, Z, y + 0.015, J),
         l(Z - 0.12, 0, J - 0.24, Z + 0.12, v, J + 0.24, "metal"));
-    for (let J of [1, -1]) {
-      let oe = x + (J * b) / 2 - J * 0.14,
+    for (const J of [1, -1]) {
+      const oe = x + (J * b) / 2 - J * 0.14,
         fe = v + m / 2 - 0.42;
       (a(H, "z", _ - 0.5, Z, fe, oe, {
         depth: 0.4,
@@ -999,9 +999,9 @@ function ab(i) {
     }
     n(H, 0.22, 0.5, 0.03, Z, g - 0.55, x);
   }
-  for (let L of [h + T + 0.12, f - T - 0.12])
-    for (let Z of [-22.3, -16.7]) {
-      let J = M(Z) - 0.55;
+  for (const L of [h + T + 0.12, f - T - 0.12])
+    for (const Z of [-22.3, -16.7]) {
+      const J = M(Z) - 0.55;
       (a(H, "y", J, L, y + J / 2, Z, {
         depth: 0.3,
         width: 0.18,
@@ -1009,38 +1009,38 @@ function ab(i) {
       }),
         l(L - 0.16, 0, Z - 0.1, L + 0.16, J, Z + 0.1, "metal"));
     }
-  for (let L of $) {
-    let Z = L > x ? 1 : -1;
-    for (let J of [2.3, 3.7, 5.15])
+  for (const L of $) {
+    const Z = L > x ? 1 : -1;
+    for (const J of [2.3, 3.7, 5.15])
       Z > 0
         ? (s(O, h + 0.3, J - 0.08, d - 0.2, yt.x0 - 0.2, J + 0.08, d - 0.14),
           s(O, yt.x1 + 0.2, J - 0.08, d - 0.2, f - 0.3, J + 0.08, d - 0.14))
         : s(O, h + 0.3, J - 0.08, p + 0.14, f - 0.3, J + 0.08, p + 0.2);
     n(H, f - h - 0.6, 0.14, 0.14, (h + f) / 2, v - 0.25, L);
   }
-  for (let L of [h + 0.17, f - 0.17])
-    for (let Z of [2.3, 3.7, 5.15])
+  for (const L of [h + 0.17, f - 0.17])
+    for (const Z of [2.3, 3.7, 5.15])
       L > 0
         ? (s(O, L - 0.03, Z - 0.08, p + 0.3, L + 0.03, Z + 0.08, Yt.z0 - 0.2),
           s(O, L - 0.03, Z - 0.08, Yt.z1 + 0.2, L + 0.03, Z + 0.08, d - 0.3))
         : s(O, L - 0.03, Z - 0.08, p + 0.3, L + 0.03, Z + 0.08, d - 0.3);
-  for (let [L, Z] of [
+  for (const [L, Z] of [
     [No[0] + 0.4, No[1]],
     [No[4], No[5] - 0.4],
   ]) {
-    for (let J of $)
+    for (const J of $)
       (r(O, [L, 1.35, J], [Z, 5.3, J], 0.016),
         r(O, [Z, 1.35, J + 0.04], [L, 5.3, J + 0.04], 0.016));
-    for (let J of [1, -1]) {
-      let oe = x + J * (b - 0.6),
+    for (const J of [1, -1]) {
+      const oe = x + J * (b - 0.6),
         fe = -0.3;
       (r(O, [L, v + fe + 0.1, oe], [Z, g + fe - 0.1, x + J * 0.3], 0.014),
         r(O, [Z, v + fe + 0.1, oe], [L, g + fe - 0.1, x + J * 0.3], 0.014));
     }
   }
   {
-    let L = d - T;
-    for (let Z of [yt.x0 - 0.07, yt.x1 + 0.07])
+    const L = d - T;
+    for (const Z of [yt.x0 - 0.07, yt.x1 + 0.07])
       (s(U, Z - 0.07, y, L - 0.16, Z + 0.07, yt.h + 0.75, d + 0.07),
         s(e("hazard_stripes"), Z - 0.11, y, L - 0.2, Z + 0.11, 1.3, d + 0.1, {
           bevel: 0.01,
@@ -1056,7 +1056,7 @@ function ab(i) {
         yt.h + 0.81,
         L - 0.69,
       ));
-    for (let Z of [yt.x0 - 0.24, yt.x1 + 0.24])
+    for (const Z of [yt.x0 - 0.24, yt.x1 + 0.24])
       s(O, Z - 0.012, yt.h + 0.05, L - 0.72, Z + 0.012, yt.h + 0.81, L);
     (o(
       w,
@@ -1118,19 +1118,19 @@ function ab(i) {
         [yt.x1 + 0.5, 1.2, L - 0.3],
         0.008,
       ));
-    for (let Z of [yt.x0 - 0.45, yt.x1 + 0.45])
+    for (const Z of [yt.x0 - 0.45, yt.x1 + 0.45])
       i.place("bollard_post", Z, d + 0.55, 0, {
         seed: 5,
       });
   }
   {
-    let L = f + 0.12,
+    const L = f + 0.12,
       Z = Yt.z0 - 0.25,
       J = Z - 5.1;
     s(E, L, 0.12, J, L + 0.05, Yt.h + 0.1, Z);
-    for (let oe of [J, Z, (J + Z) / 2])
+    for (const oe of [J, Z, (J + Z) / 2])
       s(q, L - 0.02, 0.1, oe - 0.05, L + 0.09, Yt.h + 0.12, oe + 0.05);
-    for (let oe of [0.14, Yt.h + 0.08, Yt.h * 0.5])
+    for (const oe of [0.14, Yt.h + 0.08, Yt.h * 0.5])
       s(q, L - 0.02, oe - 0.05, J, L + 0.09, oe + 0.05, Z);
     (r(q, [L + 0.02, 0.2, J + 0.1], [L + 0.02, Yt.h, (J + Z) / 2], 0.02),
       r(q, [L + 0.02, 0.2, Z - 0.1], [L + 0.02, Yt.h, (J + Z) / 2], 0.02),
@@ -1146,7 +1146,7 @@ function ab(i) {
         Yt.h + 0.12,
         Yt.z1 + 0.12,
       ));
-    for (let oe of [Yt.z0 - 0.06, Yt.z1 + 0.06])
+    for (const oe of [Yt.z0 - 0.06, Yt.z1 + 0.06])
       s(
         e("hazard_stripes"),
         f - T - 0.05,
@@ -1164,27 +1164,27 @@ function ab(i) {
         seed: 6,
       }));
   }
-  let ue = new Group();
+  const ue = new Group();
   (ue.position.set(f - 0.05, ie.y, x), (ue.userData.noMerge = !0));
   {
-    let L = new TorusGeometry(ie.r + 0.02, 0.05, 8, 28);
+    const L = new TorusGeometry(ie.r + 0.02, 0.05, 8, 28);
     (L.rotateY(Math.PI / 2),
       c(L, q, {
         p: [f + 0.04, ie.y, x],
       }));
-    let Z = new TorusGeometry(ie.r + 0.02, 0.035, 6, 28);
+    const Z = new TorusGeometry(ie.r + 0.02, 0.035, 6, 28);
     (Z.rotateY(Math.PI / 2),
       c(Z, O, {
         p: [f - 0.16, ie.y, x],
       }));
-    for (let fe of [0.4, 0.4 + Math.PI / 2])
+    for (const fe of [0.4, 0.4 + Math.PI / 2])
       r(
         q,
         [f + 0.1, ie.y - Math.sin(fe) * ie.r, x - Math.cos(fe) * ie.r],
         [f + 0.1, ie.y + Math.sin(fe) * ie.r, x + Math.cos(fe) * ie.r],
         0.012,
       );
-    for (let fe of [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3])
+    for (const fe of [0, (Math.PI * 2) / 3, (Math.PI * 4) / 3])
       r(
         O,
         [f - 0.18, ie.y + Math.sin(fe) * ie.r, x + Math.cos(fe) * ie.r],
@@ -1195,29 +1195,29 @@ function ab(i) {
       axis: "x",
       seg: 12,
     });
-    let J = t("steel_worn");
+    const J = t("steel_worn");
     for (let fe = 0; fe < 5; fe++) {
-      let le = boxGeometry(0.012, 0.42, 0.2);
+      const le = boxGeometry(0.012, 0.42, 0.2);
       (le.rotateY(0.5),
         le.translate(0, 0.3, 0),
         le.rotateX((fe / 5) * Math.PI * 2));
-      let R = new Mesh(le, J);
+      const R = new Mesh(le, J);
       ((R.castShadow = !0), (R.receiveShadow = !0), ue.add(R));
     }
-    let oe = new Mesh(
+    const oe = new Mesh(
       cylinderGeometry(0.1, 0.1, 0.1, 12).rotateZ(Math.PI / 2),
       U,
     );
     ((oe.castShadow = !0), ue.add(oe), i.dynRoot.add(ue));
   }
-  let me = u.mats.emissive(16757864, 7),
+  const me = u.mats.emissive(16757864, 7),
     ee = t("aluminium"),
     B = [];
-  for (let L of [-15.4, -23.6])
-    for (let Z of [-13.6, -8.5, -3.5, 2.6, 8.6])
+  for (const L of [-15.4, -23.6])
+    for (const Z of [-13.6, -8.5, -3.5, 2.6, 8.6])
       (L < -20 && Z < -10) || B.push([Z, L]);
-  for (let [L, Z] of B) {
-    let J = M(Z) - 0.3,
+  for (const [L, Z] of B) {
+    const J = M(Z) - 0.3,
       oe = 6.05;
     (r(U, [L, J, Z], [L, oe + 0.3, Z], 0.012, {
       cast: !1,
@@ -1235,28 +1235,28 @@ function ab(i) {
         recv: !1,
       }));
   }
-  let P = [];
-  for (let [L, Z] of [
+  const P = [];
+  for (const [L, Z] of [
     [-8.5, -15.4],
     [2.6, -15.4],
     [-3.5, -23.6],
     [8.6, -23.6],
   ]) {
-    let J = new PointLight(16761994, 34, 13, 2);
+    const J = new PointLight(16761994, 34, 13, 2);
     (J.position.set(L, 5.75, Z),
       (J.castShadow = !1),
       i.dynRoot.add(J),
       P.push(J));
   }
   {
-    let Z = h + T + 0.02,
+    const Z = h + T + 0.02,
       J = -10.25,
       oe = p + T + 0.02,
       fe = -23.75;
     s(t("diamond_plate"), Z, 2.6 - 0.1, oe, J, 2.6, fe);
-    for (let Te of [Z + 0.1, -13, J - 0.08])
+    for (const Te of [Z + 0.1, -13, J - 0.08])
       s(H, Te - 0.07, 2.6 - 0.3, oe, Te + 0.07, 2.6 - 0.1, fe);
-    for (let [Te, Pe] of [
+    for (const [Te, Pe] of [
       [J - 0.08, fe - 0.08],
       [J - 0.08, oe + 0.3],
       [-13, fe - 0.08],
@@ -1267,7 +1267,7 @@ function ab(i) {
         l(Te - 0.08, 0, Pe - 0.08, Te + 0.08, 2.6, Pe + 0.08, "metal", {
           noNav: !0,
         }));
-    let le = t("paint_white"),
+    const le = t("paint_white"),
       R = e("glass_dirty"),
       I = Z + 0.05,
       se = J - 0.05,
@@ -1279,9 +1279,9 @@ function ab(i) {
           s(Re, se - Fe, Te, ae, se, Pe, k - Fe));
       };
     (ve(2.6, 3.5, le), ve(4.45, ce, le), ve(3.5, 4.45, R, 0.02));
-    for (let Te of [I + 0.04, -14.2, -12.9, -11.75, se - 0.04])
+    for (const Te of [I + 0.04, -14.2, -12.9, -11.75, se - 0.04])
       s(le, Te - 0.04, 3.5, k - 0.07, Te + 0.04, 4.45, k);
-    for (let Te of [ae + 0.04, -26.3, -25, k - 0.04])
+    for (const Te of [ae + 0.04, -26.3, -25, k - 0.04])
       s(le, se - 0.07, 3.5, Te - 0.04, se, 4.45, Te + 0.04);
     (s(t("paint_grey"), -11.65, 2.6, k - 0.01, -10.75, 4.6, k + 0.03),
       s(le, I, ce, ae, se + 0.1, ce + 0.08, k + 0.1),
@@ -1319,7 +1319,7 @@ function ab(i) {
       l(Z, 2.6 - 0.12, oe, J, 2.6, fe, "metal", {
         noNav: !0,
       }));
-    let _e = fe + 0.6;
+    const _e = fe + 0.6;
     (i.catwalk(
       -14.25,
       _e,
@@ -1340,7 +1340,7 @@ function ab(i) {
         },
         [!1, !0],
       ));
-    for (let Te of [-15.6, -12.75, -9.85])
+    for (const Te of [-15.6, -12.75, -9.85])
       n(H, 0.1, 2.6 - 0.12, 0.1, Te, (2.6 - 0.12) / 2, _e + 0.5, {
         bevel: 0.01,
       });
@@ -1351,13 +1351,13 @@ function ab(i) {
       i.metalRects.push([Z, oe, -6.7, _e + 0.6]));
   }
   {
-    let J = d - T - 0.05,
+    const J = d - T - 0.05,
       oe = J - 0.75;
     s(t("wood_dark"), 1.6, 0.88, oe, 5, 0.94, J, {
       bevel: 0.012,
     });
-    for (let fe of [1.6 + 0.06, 5 - 0.06, (1.6 + 5) / 2])
-      for (let le of [oe + 0.06, J - 0.06])
+    for (const fe of [1.6 + 0.06, 5 - 0.06, (1.6 + 5) / 2])
+      for (const le of [oe + 0.06, J - 0.06])
         n(U, 0.05, 0.86, 0.05, fe, y + 0.43, le);
     (s(U, 1.6 + 0.04, 0.2, oe + 0.06, 5 - 0.04, 0.23, J - 0.04),
       s(
@@ -1408,8 +1408,8 @@ function ab(i) {
       l(1.6, 0, oe, 5, 0.94, J, "wood"));
   }
   {
-    for (let fe of [-1, 1]) {
-      let le = -11.6 + (fe * 2.6) / 2;
+    for (const fe of [-1, 1]) {
+      const le = -11.6 + (fe * 2.6) / 2;
       (r(t("paint_yellow"), [le, y, -17.6 - 0.9], [le, 3.3, -17.6], 0.045),
         r(t("paint_yellow"), [le, y, -17.6 + 0.9], [le, 3.3, -17.6], 0.045),
         r(
@@ -1418,7 +1418,7 @@ function ab(i) {
           [le, 1, -17.6 + 0.62],
           0.03,
         ));
-      for (let R of [-17.6 - 0.9, -17.6 + 0.9])
+      for (const R of [-17.6 - 0.9, -17.6 + 0.9])
         o(U, 0.07, 0.1, le, y + 0.05, R, {
           axis: "x",
           seg: 8,
@@ -1460,13 +1460,13 @@ function ab(i) {
         "metal",
       ));
   }
-  let V = Math.PI / 2,
+  const V = Math.PI / 2,
     Y = (L, Z, J, oe, fe, le = y, R) => i.place(L, Z, J, oe, fe, le, R);
-  for (let L of [-8.4, -5.6, -2.8, 2.8, 5.6, 8.4])
+  for (const L of [-8.4, -5.6, -2.8, 2.8, 5.6, 8.4])
     Y("shelf_rack", L, p + T + 0.62, 0, {
       seed: Math.round(L * 7 + 90),
     });
-  for (let L of [2.8, 5.6, 8.4])
+  for (const L of [2.8, 5.6, 8.4])
     Y("shelf_rack", L, -23.45, 0, {
       seed: Math.round(L * 5 + 40),
     });

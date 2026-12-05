@@ -25,32 +25,32 @@ import {
 import { SKY_COLORS, SUN_LIGHT } from "../core/config.js";
 import { SKY_COLOR_GLSL, SKY_NOISE_GLSL } from "./sky.js";
 
-var POSTPROCESS_SHADER_MARKER = "// SALTLINE_POST";
+const POSTPROCESS_SHADER_MARKER = "// SALTLINE_POST";
 
-var n1 = "0.05";
+const n1 = "0.05";
 
-var Zy = "0.05";
+const Zy = "0.05";
 
-var G6 =
+const G6 =
   "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 
-var Js = `
+const Js = `
 varying vec2 vUv;
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 `;
 
-var Og = `
+const Og = `
 uniform sampler2D tAdapt; uniform float uExposure, uKey, uMinE, uMaxE, uAuto;
 float slExposure(){ float a = texture2D(tAdapt, vec2(0.5)).r; return uExposure * mix(1.0, clamp(pow(uKey / max(a, 1e-4), 0.85), uMinE, uMaxE), uAuto); }
 `;
 
-var q6 = `${Js}
+const q6 = `${Js}
 uniform sampler2D tDepth;
 void main(){ gl_FragDepth = texture2D(tDepth, vUv).r; gl_FragColor = vec4(0.0); }`;
 
-var X6 = `${Js}
+const X6 = `${Js}
 uniform sampler2D tDepth; uniform float uNear, uFar;
 void main(){
   // exact texel fetch: sampling at a texel corner would pick rows unpredictably and band the AO on grazing floors
@@ -60,7 +60,7 @@ void main(){
   gl_FragColor = vec4(z, 0.0, 0.0, 1.0);
 }`;
 
-var Y6 = `${Js}
+const Y6 = `${Js}
 uniform sampler2D tDepthHalf; uniform vec2 uTanHalf, uTexel; uniform float uRadius, uIntensity, uAspect;
 vec3 vpos(vec2 uv, float z){ return vec3((uv * 2.0 - 1.0) * uTanHalf * z, -z); }
 void main(){
@@ -94,7 +94,7 @@ void main(){
   gl_FragColor = vec4(ao, ao, ao, 1.0);
 }`;
 
-var $6 = `${Js}
+const $6 = `${Js}
 uniform sampler2D tDepthHalf, tShadow;
 uniform mat4 uShadowMatrix, uCamWorld;
 uniform vec3 uCamPos, uSunRad, uAmb;
@@ -152,7 +152,7 @@ void main(){
   gl_FragColor = vec4(acc, T);
 }`;
 
-var $y = `${Js}
+const $y = `${Js}
 uniform sampler2D tSrc, tDepthHalf; uniform vec2 uDir;
 void main(){
   float z0 = texture2D(tDepthHalf, vUv).r;
@@ -167,7 +167,7 @@ void main(){
   gl_FragColor = ws > 1e-4 ? acc / ws : texture2D(tSrc, vUv);
 }`;
 
-var Z6 = `${Js}
+const Z6 = `${Js}
 uniform sampler2D tColor, tDepth, tDepthHalf, tAO, tVol;
 uniform vec2 uHalfRes; uniform float uNear, uFar, uAoOn, uVolOn, uAoStrength;
 ${Og}
@@ -201,7 +201,7 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-var j6 = `${Js}
+const j6 = `${Js}
 uniform sampler2D tColor, tDepth; uniform mat4 uInvViewProj, uPrevViewProj; uniform float uShutter; uniform vec2 uRes;
 void main(){
   vec4 c0 = texture2D(tColor, vUv);
@@ -224,7 +224,7 @@ void main(){
   gl_FragColor = vec4(acc / ws, 1.0);
 }`;
 
-var J6 = `${Js}
+const J6 = `${Js}
 uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uFirst;
 vec3 s(vec2 o){ return min(max(texture2D(tSrc, vUv + o * uTexel).rgb, vec3(0.0)), vec3(400.0)); }
 float kw(vec3 c){ return 1.0 / (1.0 + luma(c) * 0.08); }
@@ -245,7 +245,7 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-var K6 = `${Js}
+const K6 = `${Js}
 uniform sampler2D tLow, tHigh; uniform vec2 uTexel; uniform float uMix;
 void main(){
   vec2 o = uTexel;
@@ -256,7 +256,7 @@ void main(){
   gl_FragColor = vec4(mix(texture2D(tHigh, vUv).rgb, t, uMix), 1.0);
 }`;
 
-var Q6 = `${Js}
+const Q6 = `${Js}
 uniform sampler2D tSrc; uniform vec2 uDir; uniform float uThreshold;
 ${Og}
 void main(){
@@ -271,7 +271,7 @@ void main(){
   gl_FragColor = vec4(acc / ws, 1.0);
 }`;
 
-var eA = `${Js}
+const eA = `${Js}
 uniform sampler2D tPrev, tLum, tDepth; uniform vec2 uSunUv; uniform float uSunOn, uRate, uVisRate, uAspect;
 void main(){
   float ls = 0.0, ws = 0.0;
@@ -299,7 +299,7 @@ void main(){
   gl_FragColor = vec4(a, v, 0.0, 1.0);
 }`;
 
-var tA = `${Js}
+const tA = `${Js}
 ${SKY_NOISE_GLSL}
 uniform float uAspect;
 void main(){
@@ -322,7 +322,7 @@ void main(){
   gl_FragColor = vec4(vec3(v) * vec3(1.0, 0.96, 0.9), 1.0);
 }`;
 
-var nA = `${Js}
+const nA = `${Js}
 uniform sampler2D tScene, tBloom, tBlur, tStreak, tDirt;
 ${Og}
 uniform vec3 uSunCol;
@@ -430,7 +430,7 @@ void main(){
   gl_FragColor = vec4(col, dot(col, vec3(0.299, 0.587, 0.114)));
 }`;
 
-var iA = `${Js}
+const iA = `${Js}
 uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uTime, uGrain, uSharpen, uFxaa;
 void main(){
   vec4 M = texture2D(tSrc, vUv);
@@ -463,7 +463,7 @@ void main(){
 }`;
 
 function createPostprocessing(i, e, { noiseTex: t }) {
-  let n = new BufferGeometry();
+  const n = new BufferGeometry();
   (n.setAttribute(
     "position",
     new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
@@ -472,12 +472,12 @@ function createPostprocessing(i, e, { noiseTex: t }) {
       "uv",
       new BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2),
     ));
-  let s = new Mesh(n, null);
+  const s = new Mesh(n, null);
   s.frustumCulled = !1;
-  let o = new OrthographicCamera(-1, 1, 1, -1, 0, 1),
+  const o = new OrthographicCamera(-1, 1, 1, -1, 0, 1),
     r = [],
     a = (oe, fe, le, R = {}) => {
-      let I = new ShaderMaterial({
+      const I = new ShaderMaterial({
         name: "post-" + oe,
         vertexShader: G6,
         fragmentShader: `${POSTPROCESS_SHADER_MARKER} ${oe}
@@ -499,7 +499,7 @@ ${fe}`,
     h = LinearFilter,
     f = NearestFilter,
     p = (oe = c, fe = h, le = {}) => {
-      let R = new WebGLRenderTarget(4, 4, {
+      const R = new WebGLRenderTarget(4, 4, {
         type: oe,
         format: RGBAFormat,
         minFilter: fe,
@@ -563,7 +563,7 @@ ${fe}`,
   } catch {
     x = !1;
   }
-  let y = {
+  const y = {
       scene: p(c, h),
       motion: p(c, h),
       ldr: p(u, h),
@@ -1016,7 +1016,7 @@ ${fe}`,
     re = new Vector3(),
     $ = !1;
   function ue() {
-    let oe = Math.max(6, d().volSteps | 0),
+    const oe = Math.max(6, d().volSteps | 0),
       fe =
         d().name === "test" || d().name === "low"
           ? 8
@@ -1042,13 +1042,13 @@ ${fe}`,
       y.depthCopy)
     ) {
       y.depthCopy.setSize(oe, fe);
-      let I = y.depthCopy.depthTexture.image;
+      const I = y.depthCopy.depthTexture.image;
       (I.width !== oe || I.height !== fe) &&
         ((I.width = oe),
         (I.height = fe),
         (y.depthCopy.depthTexture.needsUpdate = !0));
     }
-    for (let I of [y.depthHalf, y.aoA, y.aoB, y.volA, y.volB])
+    for (const I of [y.depthHalf, y.aoA, y.aoB, y.volA, y.volB])
       I.setSize(M.hw, M.hh);
     let le = M.hw,
       R = M.hh;
@@ -1064,7 +1064,7 @@ ${fe}`,
   }
   function ee() {
     if (!y.depthCopy) {
-      let oe = new DepthTexture(M.w, M.h);
+      const oe = new DepthTexture(M.w, M.h);
       ((oe.type = UnsignedIntType),
         (oe.minFilter = oe.magFilter = f),
         (y.depthCopy = new WebGLRenderTarget(M.w, M.h, {
@@ -1098,7 +1098,7 @@ ${fe}`,
     fast: k,
     thunder: ce,
   }) {
-    let ve = d(),
+    const ve = d(),
       _e = fe.projectionMatrix.elements,
       Te = 1 / _e[0],
       Pe = 1 / _e[5],
@@ -1115,7 +1115,7 @@ ${fe}`,
       (S.uniforms.uNear.value = fe.near),
       (S.uniforms.uFar.value = fe.far),
       l(S, y.depthHalf));
-    let ze = 1 / M.hw,
+    const ze = 1 / M.hw,
       We = 1 / M.hh,
       Ne = !!ve.ao;
     Ne &&
@@ -1129,16 +1129,16 @@ ${fe}`,
       (O.uniforms.tSrc.value = y.aoB.texture),
       O.uniforms.uDir.value.set(0, We),
       l(O, y.aoA));
-    let dt = (ve.volSteps | 0) > 0;
+    const dt = (ve.volSteps | 0) > 0;
     if (dt) {
-      let be = H.uniforms,
+      const be = H.uniforms,
         Oe = e.level && e.level.interiorBoxes && e.level.interiorBoxes[0];
       Oe
         ? (be.uBoxMin.value.copy(Oe.min),
           be.uBoxMax.value.copy(Oe.max),
           (be.uBoxDust.value = g.volInteriorDust))
         : (be.uBoxDust.value = 0);
-      let pt = le.shadow && le.shadow.map ? le.shadow.map.texture : null;
+      const pt = le.shadow && le.shadow.map ? le.shadow.map.texture : null;
       ((be.tShadow.value = pt),
         (be.uHasShadow.value = pt ? 1 : 0),
         pt && be.uShadowMatrix.value.copy(le.shadow.matrix),
@@ -1146,9 +1146,9 @@ ${fe}`,
         be.uCamPos.value.setFromMatrixPosition(fe.matrixWorld),
         be.uTanHalf.value.set(Te, Pe),
         (be.uFarZ.value = fe.far));
-      let ut = le.intensity * g.volSunScale;
+      const ut = le.intensity * g.volSunScale;
       be.uSunRad.value.set(le.color.r * ut, le.color.g * ut, le.color.b * ut);
-      let nn = g.volAmbient * (1 + ce * 1.5);
+      const nn = g.volAmbient * (1 + ce * 1.5);
       (be.uAmb.value.set(
         SKY_COLORS.fog.r * nn,
         SKY_COLORS.fog.g * nn,
@@ -1163,7 +1163,7 @@ ${fe}`,
         l(q, y.volA));
     }
     {
-      let be = U.uniforms;
+      const be = U.uniforms;
       ((be.tColor.value = oe.texture),
         (be.tDepth.value = Fe),
         be.uHalfRes.value.set(M.hw, M.hh),
@@ -1178,7 +1178,7 @@ ${fe}`,
       (ie.multiplyMatrices(fe.projectionMatrix, fe.matrixWorldInverse),
       ve.motionBlur && $ && R > 0)
     ) {
-      let be = T.uniforms;
+      const be = T.uniforms;
       ((be.tDepth.value = Fe),
         be.uInvViewProj.value.copy(X.copy(ie).invert()),
         be.uPrevViewProj.value.copy(F),
@@ -1206,7 +1206,7 @@ ${fe}`,
           C.uniforms.uTexel.value.set(1 / ut.width, 1 / ut.height),
           l(C, y.up[bt]),
           (ut = y.up[bt]));
-      let nn = 1 / y.streakA.width;
+      const nn = 1 / y.streakA.width;
       ((G.uniforms.tSrc.value = y.down[2].texture),
         G.uniforms.uDir.value.set(nn * 1.5, 0),
         (G.uniforms.uThreshold.value = g.streakThreshold),
@@ -1222,13 +1222,13 @@ ${fe}`,
       .add(re.setFromMatrixPosition(fe.matrixWorld))
       .project(fe),
       fe.getWorldDirection(re));
-    let Ie = re.dot(SUN_LIGHT.dir) > 0.05,
+    const Ie = re.dot(SUN_LIGHT.dir) > 0.05,
       Be = Math.max(Math.abs(ne.x), Math.abs(ne.y)),
       Xe = Ie ? 1 - Math.min(1, Math.max(0, (Be - 1) / 0.3)) : 0,
       Me = ne.x * 0.5 + 0.5,
       we = ne.y * 0.5 + 0.5;
     {
-      let be = j.uniforms,
+      const be = j.uniforms,
         Oe = y.adapt[m],
         pt = y.adapt[1 - m];
       ((be.tPrev.value = Oe.texture),
@@ -1237,7 +1237,7 @@ ${fe}`,
         be.uSunUv.value.set(Me, we),
         (be.uSunOn.value = Xe),
         (be.uAspect.value = Re));
-      let ut = A < 2 || k;
+      const ut = A < 2 || k;
       ((be.uRate.value = ut
         ? A < 2
           ? 1
@@ -1249,7 +1249,7 @@ ${fe}`,
         A++);
     }
     {
-      let be = Q.uniforms;
+      const be = Q.uniforms;
       ((be.tScene.value = xe),
         (E.tAdapt.value = y.adapt[m].texture),
         be.uSunUv.value.set(Me, we),
@@ -1274,7 +1274,7 @@ ${fe}`,
         l(Q, y.ldr));
     }
     {
-      let be = K.uniforms;
+      const be = K.uniforms;
       (be.uTexel.value.set(1 / M.w, 1 / M.h),
         (be.uTime.value = ae),
         (be.uGrain.value = g.grain),
@@ -1282,10 +1282,10 @@ ${fe}`,
         l(K, null));
     }
   }
-  let V = (oe) => (oe > 0 ? (oe < 1 ? oe : 1) : 0);
+  const V = (oe) => (oe > 0 ? (oe < 1 ? oe : 1) : 0);
   function Y() {
-    for (let fe of r) fe.dispose();
-    let oe = [
+    for (const fe of r) fe.dispose();
+    const oe = [
       y.scene,
       y.motion,
       y.ldr,
@@ -1302,13 +1302,13 @@ ${fe}`,
       ...y.adapt,
     ];
     y.depthCopy && oe.push(y.depthCopy);
-    for (let fe of oe) fe.dispose();
+    for (const fe of oe) fe.dispose();
   }
-  let L = new Uint16Array(4);
+  const L = new Uint16Array(4);
   function Z() {
     try {
       i.readRenderTargetPixels(y.adapt[m], 0, 0, 1, 1, L);
-      let oe = DataUtils.fromHalfFloat(L[0]),
+      const oe = DataUtils.fromHalfFloat(L[0]),
         fe = Math.min(
           g.maxExposure,
           Math.max(g.minExposure, Math.pow(g.key / Math.max(oe, 1e-4), 0.85)),
@@ -1322,7 +1322,7 @@ ${fe}`,
       return null;
     }
   }
-  let J = {
+  const J = {
     readAdapt: Z,
     run: P,
     resize: me,

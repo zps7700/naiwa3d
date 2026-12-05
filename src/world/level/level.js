@@ -12,7 +12,7 @@ import { TOWN_PLAN, craftTown } from "./town.js";
 // below and sampled against the physics navmesh so nothing spawns in a wall.
 // =============================================================================
 
-var levelShowcaseModule = {};
+const levelShowcaseModule = {};
 
 defineModuleExports(levelShowcaseModule, {
   create: () => createLevel,
@@ -86,12 +86,12 @@ const COVER_SPOTS = [
 ];
 
 async function createLevel(context) {
-  let root = new Group();
+  const root = new Group();
   ((root.name = "level"), context.scene.add(root));
   let stage = "loading",
     stageStart = performance.now();
   async function reportStage(message, progress) {
-    let elapsed = performance.now() - stageStart;
+    const elapsed = performance.now() - stageStart;
     (elapsed > 150 &&
       console.log(`[level] ${stage} ${elapsed.toFixed(0)}ms`),
       (stage = message),
@@ -99,23 +99,23 @@ async function createLevel(context) {
       context.bootProgress && (await context.bootProgress(message, progress)));
   }
 
-  let t = ob(context);
-  let town = craftTown(t);
+  const t = ob(context);
+  const town = craftTown(t);
   await reportStage("build town", 0.2);
 
   // --- objectives -----------------------------------------------------------
-  let relayA = t.place("relay_node", TOWN_PLAN.relays[0].x, TOWN_PLAN.relays[0].z, 0.35, { seed: 1 }, 0);
-  let relayB = t.place("relay_node", TOWN_PLAN.relays[1].x, TOWN_PLAN.relays[1].z, ts * 0.9, { seed: 2 }, no.FLOOR);
-  let relayC = t.place("relay_node", TOWN_PLAN.relays[2].x, TOWN_PLAN.relays[2].z, -0.2, { seed: 3 }, 0);
+  const relayA = t.place("relay_node", TOWN_PLAN.relays[0].x, TOWN_PLAN.relays[0].z, 0.35, { seed: 1 }, 0);
+  const relayB = t.place("relay_node", TOWN_PLAN.relays[1].x, TOWN_PLAN.relays[1].z, ts * 0.9, { seed: 2 }, no.FLOOR);
+  const relayC = t.place("relay_node", TOWN_PLAN.relays[2].x, TOWN_PLAN.relays[2].z, -0.2, { seed: 3 }, 0);
 
   // --- ground dressing ------------------------------------------------------
-  let nav = context.physics.nav;
-  let walkable = (x, z) => !nav || !nav.isWalkable || nav.isWalkable(x, z);
-  let nudge = (p) => {
+  const nav = context.physics.nav;
+  const walkable = (x, z) => !nav || !nav.isWalkable || nav.isWalkable(x, z);
+  const nudge = (p) => {
     if (walkable(p.x, p.z)) return p;
-    for (let r of [0.6, 1.2, 1.8, 2.6])
+    for (const r of [0.6, 1.2, 1.8, 2.6])
       for (let k = 0; k < 10; k++) {
-        let a = (k / 10) * Math.PI * 2,
+        const a = (k / 10) * Math.PI * 2,
           x = p.x + Math.cos(a) * r,
           z = p.z + Math.sin(a) * r;
         if (walkable(x, z)) {
@@ -128,27 +128,27 @@ async function createLevel(context) {
   };
 
   // cover props: crates, barrels, sandbags and barriers along the lane
-  let coverPoints = [];
+  const coverPoints = [];
   for (let i = 0; i < COVER_SPOTS.length; i++) {
-    let [x, z] = COVER_SPOTS[i],
+    const [x, z] = COVER_SPOTS[i],
       p = nudge(mt(x, 0, z));
     coverPoints.push(p);
     streetCover(t, p.x, p.z, i);
   }
 
   // --- enemies --------------------------------------------------------------
-  let enemySpawns = [];
+  const enemySpawns = [];
   for (let i = 0; i < ENEMY_SPOTS.length; i++) {
-    let [x, z, zone] = ENEMY_SPOTS[i];
+    const [x, z, zone] = ENEMY_SPOTS[i];
     if (!walkable(x, z)) continue;
     enemySpawns.push({ pos: mt(x, 0, z), zone, type: "ground" });
   }
-  for (let [x, y, z] of AIR_SPOTS) enemySpawns.push({ pos: mt(x, y, z), zone: "quay", type: "air" });
+  for (const [x, y, z] of AIR_SPOTS) enemySpawns.push({ pos: mt(x, y, z), zone: "quay", type: "air" });
 
   // --- static batch ---------------------------------------------------------
   t.staticRoot.updateMatrixWorld(true);
   // props flagged noMerge (animated, lit, etc.) go to the dynamic root instead
-  let moveToDyn = [];
+  const moveToDyn = [];
   t.staticRoot.traverse((o) => {
     for (let p = o; p && p !== t.staticRoot; p = p.parent)
       if (p.userData && p.userData.noMerge) {
@@ -156,21 +156,21 @@ async function createLevel(context) {
         break;
       }
   });
-  for (let o of moveToDyn) t.dynRoot.attach(o);
+  for (const o of moveToDyn) t.dynRoot.attach(o);
   // 动态树里的"整扇"构件（门扇、窗扇、灯笼）内部零件是静止的，
   // 只有外层 Group 会转；把它们按材质烘成一个网格，能省掉大量 draw call。
   bakeDynamicGroups(t);
   await reportStage("", 0.3);
-  let cnt = (o) => {
+  const cnt = (o) => {
     let n = 0;
     o.traverse((c) => {
       if (c.isMesh) n++;
     });
     return n;
   };
-  let beforeN = cnt(t.staticRoot),
+  const beforeN = cnt(t.staticRoot),
     beforeD = cnt(t.dynRoot);
-  let merged = batchStaticMeshes(t.staticRoot);
+  const merged = batchStaticMeshes(t.staticRoot);
   console.log(
     "[merge] before " + beforeN + " -> after " + cnt(merged) + " | dyn " + beforeD,
   );
@@ -183,7 +183,7 @@ async function createLevel(context) {
   });
   merged.updateMatrixWorld(true);
   merged.matrixWorldAutoUpdate = false;
-  for (let node of [relayA, relayB, relayC]) {
+  for (const node of [relayA, relayB, relayC]) {
     for (let i = node.children.length - 1; i >= 0; i--) node.remove(node.children[i]);
     t.dynRoot.add(node);
   }
@@ -192,20 +192,20 @@ async function createLevel(context) {
   let tris = 0;
   merged.traverse((o) => {
     if (o.isMesh) {
-      let g = o.geometry;
+      const g = o.geometry;
       tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
     }
   });
 
-  let playerStart = { pos: mt(TOWN_PLAN.playerStart.x, 0, TOWN_PLAN.playerStart.z), yaw: -ts };
+  const playerStart = { pos: mt(TOWN_PLAN.playerStart.x, 0, TOWN_PLAN.playerStart.z), yaw: -ts };
 
-  let objectives = [
+  const objectives = [
     { id: "relay_a", label: "Uplink Relay A \u00b7 Lantern Street", zone: "yard", pos: mt(TOWN_PLAN.relays[0].x, 0, TOWN_PLAN.relays[0].z), object: relayA },
     { id: "relay_b", label: "Uplink Relay B \u00b7 Market Hall", zone: "shed", pos: mt(TOWN_PLAN.relays[1].x, no.FLOOR, TOWN_PLAN.relays[1].z), object: relayB },
     { id: "relay_c", label: "Uplink Relay C \u00b7 Ferry Landing", zone: "quay", pos: mt(TOWN_PLAN.relays[2].x, 0, TOWN_PLAN.relays[2].z), object: relayC },
   ];
 
-  let interiorBoxes = [
+  const interiorBoxes = [
     { min: mt(-12.0, 0, -30.0), max: mt(12.4, 7.6, -11.4) },
     { min: mt(15.4, -3.6, -30.0), max: mt(30.4, 0.4, 30.0) },
   ];
@@ -320,14 +320,14 @@ function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
 // A clump of leaves rather than a cone: three squat layers with the shoulders
 // cut by flat cards, so the silhouette breaks up against a wall.
 function leafClump(t, x, y, z, r, seed) {
-  let rnd = mulberry(seed || 1);
+  const rnd = mulberry(seed || 1);
   for (let k = 0; k < 3; k++) {
-    let rr = r * (1 - k * 0.22),
+    const rr = r * (1 - k * 0.22),
       yy = y + 0.06 + k * 0.26 * r * 1.6;
     t.cyl(k === 0 ? "shrub_leaf_dark" : "shrub_leaf", rr, 0.3 * r, x, yy, z, { seg: 7, rTop: rr * 0.74 });
   }
   for (let k = 0; k < 10; k++) {
-    let a = rnd() * Math.PI * 2,
+    const a = rnd() * Math.PI * 2,
       d = r * (0.3 + rnd() * 0.55),
       len = r * (0.42 + rnd() * 0.3);
     t.box("shrub_leaf", len, 0.02, 0.1, x + Math.cos(a) * d, y + 0.16 + rnd() * 0.3, z + Math.sin(a) * d, {
@@ -351,7 +351,7 @@ function mulberry(a) {
 // stacked tiles, a mooring bollard) read as a harbour yard; this one is the
 // stone kit of a canal town: 石灯笼, 井栏, 花池, a stele and a stone table.
 function streetCover(t, x, z, i) {
-  let kind = i % 5;
+  const kind = i % 5;
   if (kind === 0) {
     // 石灯笼: base, plinth, shaft, light box, swept cap and a finial. Boxes only
     // on purpose: a rotated cylinder cap under this light read as a black flag.
@@ -360,7 +360,7 @@ function streetCover(t, x, z, i) {
     t.box("stone_kerb", 0.17, 0.66, 0.17, x, 0.55, z, { bevel: 0.015 });
     t.box("stone_kerb", 0.32, 0.07, 0.32, x, 0.91, z, { bevel: 0.015 });
     for (let k = 0; k < 4; k++) {
-      let sx = k < 2 ? -1 : 1,
+      const sx = k < 2 ? -1 : 1,
         sz = k % 2 ? -1 : 1;
       t.box("stone_kerb", 0.07, 0.32, 0.07, x + sx * 0.145, 1.1, z + sz * 0.145, { cast: false, bevel: 0.01 });
     }
@@ -373,7 +373,7 @@ function streetCover(t, x, z, i) {
   } else if (kind === 1) {
     // 井栏: an octagonal stone well head with a rope post
     for (let k = 0; k < 8; k++) {
-      let a = (k / 8) * Math.PI * 2;
+      const a = (k / 8) * Math.PI * 2;
       t.box("stone_kerb", 0.46, 0.4, 0.14, x + Math.cos(a) * 0.52, 0.2, z + Math.sin(a) * 0.52, {
         r: [0, -a, 0],
         bevel: 0.01,
@@ -397,9 +397,9 @@ function streetCover(t, x, z, i) {
     colBox(t, x, 0.85, z, 0.72, 1.7, 0.5, "concrete", { y0: 0 });
   } else {
     // 石案 and two drum stools
-    for (let sx of [-1, 1]) t.box("stone_kerb", 0.18, 0.6, 0.5, x + sx * 0.42, 0.3, z, { bevel: 0.01 });
+    for (const sx of [-1, 1]) t.box("stone_kerb", 0.18, 0.6, 0.5, x + sx * 0.42, 0.3, z, { bevel: 0.01 });
     t.box("stone_paving", 1.24, 0.12, 0.66, x, 0.66, z, { bevel: 0.02 });
-    for (let sx of [-1, 1]) {
+    for (const sx of [-1, 1]) {
       t.cyl("stone_kerb", 0.21, 0.4, x + sx * 0.95, 0.2, z + 0.1, { seg: 10, rTop: 0.22 });
       t.cyl("stone_kerb", 0.23, 0.05, x + sx * 0.95, 0.42, z + 0.1, { seg: 10 });
     }
@@ -418,7 +418,7 @@ function countMeshes(o) {
 }
 
 async function showcaseLevel(context) {
-  let level = await createLevel(context);
+  const level = await createLevel(context);
   return {
     cam: [-39.0, 1.8, 7.0],
     target: [0, 2.6, 6.4],

@@ -1,8 +1,8 @@
-var Qy = `
+const Qy = `
 in vec3 position; out vec2 vUv;
 void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-var e3 = `
+const e3 = `
 precision highp float; precision highp int;
 uniform vec4 uP; uniform float uSeed; uniform float uTexel;
 in vec2 vUv;
@@ -90,10 +90,10 @@ void paintDmg(vec2 uv, float amt, out float chip, out float stain, out float run
 }
 `;
 
-var t3 = `
+const t3 = `
 void main(){ surf(vUv); }`;
 
-var Tn = {};
+const Tn = {};
 
 Tn.asphalt = `
 void surf(vec2 uv){
@@ -195,7 +195,7 @@ void surf(vec2 uv){
   emit(col, 1.0, h, 1.0 - chip * 0.2, r, 0.0);
 }`;
 
-var n3 = `
+const n3 = `
   float fine = fbm(uv, vec2(260.0), 2, 1.0), mid = fbm(uv, vec2(16.0), 4, 2.0), big = fbm(uv, vec2(2.0), 4, 3.0);
   float chalk = smoothstep(0.3, 0.8, fbm(uv, vec2(1.0, 2.0), 4, 4.0));
   float dirt = smoothstep(0.42, 0.85, fbm(uv, vec2(3.0, 2.0), 5, 5.0));

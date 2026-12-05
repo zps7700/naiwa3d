@@ -15,20 +15,20 @@ import {
   tubeGeometry,
 } from "../core/geometry.js";
 
-var im = (i, e, t) => {
-  let n = Math.sin(i * 12.9898 + e * 78.233 + t * 37.719) * 43758.5453;
+const im = (i, e, t) => {
+  const n = Math.sin(i * 12.9898 + e * 78.233 + t * 37.719) * 43758.5453;
   return n - Math.floor(n);
 };
 
-var cC = (i, e, t) => Math.max(Math.abs(i), Math.abs(e), Math.abs(t)) < 0.95;
+const cC = (i, e, t) => Math.max(Math.abs(i), Math.abs(e), Math.abs(t)) < 0.95;
 
-var b_ = (i, e, t) => {
-  let n = Math.abs(t);
+const b_ = (i, e, t) => {
+  const n = Math.abs(t);
   return n > 0.15 && n < 0.95;
 };
 
 function sm(i, e, t = 0, n = null) {
-  let s = i.attributes.position,
+  const s = i.attributes.position,
     o = i.attributes.normal,
     r = s.count,
     a = new Float32Array(r * 3);
@@ -40,9 +40,9 @@ function sm(i, e, t = 0, n = null) {
         0.9 +
         0.2 * im(Math.round(c * 70), Math.round(u * 70), Math.round(h * 70));
     if (t > 0 && n && n(o.getX(l), o.getY(l), o.getZ(l))) {
-      let p = im(Math.round(c * 300), Math.round(u * 300), Math.round(h * 300));
+      const p = im(Math.round(c * 300), Math.round(u * 300), Math.round(h * 300));
       {
-        let d = Math.max(0, p - 0.84) / 0.16;
+        const d = Math.max(0, p - 0.84) / 0.16;
         f *= 1 + t * 1.6 * d * d;
       }
     }
@@ -53,12 +53,12 @@ function sm(i, e, t = 0, n = null) {
   return (i.setAttribute("color", new BufferAttribute(a, 3)), i);
 }
 
-var y_ = new Euler();
+const y_ = new Euler();
 
-var uC = new Matrix4();
+const uC = new Matrix4();
 
 function Rt(i, e, t, n, s, o, r, a, l = 0, c = null) {
-  let u = beveledBoxGeometry(i, e, t, n);
+  const u = beveledBoxGeometry(i, e, t, n);
   return (
     sm(u, a, l, cC),
     c &&
@@ -69,13 +69,13 @@ function Rt(i, e, t, n, s, o, r, a, l = 0, c = null) {
 }
 
 function hC(i, e) {
-  let t = new Shape();
+  const t = new Shape();
   if (
     (i.forEach((n, s) => (s ? t.lineTo(n[0], n[1]) : t.moveTo(n[0], n[1]))),
     t.closePath(),
     e)
   )
-    for (let n of e)
+    for (const n of e)
       t.holes.push(new Path(n.map((s) => new Vector2(s[0], s[1]))));
   return t;
 }
@@ -95,19 +95,19 @@ function __(i, e, t, n) {
 
 function M_(i) {
   i.computeBoundingBox();
-  let e = i.boundingBox.min.z,
+  const e = i.boundingBox.min.z,
     t = i.boundingBox.max.z,
     n = i.attributes.position,
     s = i.attributes.normal;
   for (let o = 0; o < n.count; o++) {
-    let r = s.getZ(o),
+    const r = s.getZ(o),
       a = Math.abs(r);
     if (a < 0.15 || a > 0.95) continue;
-    let l = n.getZ(o);
+    const l = n.getZ(o);
     if (Math.abs(l - e) < 1e-6 || Math.abs(l - t) < 1e-6)
       s.setXYZ(o, 0, 0, Math.sign(r));
     else {
-      let c = Math.hypot(s.getX(o), s.getY(o)) || 1;
+      const c = Math.hypot(s.getX(o), s.getY(o)) || 1;
       s.setXYZ(o, s.getX(o) / c, s.getY(o) / c, 0);
     }
   }
@@ -115,7 +115,7 @@ function M_(i) {
 }
 
 function xr(i, e, t, n, s, o = 0, r = null) {
-  let a = __(i, t - e, n, r);
+  const a = __(i, t - e, n, r);
   return (
     sm(a, s, o, b_),
     M_(a),
@@ -126,7 +126,7 @@ function xr(i, e, t, n, s, o = 0, r = null) {
 }
 
 function qo(i, e, t, n, s, o = 0, r = null) {
-  let a = __(i, t - e, n, r);
+  const a = __(i, t - e, n, r);
   return (sm(a, s, o, b_), M_(a), a.translate(0, 0, -t + n), a);
 }
 
@@ -137,21 +137,21 @@ function Cn(i, e, t, n = 0, s = 0, o = 0, r = null) {
     u = [],
     h = 0;
   for (let p = 0; p < i.length - 1; p++) {
-    let [d, v] = i[p],
+    const [d, v] = i[p],
       [g, x] = i[p + 1],
       y = g - d,
       b = x - v,
       m = Math.hypot(y, b);
     if (m < 1e-7) continue;
-    let A = b / m,
+    const A = b / m,
       _ = -y / m,
       M = Math.abs(A) > 0.25 && Math.abs(_) > 0.25;
     for (let E = 0; E <= e; E++) {
-      let w = (E / e) * Math.PI * 2,
+      const w = (E / e) * Math.PI * 2,
         S = Math.cos(w),
         z = Math.sin(w);
       for (let H = 0; H < 2; H++) {
-        let O = H ? g : d,
+        const O = H ? g : d,
           q = H ? x : v,
           U = s + O * S,
           T = o + O * z,
@@ -159,18 +159,18 @@ function Cn(i, e, t, n = 0, s = 0, o = 0, r = null) {
         (a.push(U, T, D), l.push(A * S, A * z, -_));
         let C = 0.9 + 0.2 * im(Math.round(q * 150), Math.round(w * 3), p);
         if (M && n > 0) {
-          let j = im(E * 7.1, p * 3.3, q * 100);
+          const j = im(E * 7.1, p * 3.3, q * 100);
           {
-            let N = Math.max(0, j - 0.84) / 0.16;
+            const N = Math.max(0, j - 0.84) / 0.16;
             C *= 1 + n * 1.6 * N * N;
           }
         }
-        let G = r ? r(O, q, t) : t;
+        const G = r ? r(O, q, t) : t;
         c.push(G[0] * C, G[1] * C, G[2] * C);
       }
     }
     for (let E = 0; E < e; E++) {
-      let w = h + E * 2,
+      const w = h + E * 2,
         S = w + 2,
         z = w + 1,
         H = w + 3;
@@ -178,7 +178,7 @@ function Cn(i, e, t, n = 0, s = 0, o = 0, r = null) {
     }
     h += (e + 1) * 2;
   }
-  let f = new BufferGeometry();
+  const f = new BufferGeometry();
   return (
     f.setAttribute("position", new Float32BufferAttribute(a, 3)),
     f.setAttribute("normal", new Float32BufferAttribute(l, 3)),
@@ -193,7 +193,7 @@ function Cn(i, e, t, n = 0, s = 0, o = 0, r = null) {
 }
 
 function Fi(i, e, t, n, s, o, r = 12, a = 0) {
-  let l = Math.min(i * 0.25, e * 0.25),
+  const l = Math.min(i * 0.25, e * 0.25),
     c = e / 2,
     u = Cn(
       [
@@ -212,21 +212,21 @@ function Fi(i, e, t, n, s, o, r = 12, a = 0) {
 }
 
 function Dv(i, e, t, n, s = 4) {
-  let o = [],
+  const o = [],
     r = n / 2,
     a = t / 2 - r;
   for (let l = 0; l <= s; l++) {
-    let c = -Math.PI / 2 + (l / s) * Math.PI;
+    const c = -Math.PI / 2 + (l / s) * Math.PI;
     o.push([i + a + Math.cos(c) * r, e + Math.sin(c) * r]);
   }
   for (let l = 0; l <= s; l++) {
-    let c = Math.PI / 2 + (l / s) * Math.PI;
+    const c = Math.PI / 2 + (l / s) * Math.PI;
     o.push([i - a + Math.cos(c) * r, e + Math.sin(c) * r]);
   }
   return o;
 }
 
-var fC = (i, e, t, n, s) => [
+const fC = (i, e, t, n, s) => [
   [i + s, e],
   [t - s, e],
   [t, e + s],
@@ -237,7 +237,7 @@ var fC = (i, e, t, n, s) => [
   [i, e + s],
 ];
 
-var mi = {
+const mi = {
   name: "PAC-9 Longshore",
   muzzle: [0, 0, -0.531],
   eject: [0.023, 0.004, -0.028],
@@ -262,7 +262,7 @@ var mi = {
 };
 
 function w_() {
-  let i = [1, 1, 1],
+  const i = [1, 1, 1],
     e = [1, 1, 1],
     t = [5.5, 5.5, 5.7],
     n = [0.4, 0.4, 0.42],
@@ -361,7 +361,7 @@ function w_() {
         0,
       ),
     ));
-  let x = [
+  const x = [
     [-0.0102, 0.0398],
     [0.0102, 0.0398],
     [0.0106, 0.0408],
@@ -370,10 +370,10 @@ function w_() {
     [-0.0106, 0.0408],
   ];
   for (let F = 0; F < 49; F++) {
-    let X = -0.094 + F * 0.01;
+    const X = -0.094 + F * 0.01;
     r.push(qo(x, X, X + 0.0048, 8e-4, i, p));
   }
-  let y = [
+  const y = [
     [-0.1, -0.021],
     [0.099, -0.021],
     [0.101, -0.03],
@@ -395,7 +395,7 @@ function w_() {
     a.push(Fi(0.0038, 0.0396, 0, -0.029, 0.087, t, 12)),
     a.push(Fi(0.0022, 0.0392, 0, -0.04, -0.012, t, 8)),
     a.push(Fi(0.0022, 0.0392, 0, -0.032, -0.032, t, 8)));
-  for (let F of [-1, 1])
+  for (const F of [-1, 1])
     (a.push(Fi(0.0068, 0.004, F * 0.0205, -0.036, -0.048, e, 14, d)),
       a.push(
         Rt(
@@ -490,18 +490,18 @@ function w_() {
       ),
     ));
   for (let F = 0; F < 9; F++) {
-    let X = -0.078 - F * 0.0082,
+    const X = -0.078 - F * 0.0082,
       ne = -0.073 + (X + 0.078) * 0.26;
     l.push(Rt(0.0345, 0.0028, 0.03, 0.001, 0, X, ne, s, v, [-0.25, 0, 0]));
   }
   for (let F = 0; F < 7; F++) {
-    let X = -0.078 - F * 0.01,
+    const X = -0.078 - F * 0.01,
       ne = -0.098 + (X + 0.078) * 0.14;
     l.push(Rt(0.022, 0.0045, 0.006, 0.0015, 0, X, ne, s, v, [-0.14, 0, 0]));
   }
   (l.push(Rt(0.035, 0.006, 0.05, 0.002, 0, -0.157, -0.087, s, v, [0.13, 0, 0])),
     a.push(Fi(0.003, 0.034, 0, -0.15, -0.085, t, 8)));
-  let b = mi.handguardR,
+  const b = mi.handguardR,
     m = 0.00885,
     A = 0.0028,
     _ = 0.101,
@@ -513,18 +513,18 @@ function w_() {
       [_, m],
     ];
   for (let F = 0; F < 8; F++) {
-    let X = [];
+    const X = [];
     if (F === 0 || F === 4 || F === 6)
       for (let $ = 0; $ < 6; $++)
         X.push(Dv(0.13 + $ * 0.047, 0, 0.032, 0.007, 4));
     else if (F !== 2)
       for (let $ = 0; $ < 10; $++) {
-        let ue = 0.124 + $ * 0.027;
+        const ue = 0.124 + $ * 0.027;
         (F === 3 && ue > 0.3) || X.push(Dv(ue, 0, 0.013, 0.0052, 3));
       }
-    let ne = xr(E, b - A, b, 9e-4, i, p, X);
+    const ne = xr(E, b - A, b, 9e-4, i, p, X);
     (ne.rotateZ((F * Math.PI) / 4), r.push(ne));
-    let re = ((F + 0.5) * Math.PI) / 4;
+    const re = ((F + 0.5) * Math.PI) / 4;
     r.push(
       Cn(
         [
@@ -588,11 +588,11 @@ function w_() {
         p,
       ),
     ));
-  for (let F of [-1, 1])
-    for (let X of [0.112, 0.126])
+  for (const F of [-1, 1])
+    for (const X of [0.112, 0.126])
       a.push(Fi(0.0024, 0.0024, F * 0.0212, -0.004, X, t, 10));
-  for (let F of [0.115, 0.215, 0.3, 0.385])
-    for (let X of [-1, 1])
+  for (const F of [0.115, 0.215, 0.3, 0.385])
+    for (const X of [-1, 1])
       a.push(
         Cn(
           [
@@ -612,7 +612,7 @@ function w_() {
           .translate(X * 0.0098, 0.0312, -F),
       );
   {
-    let X = [
+    const X = [
       qo(
         [
           [-0.0078, 0.0206],
@@ -628,7 +628,7 @@ function w_() {
       ),
     ];
     for (let ne = 0; ne < 8; ne++) {
-      let re = 0.319 + ne * 0.01;
+      const re = 0.319 + ne * 0.01;
       X.push(
         qo(
           x.map(($) => [$[0], $[1] - 0.016]),
@@ -640,12 +640,12 @@ function w_() {
         ),
       );
     }
-    for (let ne of X) (ne.rotateZ(Math.PI / 4), r.push(ne));
+    for (const ne of X) (ne.rotateZ(Math.PI / 4), r.push(ne));
   }
   {
-    let F = [];
+    const F = [];
     for (let X = 0; X < 4; X++) {
-      let ne = 0.352 + X * 0.01;
+      const ne = 0.352 + X * 0.01;
       F.push(
         qo(
           x.map((re) => [re[0], re[1] - 0.016]),
@@ -672,7 +672,7 @@ function w_() {
         0,
       ),
     );
-    for (let X of F) (X.rotateZ(Math.PI), r.push(X));
+    for (const X of F) (X.rotateZ(Math.PI), r.push(X));
   }
   (l.push(
     xr(
@@ -804,7 +804,7 @@ function w_() {
         n,
       ),
     ));
-  for (let F of [0.4865, 0.4965, 0.5065])
+  for (const F of [0.4865, 0.4965, 0.5065])
     a.push(
       Cn(
         [
@@ -840,7 +840,7 @@ function w_() {
       (F, X, ne) => (F < 0.0047 ? [0.25, 0.25, 0.25] : ne),
     ),
   );
-  for (let F of [-1, 1])
+  for (const F of [-1, 1])
     a.push(Rt(0.0125, 0.0042, 0.042, 0.0012, 0, F * 0.0096, 0.496, e, d));
   for (let F = 0; F < 3; F++)
     a.push(Fi(0.0016, 0.0236, 0, 0, 0.4675 + F * 0.0035, n, 6));
@@ -873,7 +873,7 @@ function w_() {
       ),
     ));
   {
-    let F = [
+    const F = [
         [-0.019, -0.024],
         [0.019, -0.024],
         [0.021, -0.018],
@@ -926,22 +926,22 @@ function w_() {
     ),
   ),
     l.push(Rt(0.033, 0.016, 0.118, 0.006, 0, 0.031, -0.232, s, v)));
-  for (let F of [-0.196, -0.268]) a.push(Fi(0.0032, 0.035, 0, 0.03, F, t, 8));
+  for (const F of [-0.196, -0.268]) a.push(Fi(0.0032, 0.035, 0, 0.03, F, t, 8));
   (l.push(Rt(0.012, 0.012, 0.04, 0.003, 0, -0.033, -0.19, s, v, [0.2, 0, 0])),
     f.push(Rt(0.037, 0.12, 0.011, 0.004, 0, -0.04, -0.3395, o, 0)));
   for (let F = 0; F < 9; F++)
     f.push(Rt(0.031, 0.004, 0.003, 0.001, 0, 0.004 - F * 0.011, -0.3455, o, 0));
-  for (let F of [-1, 1])
+  for (const F of [-1, 1])
     a.push(Fi(0.0065, 0.003, F * 0.0195, -0.06, -0.318, t, 12));
-  let w = mi.sightY,
+  const w = mi.sightY,
     S = mi.window,
     z = [0.012, 0.012, 0.013];
   (r.push(Rt(0.03, 0.0092, 0.04, 0.0016, 0, 0.048, 0.021, i, p)),
     r.push(Rt(0.0045, 0.0085, 0.034, 0.001, -0.0162, 0.0452, 0.021, i, p)));
-  for (let F of [0.009, 0.033])
+  for (const F of [0.009, 0.033])
     (a.push(Fi(0.004, 0.0042, -0.02, 0.0452, F, t, 6)),
       a.push(Fi(0.003, 0.0022, 0.016, 0.0452, F, t, 10)));
-  let H = [
+  const H = [
     [-0.0192, 0.0525],
     [0.0192, 0.0525],
     [0.0192, 0.0788],
@@ -961,7 +961,7 @@ function w_() {
         [S.map((F) => [F[0] * 0.982, (F[1] - w) * 0.982 + w])],
       ),
     ));
-  let O = [
+  const O = [
     [-0.0204, 0.06],
     [-0.0204, 0.0792],
     [-0.0143, 0.0854],
@@ -995,13 +995,13 @@ function w_() {
         .rotateY(Math.PI / 2)
         .translate(0.0222, 0.0625, -0.021),
     ));
-  for (let F of [0.0165, 0.0245])
+  for (const F of [0.0165, 0.0245])
     f.push(Rt(0.0022, 0.0055, 0.0055, 9e-4, -0.0196, 0.064, F, o, 0));
-  for (let F of [0.012, 0.03])
-    for (let X of [-1, 1])
+  for (const F of [0.012, 0.03])
+    for (const X of [-1, 1])
       a.push(Fi(0.0016, 0.0012, X * 0.0195, 0.0555, F, t, 8));
   f.push(Rt(0.009, 0.0026, 0.006, 6e-4, 0, 0.058, 0.0115, z));
-  for (let [F, X] of [
+  for (const [F, X] of [
     [0.0128, 0.0548],
     [-0.0128, 0.0548],
   ])
@@ -1047,7 +1047,7 @@ function w_() {
         S.map((F) => [F[0] * 0.955, (F[1] - w) * 0.955 + w]),
       ]),
     ));
-  for (let [F, X] of [
+  for (const [F, X] of [
     [-0.03, 1],
     [0.372, -1],
   ])
@@ -1097,7 +1097,7 @@ function w_() {
     a.push(
       Rt(0.0092, 8e-4, 0.001, 3e-4, 0, 0.0409, -0.0958 - F * 0.0018, e, d),
     );
-  let q = -0.0267,
+  const q = -0.0267,
     U = 0.0267;
   (a.push(
     Cn(
@@ -1155,17 +1155,17 @@ function w_() {
       ),
     );
   {
-    let F = Rt(0.02, 0.008, 0.04, 0.0012, 0, 0.028, 0.352, e, d);
+    const F = Rt(0.02, 0.008, 0.04, 0.0012, 0, 0.028, 0.352, e, d);
     (F.rotateZ(Math.PI / 4), a.push(F));
   }
   {
-    let F = Fi(0.004, 0.006, 0.0135, 0.028, 0.352, t, 8);
+    const F = Fi(0.004, 0.006, 0.0135, 0.028, 0.352, t, 8);
     (F.rotateZ(Math.PI / 4), a.push(F));
   }
   f.push(Rt(0.0185, 0.0065, 0.07, 0.0025, 0, 0.0468, 0.214, o, 0));
   for (let F = 0; F < 6; F++)
     f.push(Rt(0.014, 0.0012, 0.004, 5e-4, 0, 0.0503, 0.192 + F * 0.009, o, 0));
-  let T = tubeGeometry(
+  const T = tubeGeometry(
     [
       [q, U, -0.308],
       [q - 0.001, U + 0.002, -0.296],
@@ -1180,11 +1180,11 @@ function w_() {
     6,
   );
   (sm(T, o, 0), f.push(T));
-  for (let F of [
+  for (const F of [
     [-0.0262, 0.0228, 0.28],
     [-0.0242, 0.0255, 0.265],
   ]) {
-    let X = Rt(0.0065, 0.0026, 0.0035, 8e-4, 0, 0, 0, [0.03, 0.03, 0.03], 0);
+    const X = Rt(0.0065, 0.0026, 0.0035, 8e-4, 0, 0, 0, [0.03, 0.03, 0.03], 0);
     (X.rotateZ(Math.PI / 4), X.translate(F[0], F[1], -F[2]), f.push(X));
   }
   c.push(
@@ -1227,7 +1227,7 @@ function w_() {
     );
   c.push(Rt(0.012, 0.0055, 0.014, 0.0015, -0.0165, 0.007, 0.078, e, d));
   {
-    let F = Cn(
+    const F = Cn(
       [
         [0, -0.009],
         [0.0045, -0.009],
@@ -1246,23 +1246,23 @@ function w_() {
     );
     (F.rotateY(Math.PI / 2), F.translate(-0.031, 0.007, -0.078), c.push(F));
   }
-  let D = (F) => 1.5 * Math.pow(Math.max(0, F - 0.07), 2),
+  const D = (F) => 1.5 * Math.pow(Math.max(0, F - 0.07), 2),
     C = (F) => 3 * Math.max(0, F - 0.07),
     G = [1, 1, 1],
     j = [],
     N = 0.212,
     Q = 12;
   for (let F = 0; F <= Q; F++) {
-    let X = -0.004 + ((N + 0.004) * F) / Q;
+    const X = -0.004 + ((N + 0.004) * F) / Q;
     j.push([D(X) + 0.0298, -X]);
   }
   for (let F = Q; F >= 0; F--) {
-    let X = -0.004 + ((N + 0.004) * F) / Q;
+    const X = -0.004 + ((N + 0.004) * F) / Q;
     j.push([D(X) - 0.0298, -X]);
   }
   u.push(xr(j, -0.0113, 0.0113, 0.002, G, 0.25));
   for (let F = 0; F < 8; F++) {
-    let X = 0.082 + F * 0.0155;
+    const X = 0.082 + F * 0.0155;
     u.push(
       Rt(0.0246, 0.0058, 0.05, 0.0016, 0, -X, D(X), G, 0.3, [
         Math.atan(C(X)),
@@ -1272,7 +1272,7 @@ function w_() {
     );
   }
   for (let F = 0; F < 10; F++) {
-    let X = 0.078 + F * 0.013;
+    const X = 0.078 + F * 0.013;
     u.push(
       Rt(0.012, 0.011, 0.004, 0.001, 0, -X, D(X) + 0.0302, G, 0.3, [
         Math.atan(C(X)),
@@ -1304,7 +1304,7 @@ function w_() {
     ),
     u.push(Rt(0.003, 0.006, 0.04, 0.001, -0.0085, 0.0045, 0.004, G, 0.3)),
     u.push(Rt(0.003, 0.006, 0.04, 0.001, 0.0085, 0.0045, 0.004, G, 0.3)));
-  let K = [1.25, 0.72, 0.5];
+  const K = [1.25, 0.72, 0.5];
   (h.push(
     Cn(
       [
@@ -1353,7 +1353,7 @@ function w_() {
         5e-4,
       ),
     ));
-  let ie = {
+  const ie = {
     ano: mergeGeometryParts(r),
     gun: mergeGeometryParts(a),
     poly: mergeGeometryParts(l),
@@ -1362,17 +1362,17 @@ function w_() {
     mag: mergeGeometryParts(u),
     round: mergeGeometryParts(h),
   };
-  for (let F of ["ano", "gun", "poly", "plain", "bolt"]) {
-    let X = ie[F].attributes.position;
+  for (const F of ["ano", "gun", "poly", "plain", "bolt"]) {
+    const X = ie[F].attributes.position;
     for (let ne = 0; ne < X.count; ne++)
       X.getZ(ne) > -0.1002 &&
         X.getY(ne) < 0.0341 &&
         X.setX(ne, X.getX(ne) * mi.squeeze);
   }
-  for (let F in ie) ie[F].computeBoundingSphere();
+  for (const F in ie) ie[F].computeBoundingSphere();
   return ie;
 }
 
-var Kc = (i) => (i.index ? i.index.count : i.attributes.position.count) / 3;
+const Kc = (i) => (i.index ? i.index.count : i.attributes.position.count) / 3;
 
 export { mi, w_, Kc };

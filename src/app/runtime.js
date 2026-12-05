@@ -38,10 +38,10 @@ import { enableBenchmark } from "./benchmark.js";
 import { createShowcaseInput, createShowcasePlayer } from "./showcase-stubs.js";
 
 async function startGame() {
-  let params = Object.fromEntries(new URLSearchParams(location.search)),
+  const params = Object.fromEntries(new URLSearchParams(location.search)),
     benchmark = !!params.bench || location.hash === "#bench";
   benchmark && ((params.noaudio = "1"), (params.autostart = "1"));
-  let context = {
+  const context = {
     THREE: THREE,
     params: params,
     seed: +(params.seed || 4207),
@@ -57,13 +57,13 @@ async function startGame() {
     bootProgress: setBootProgress,
   };
   window.__G = context;
-  let showcaseName =
+  const showcaseName =
     params.show && SHOWCASE_MODULES[params.show] ? params.show : null;
   context.showcase = showcaseName;
   let cameraOverride = null;
   function setShot(h) {
     if (h.cam) {
-      let f = String(h.cam).split(",").map(Number);
+      const f = String(h.cam).split(",").map(Number);
       cameraOverride = {
         pos: new Vector3(f[0], f[1], f[2]),
         look: new Vector3(f[3] ?? 0, f[4] ?? 1, f[5] ?? 0),
@@ -77,7 +77,7 @@ async function startGame() {
   }
   window.__setShot = setShot;
   async function initializeSystem(h, f, p, d = !1) {
-    let v = performance.now();
+    const v = performance.now();
     try {
       context[h] = await p();
     } catch (x) {
@@ -88,7 +88,7 @@ async function startGame() {
         throw x;
       context[h] = FALLBACKS[h]();
     }
-    let g = performance.now() - v;
+    const g = performance.now() - v;
     g > 150 && console.log(`[boot] ${h} ${g.toFixed(0)}ms`);
   }
   if (
@@ -117,7 +117,7 @@ async function startGame() {
       : createInput(context)),
     showcaseName)
   ) {
-    let h = createMesh(
+    const h = createMesh(
       new PlaneGeometry(80, 80).rotateX(-Math.PI / 2),
       context.mats.get("concrete"),
       {
@@ -196,7 +196,7 @@ async function startGame() {
       await initializeSystem("ground", "ground", () => createGround(context)),
       context.ground.stub)
     ) {
-      let h = createMesh(
+      const h = createMesh(
         new PlaneGeometry(400, 400).rotateX(-Math.PI / 2),
         context.mats.get("asphalt"),
         {
@@ -318,7 +318,7 @@ async function startGame() {
   let previousFrameTime = performance.now(),
     weaponWetness = 1,
     updateSystem = (h, f) => {
-      let p = context[h];
+      const p = context[h];
       if (p && p.update)
         try {
           p.update(f);
@@ -330,7 +330,7 @@ async function startGame() {
     };
   ((updateSystem.err = {}),
     context.renderer.setAnimationLoop(() => {
-      let h = performance.now(),
+      const h = performance.now(),
         f = (h - previousFrameTime) / 1e3;
       ((previousFrameTime = h),
         (averageFrameSeconds = averageFrameSeconds
@@ -381,7 +381,7 @@ async function startGame() {
         context.level.interiorBoxes &&
         context.level.interiorBoxes[0]
       ) {
-        let v = context.level.interiorBoxes[0],
+        const v = context.level.interiorBoxes[0],
           g = context.camera.position,
           x =
             g.x > v.min.x &&

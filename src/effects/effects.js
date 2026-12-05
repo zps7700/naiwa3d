@@ -29,40 +29,40 @@ import {
 } from "./particles.js";
 import { $1, Z1, j1 } from "./pools.js";
 
-var effectsShowcaseModule = {};
+const effectsShowcaseModule = {};
 
 defineModuleExports(effectsShowcaseModule, {
   create: () => createEffects,
   showcase: () => showcaseEffects,
 });
 
-var $b = 1400;
+const $b = 1400;
 
-var Zb = 3200;
+const Zb = 3200;
 
-var ht = Math.random;
+const ht = Math.random;
 
-var Ze = (i, e) => i + (e - i) * Math.random();
+const Ze = (i, e) => i + (e - i) * Math.random();
 
-var Et = new Vector3();
+const Et = new Vector3();
 
-var zt = new Vector3();
+const zt = new Vector3();
 
-var J1 = new Vector3();
+const J1 = new Vector3();
 
-var qe = new Vector3();
+const qe = new Vector3();
 
-var Es = new Vector3();
+const Es = new Vector3();
 
-var Ho = new Vector3();
+const Ho = new Vector3();
 
-var Ei = new Vector3(0, 1, 0);
+const Ei = new Vector3(0, 1, 0);
 
-var jR = new Vector3(0, -1, 0);
+const jR = new Vector3(0, -1, 0);
 
-var K1 = new Color();
+const K1 = new Color();
 
-var Ao = [1, 1, 1];
+const Ao = [1, 1, 1];
 
 function Yc(i, e, t, n) {
   return (
@@ -78,18 +78,18 @@ function Yc(i, e, t, n) {
 }
 
 function ro(i, e, t) {
-  let n = ht() * 2 - 1,
+  const n = ht() * 2 - 1,
     s = ht() * 2 - 1,
     o = ht() * 2 - 1,
     r = Math.hypot(n, s, o) || 1,
     a = (e * Math.cbrt(ht())) / r;
   t.set(i.x + n * a, i.y + s * a, i.z + o * a);
-  let l = t.length();
+  const l = t.length();
   return (l < 1e-4 ? t.copy(i) : t.multiplyScalar(1 / l), t);
 }
 
 async function createEffects(context) {
-  let e = context.scene || (context.render && context.render.scene),
+  const e = context.scene || (context.render && context.render.scene),
     t = new Vector3(-0.8, 0, 0.3),
     n = new Vector3(
       SUN_LIGHT.color.r,
@@ -143,11 +143,11 @@ async function createEffects(context) {
     x = -1,
     y = () => context.render && context.render.lightPool,
     b = (ee, B, P, V, Y) => {
-      let L = y();
+      const L = y();
       L && L.flash(ee, B, P, V, Y);
     };
   function m(ee, B) {
-    let P = context.physics;
+    const P = context.physics;
     if (!P || !P.raycast) return 1;
     (Es.copy(ee), B && Es.addScaledVector(B, 0.08), (Es.y += 0.03));
     let V = null;
@@ -159,7 +159,7 @@ async function createEffects(context) {
     return V ? 0.2 : 1;
   }
   function A(ee) {
-    let B = context.physics;
+    const B = context.physics;
     if (!B || !B.raycast) return 0;
     (Es.copy(ee), (Es.y += 0.1));
     let P = null;
@@ -171,7 +171,7 @@ async function createEffects(context) {
     return P ? P.point.y : -50;
   }
   function _(ee, B, P, V, Y, L, Z, J, oe, fe, le, R, I, se, ae, k, ce, ve) {
-    let _e = l.emit(ee, B, P, V, Y, L, Z, J, oe);
+    const _e = l.emit(ee, B, P, V, Y, L, Z, J, oe);
     return _e < 0
       ? -1
       : ((l.r[_e] = fe),
@@ -192,7 +192,7 @@ async function createEffects(context) {
         _e);
   }
   function M(ee, B, P, V, Y, L, Z, J, oe, fe, le, R) {
-    let I = c.emit(ee, B, P, V, Y, L, Z, J, J * 0.5);
+    const I = c.emit(ee, B, P, V, Y, L, Z, J, J * 0.5);
     return I < 0
       ? -1
       : ((c.mode[I] = 1),
@@ -212,7 +212,7 @@ async function createEffects(context) {
   function E(ee, B, P, V, Y, L, Z, J, oe, fe, le, R) {
     for (let I = 0; I < P; I++) {
       ro(B, L, qe);
-      let se = Ze(V, Y) * (0.35 + 0.65 * ht());
+      const se = Ze(V, Y) * (0.35 + 0.65 * ht());
       M(
         ee.x,
         ee.y,
@@ -230,7 +230,7 @@ async function createEffects(context) {
     }
   }
   function w(ee, B, P, V, Y, L, Z, J, oe, fe) {
-    let le = c.emit(ee, B, P, 0, 0, 0, V, Y, L);
+    const le = c.emit(ee, B, P, 0, 0, 0, V, Y, L);
     return le < 0
       ? -1
       : ((c.frame[le] = fe),
@@ -243,7 +243,7 @@ async function createEffects(context) {
         le);
   }
   function S(ee, B, P, V, Y, L, Z, J, oe) {
-    let fe = c.emit(ee, B, P, 0, 0, 0, V, Y, L);
+    const fe = c.emit(ee, B, P, 0, 0, 0, V, Y, L);
     return fe < 0
       ? -1
       : ((c.mode[fe] = 2),
@@ -260,7 +260,7 @@ async function createEffects(context) {
   function z(ee, B, P, V, Y, L, Z, J, oe, fe, le, R, I, se, ae, k) {
     for (let ce = 0; ce < P; ce++) {
       ro(B, ae, qe);
-      let ve = Ze(V, Y),
+      const ve = Ze(V, Y),
         _e = Ze(0.8, 1.15);
       h.add(
         ee.x + qe.x * 0.02,
@@ -288,7 +288,7 @@ async function createEffects(context) {
       w(ee.x, ee.y, ee.z, 0.05, 0.2, 0.35, 10, 6.5, 3, oo));
   }
   function O(ee, B = {}) {
-    let P = B.size || 1,
+    const P = B.size || 1,
       V = B.life || 2.5,
       Y = B.rise === void 0 ? 0.6 : B.rise,
       L = Yc(B.color, 0.32, 0.32, 0.33),
@@ -319,10 +319,10 @@ async function createEffects(context) {
   }
   function q(ee, B, P = 1, V = 0.5, Y = 0.48, L = 0.45) {
     (Et.copy(B || Ei), Et.lengthSq() < 1e-6 && Et.copy(Ei), Et.normalize());
-    let Z = m(ee, Et);
+    const Z = m(ee, Et);
     for (let J = 0; J < 8; J++) {
       ro(Et, 0.5, qe);
-      let oe = Ze(1, 4.5) * P,
+      const oe = Ze(1, 4.5) * P,
         fe = Ze(0.85, 1.1);
       _(
         ee.x + Et.x * 0.03,
@@ -380,7 +380,7 @@ async function createEffects(context) {
       }
       P = Yc(oe && oe.color ? oe.color : null, 0.4, 0.4, 0.4);
     } else P = Yc(null, 0.4, 0.39, 0.37);
-    let V = P[0],
+    const V = P[0],
       Y = P[1],
       L = P[2],
       Z = B.size || 0.06,
@@ -406,10 +406,10 @@ async function createEffects(context) {
       ));
   }
   function T(ee, B = 1) {
-    let P = m(ee, Ei),
+    const P = m(ee, Ei),
       V = ee.y;
     for (let fe = 0; fe < 5; fe++) {
-      let le = Ze(0.35, 0.6) * B,
+      const le = Ze(0.35, 0.6) * B,
         R = _(
           ee.x + (ht() - 0.5) * 0.08 * B,
           V + 0.1 * B,
@@ -458,13 +458,13 @@ async function createEffects(context) {
         0.8,
         -1,
       );
-    let Y = 1.9 * P + 0.35,
+    const Y = 1.9 * P + 0.35,
       L = 1.5 * P + 0.45,
       Z = 1.05 * P + 0.55,
       J = Math.round(14 * Math.min(B, 1.6));
     for (let fe = 0; fe < J; fe++) {
       ro(Ei, 0.75, qe);
-      let le = Ze(1.5, 4.8) * Math.sqrt(B),
+      const le = Ze(1.5, 4.8) * Math.sqrt(B),
         R = c.emit(
           ee.x,
           V + 0.03,
@@ -501,7 +501,7 @@ async function createEffects(context) {
       0.27 * P + 0.09,
       0.22 * P + 0.1,
     );
-    let oe = S(
+    const oe = S(
       ee.x,
       V + 0.012,
       ee.z,
@@ -514,7 +514,7 @@ async function createEffects(context) {
     );
     oe >= 0 && (c.fin[oe] = 0.35);
   }
-  let D = {
+  const D = {
     p: new Vector3(),
   };
   function C(ee, B, P, V, Y) {
@@ -525,7 +525,7 @@ async function createEffects(context) {
       J1.copy(zt)
         .addScaledVector(Et, -2 * zt.dot(Et))
         .normalize());
-    let L = D.p.copy(ee);
+    const L = D.p.copy(ee);
     if (
       (Y && (P = "enemy"),
       P !== "enemy" &&
@@ -537,7 +537,7 @@ async function createEffects(context) {
       try {
         context.ground.isPuddle(L.x, L.z) && L.y < 0.08 && (P = "water");
       } catch {}
-    let J =
+    const J =
         (context.camera
           ? context.camera.position
           : Es.set(0, 0, 0)
@@ -593,7 +593,7 @@ async function createEffects(context) {
             ((g = v),
             Es.copy(L).addScaledVector(Et, 0.12),
             b(Es, 16760944, 10, 5, 0.05)));
-        let I = m(L, Et);
+        const I = m(L, Et);
         for (let se = 0; se < 2; se++)
           _(
             L.x + fe * 0.04,
@@ -638,7 +638,7 @@ async function createEffects(context) {
         break;
       }
       case "wood": {
-        let I = q(L, Et, 0.75, 0.5, 0.42, 0.32);
+        const I = q(L, Et, 0.75, 0.5, 0.42, 0.32);
         (z(
           L,
           Et,
@@ -669,14 +669,14 @@ async function createEffects(context) {
       }
       case "rubber":
       case "dirt": {
-        let I = m(L, Et),
+        const I = m(L, Et),
           se = P === "dirt",
           ae = se ? 0.3 : 0.14,
           k = se ? 0.25 : 0.14,
           ce = se ? 0.19 : 0.14;
         for (let ve = 0; ve < 5; ve++) {
           ro(Et, 0.6, qe);
-          let _e = Ze(0.6, 2.6);
+          const _e = Ze(0.6, 2.6);
           _(
             L.x + fe * 0.03,
             L.y + le * 0.03,
@@ -722,7 +722,7 @@ async function createEffects(context) {
       case "glass": {
         for (let I = 0; I < 12; I++) {
           ro(Et, 0.9, qe);
-          let se = Ze(1.5, 6),
+          const se = Ze(1.5, 6),
             ae = c.emit(
               L.x,
               L.y,
@@ -794,7 +794,7 @@ async function createEffects(context) {
           w(L.x, L.y, L.z, 0.06, 0.3, 0.55, 18, 12, 6, oo),
           w(L.x, L.y, L.z, 0.04, 0.3, 0.45, 8, 5, 2.4, n0 + ((ht() * 2) | 0)),
           v - g > 0.09 && ((g = v), b(L, 16756832, 8, 4.5, 0.05)));
-        let I = m(L, Et);
+        const I = m(L, Et);
         for (let se = 0; se < 2; se++)
           _(
             L.x,
@@ -817,7 +817,7 @@ async function createEffects(context) {
             -1,
           );
         if (!J) {
-          let se = ht() < 0.35;
+          const se = ht() < 0.35;
           z(
             L,
             Et,
@@ -863,7 +863,7 @@ async function createEffects(context) {
           zt.copy(qe));
         for (let I = 0; I < 4; I++) {
           ro(zt, 0.5, qe);
-          let se = Ze(3, 9),
+          const se = Ze(3, 9),
             ae = _(
               L.x,
               L.y,
@@ -892,7 +892,7 @@ async function createEffects(context) {
     }
   }
   function G(ee, B, P = {}) {
-    let V = Yc(P.color, 1, 0.8, 0.46),
+    const V = Yc(P.color, 1, 0.8, 0.46),
       Y = P.intensity || 16;
     if (
       (u.add(
@@ -907,14 +907,14 @@ async function createEffects(context) {
       v - x > 0.07 && P.trail !== !1)
     ) {
       ((x = v), qe.subVectors(B, ee));
-      let L = qe.length();
+      const L = qe.length();
       if (L > 2) {
         qe.multiplyScalar(1 / L);
-        let Z = 5,
+        const Z = 5,
           J = Math.min(L, 7),
           oe = m(ee, null);
         for (let fe = 0; fe < Z; fe++) {
-          let le = 0.6 + ((fe + ht()) / Z) * (J - 0.6),
+          const le = 0.6 + ((fe + ht()) / Z) * (J - 0.6),
             R = _(
               ee.x + qe.x * le,
               ee.y + qe.y * le,
@@ -941,11 +941,11 @@ async function createEffects(context) {
     }
   }
   function j(ee, B, P = {}) {
-    let V = P.scale || 1;
+    const V = P.scale || 1;
     (zt.copy(B || Ei),
       zt.lengthSq() < 1e-6 && zt.set(0, 0, -1),
       zt.normalize());
-    let Y = Yc(P.color, 1, 0.68, 0.32),
+    const Y = Yc(P.color, 1, 0.68, 0.32),
       L = ee.x,
       Z = ee.y,
       J = ee.z,
@@ -989,7 +989,7 @@ async function createEffects(context) {
         oo,
       ),
       w(L, Z, J, 0.05, 0.8 * V, 1.1 * V, 0.4 * oe, 0.4 * fe, 0.4 * le, oo));
-    let R = c.emit(
+    const R = c.emit(
       L + zt.x * 0.4 * V,
       Z + zt.y * 0.4 * V,
       J + zt.z * 0.4 * V,
@@ -1010,7 +1010,7 @@ async function createEffects(context) {
       (c.fout[R] = 0.3));
     for (let I = 0; I < 3; I++) {
       ro(zt, 0.25, qe);
-      let se = Ze(8, 22);
+      const se = Ze(8, 22);
       M(
         L,
         Z,
@@ -1052,12 +1052,12 @@ async function createEffects(context) {
   function N(ee, B) {
     f.add(ee, B);
   }
-  let Q = {
+  const Q = {
     pos: new Vector3(),
     size: 1,
   };
   function K(ee, B = 1) {
-    let P = Math.max(0.4, Math.min(B, 4)),
+    const P = Math.max(0.4, Math.min(B, 4)),
       V = ee.x,
       Y = ee.y,
       L = ee.z,
@@ -1068,14 +1068,14 @@ async function createEffects(context) {
     (Es.set(V, Y + 0.4, L),
       b(Es, 16769712, 320 * P, 10 + 9 * P, 0.08),
       b(Es, 16747056, 55 * P, 8 + 6 * P, 0.45));
-    let le = Y + 0.35 * P;
+    const le = Y + 0.35 * P;
     (w(V, le, L, 0.055, 1.5 * P, 2.3 * P, 16, 13.5, 9.5, oo),
       w(V, le, L, 0.05, 2.6 * P, 4.2 * P, 7, 5, 2.4, n0 + ((ht() * 2) | 0)),
       w(V, le, L, 0.3, 3.5 * P, 5.5 * P, 0.35, 0.2, 0.08, oo));
-    let R = Math.round(13 + 5 * P);
+    const R = Math.round(13 + 5 * P);
     for (let ae = 0; ae < R; ae++) {
       (ro(Ei, 1.6, qe), oe && qe.y < -0.1 && (qe.y = -qe.y * 0.5));
-      let k = Ze(2.2, 7.5) * Z,
+      const k = Ze(2.2, 7.5) * Z,
         ce = Ze(0.7, 1.15),
         ve = l.emit(
           V + qe.x * 0.3 * P,
@@ -1108,7 +1108,7 @@ async function createEffects(context) {
     }
     for (let ae = 0; ae < 5; ae++) {
       ro(Ei, 1.4, qe);
-      let k = Ze(2, 5) * Z,
+      const k = Ze(2, 5) * Z,
         ce = c.emit(
           V + qe.x * 0.3 * P,
           le + qe.y * 0.3 * P,
@@ -1132,11 +1132,11 @@ async function createEffects(context) {
         (c.sk[ce] = 3),
         (c.fout[ce] = 0.4));
     }
-    let I = Math.round(11 + 5 * P);
+    const I = Math.round(11 + 5 * P);
     for (let ae = 0; ae < I; ae++) {
-      let k = ae % 2 === 0;
+      const k = ae % 2 === 0;
       (ro(Ei, 1.4, qe), oe && qe.y < 0 && (qe.y = -qe.y * 0.4));
-      let ce = (k ? Ze(4.5, 9) : Ze(1.5, 5)) * Z,
+      const ce = (k ? Ze(4.5, 9) : Ze(1.5, 5)) * Z,
         ve = Ze(0.04, 0.1),
         _e = k ? 0.75 : 0.3,
         Te = _(
@@ -1165,10 +1165,10 @@ async function createEffects(context) {
         (l.turb[Te] = 1.2));
     }
     X(V, Y + 0.3 * P, L, "smolder", 1.3 + 0.3 * P, P, fe);
-    let se = Math.min(90, Math.round(34 * P));
+    const se = Math.min(90, Math.round(34 * P));
     for (let ae = 0; ae < se; ae++) {
       (ro(Ei, 1.5, qe), oe && qe.y < 0 && (qe.y = -qe.y));
-      let k = Ze(6, 26) * Z,
+      const k = Ze(6, 26) * Z,
         ce = M(
           V,
           Y + 0.05,
@@ -1187,7 +1187,7 @@ async function createEffects(context) {
     }
     for (let ae = 0; ae < 10 * P; ae++) {
       ro(Ei, 1.2, qe);
-      let k = Ze(1, 5),
+      const k = Ze(1, 5),
         ce = c.emit(
           V,
           Y + 0.3,
@@ -1212,11 +1212,11 @@ async function createEffects(context) {
         (c.fout[ce] = 0.5));
     }
     if (oe) {
-      let ae = J + 0.015;
+      const ae = J + 0.015;
       S(V, ae, L, 0.32, 0.6 * P, 9 * P, 1.6, 1.2, 0.75);
-      let k = Math.round(12 + 3 * P);
+      const k = Math.round(12 + 3 * P);
       for (let ce = 0; ce < k; ce++) {
-        let ve = ((ce + ht()) / k) * 6.283,
+        const ve = ((ce + ht()) / k) * 6.283,
           _e = Ze(5, 10) * Z,
           Te = Ze(0.42, 0.55),
           Pe = _(
@@ -1266,9 +1266,9 @@ async function createEffects(context) {
       (Q.size = B),
       context.events.emit("explosion", Q));
   }
-  let ie = [];
+  const ie = [];
   for (let ee = 0; ee < 24; ee++) {
-    let B = {
+    const B = {
       active: !1,
       kind: "steam",
       pos: new Vector3(),
@@ -1289,7 +1289,7 @@ async function createEffects(context) {
       }),
       ie.push(B));
   }
-  let F = {
+  const F = {
     active: !1,
     pos: new Vector3(),
     stop() {},
@@ -1316,7 +1316,7 @@ async function createEffects(context) {
       (J.shade = Z === void 0 ? m(J.pos, null) : Z),
       V === "fire")
     ) {
-      let oe = y();
+      const oe = y();
       ((J.light = oe && oe.acquire ? oe.acquire() : null),
         J.light &&
           (J.light.light.color.set(16747066),
@@ -1330,20 +1330,20 @@ async function createEffects(context) {
   }
   function re(ee) {
     for (let B = 0; B < ie.length; B++) {
-      let P = ie[B];
+      const P = ie[B];
       if (!P.active) continue;
       if (((P.t += ee), P.t > P.ttl)) {
         P.stop();
         continue;
       }
-      let V = P.pos.x,
+      const V = P.pos.x,
         Y = P.pos.y,
         L = P.pos.z,
         Z = P.scale;
       if (P.kind === "steam")
         for (P.acc += ee * 13; P.acc > 1;) {
           P.acc -= 1;
-          let J = _(
+          const J = _(
             V + (ht() - 0.5) * 0.08,
             Y,
             L + (ht() - 0.5) * 0.08,
@@ -1368,7 +1368,7 @@ async function createEffects(context) {
       else if (P.kind === "smolder")
         for (P.acc += ee * 9 * (1 - P.t / P.ttl); P.acc > 1;) {
           P.acc -= 1;
-          let J = Ze(0.05, 0.11),
+          const J = Ze(0.05, 0.11),
             oe = _(
               V + (ht() - 0.5) * 0.5 * Z,
               Y,
@@ -1394,7 +1394,7 @@ async function createEffects(context) {
       else if (P.kind === "embers")
         for (P.acc += ee * 8; P.acc > 1;) {
           P.acc -= 1;
-          let J = c.emit(
+          const J = c.emit(
             V + (ht() - 0.5) * 0.4 * Z,
             Y,
             L + (ht() - 0.5) * 0.4 * Z,
@@ -1420,7 +1420,7 @@ async function createEffects(context) {
       else if (P.kind === "fire") {
         for (P.acc += ee * 24; P.acc > 1;) {
           P.acc -= 1;
-          let J = c.emit(
+          const J = c.emit(
             V + (ht() - 0.5) * 0.3 * Z,
             Y + 0.1 * Z,
             L + (ht() - 0.5) * 0.3 * Z,
@@ -1447,7 +1447,7 @@ async function createEffects(context) {
         }
         for (P.acc2 += ee * 4; P.acc2 > 1;) {
           P.acc2 -= 1;
-          let J = Ze(0.05, 0.1),
+          const J = Ze(0.05, 0.1),
             oe = _(
               V,
               Y + 0.8 * Z,
@@ -1469,7 +1469,7 @@ async function createEffects(context) {
               -1,
             );
           oe >= 0 && ((l.fin[oe] = 0.2), (l.turb[oe] = 1));
-          let fe = c.emit(
+          const fe = c.emit(
             V + (ht() - 0.5) * 0.3,
             Y + 0.3,
             L + (ht() - 0.5) * 0.3,
@@ -1498,7 +1498,7 @@ async function createEffects(context) {
         if (
           ((P.acc += ee * 1.6), P.drop >= 0 && ((P.drop -= ee), P.drop < 0))
         ) {
-          let J = P.shade;
+          const J = P.shade;
           S(
             V,
             0.014,
@@ -1512,7 +1512,7 @@ async function createEffects(context) {
           );
           for (let oe = 0; oe < 3; oe++) {
             ro(Ei, 0.7, qe);
-            let fe = c.emit(
+            const fe = c.emit(
               V,
               0.03,
               L,
@@ -1536,7 +1536,7 @@ async function createEffects(context) {
         }
         for (; P.acc > 1;) {
           P.acc -= 1 + ht() * 0.6;
-          let J = Math.sqrt((2 * Math.max(Y, 0.05)) / 9.81),
+          const J = Math.sqrt((2 * Math.max(Y, 0.05)) / 9.81),
             oe = c.emit(V, Y, L, 0, -0.2, 0, J + 0.05, 0.014, 0.014);
           (oe >= 0 &&
             ((c.mode[oe] = 1),
@@ -1556,7 +1556,7 @@ async function createEffects(context) {
   context.events.on("impact", (ee) => {
     !ee || !ee.point || C(ee.point, ee.normal, ee.surface, ee.dir, ee.enemy);
   });
-  let $ = (ee, B) => {
+  const $ = (ee, B) => {
     try {
       return !!(
         context.ground &&
@@ -1568,13 +1568,13 @@ async function createEffects(context) {
     }
   };
   (context.events.on("player:step", (ee) => {
-    let B = (ee && ee.pos) || (context.player && context.player.pos);
+    const B = (ee && ee.pos) || (context.player && context.player.pos);
     B &&
       ((ee && ee.surface === "water") || $(B.x, B.z)) &&
       (Ho.set(B.x, Math.max(0, B.y), B.z), T(Ho, ee && ee.sprint ? 0.55 : 0.4));
   }),
     context.events.on("player:land", (ee) => {
-      let B = context.player && context.player.pos;
+      const B = context.player && context.player.pos;
       if (B) {
         if (
           (Ho.set(B.x, Math.max(0, B.y), B.z),
@@ -1582,9 +1582,9 @@ async function createEffects(context) {
         )
           T(Ho, 0.9);
         else if (ee && ee.speed > 5) {
-          let P = m(Ho, Ei);
+          const P = m(Ho, Ei);
           for (let V = 0; V < 6; V++) {
-            let Y = ht() * 6.283;
+            const Y = ht() * 6.283;
             _(
               Ho.x + Math.cos(Y) * 0.2,
               Ho.y + 0.08,
@@ -1611,7 +1611,7 @@ async function createEffects(context) {
     }));
   function ue(ee) {
     (ee > 0 || (ee = 0), (v += ee), re(ee));
-    let B = context.camera ? context.camera.position : Es.set(0, 0, 0);
+    const B = context.camera ? context.camera.position : Es.set(0, 0, 0);
     (r.begin(),
       l.update(ee, r, B, t, v),
       r.end(),
@@ -1624,7 +1624,7 @@ async function createEffects(context) {
   }
   function me() {
     (l.clear(), c.clear(), u.clear(), h.clear(), f.clear(), p.clear());
-    for (let ee of ie) ee.active && ee.stop();
+    for (const ee of ie) ee.active && ee.stop();
     (r.begin(), r.end(), a.begin(), a.end());
   }
   return {
@@ -1659,11 +1659,11 @@ async function createEffects(context) {
 }
 
 function showcaseEffects(context) {
-  let e = context.fx,
+  const e = context.fx,
     t = context.params.fxshow || "all",
     n = new Group(),
     s = (N, Q, K, ie, F) => {
-      let X = new Mesh(N, context.mats.get(Q));
+      const X = new Mesh(N, context.mats.get(Q));
       return (
         X.position.set(K, ie, F),
         (X.castShadow = X.receiveShadow = !0),
@@ -1721,7 +1721,7 @@ function showcaseEffects(context) {
       e.addEmitter(o(5.6, 0, 1.6), "fire"),
       e.addEmitter(o(0.4, 2.6, 1.6), "drip")));
   function O(N) {
-    let Q = y++ % 2 ? a : r;
+    const Q = y++ % 2 ? a : r;
     if (((d.enemy = null), (d.from = "player"), N === 5)) {
       (d.point.set(-1.5 + v() * 0.3, 2.5 + v() * 0.3, 0.8),
         d.normal.copy(Q).sub(d.point).normalize(),
@@ -1744,7 +1744,7 @@ function showcaseEffects(context) {
               ? u.set(1.5 + (v() - 0.5) * 0.8, 0, 2.6 + v() * 0.8)
               : u.set(3.4 + (v() - 0.5), 0, 2.4 + v() * 0.6),
       h.copy(u).sub(Q).normalize());
-    let K = context.physics.raycast(Q, h, 100);
+    const K = context.physics.raycast(Q, h, 100);
     K &&
       (d.point.copy(K.point),
       d.normal.copy(K.normal),
@@ -1753,7 +1753,7 @@ function showcaseEffects(context) {
       e.tracer(Q, d.point),
       context.events.emit("impact", d));
   }
-  let q = context.params.fxhold,
+  const q = context.params.fxhold,
     U = o(0, 1.3, 3),
     T = o(1, 0, 0);
   function D(N) {
@@ -1801,7 +1801,7 @@ function showcaseEffects(context) {
       S && ((M -= N), M <= 0))
     ) {
       M += H;
-      let Q = +(context.params.fxsize || 0) || 1 + (b++ % 3);
+      const Q = +(context.params.fxsize || 0) || 1 + (b++ % 3);
       (f.set(t === "explosion" ? 0 : 7, 0.25, t === "explosion" ? 3.5 : -3.5),
         e.explosion(f, Q));
     }
@@ -1811,13 +1811,13 @@ function showcaseEffects(context) {
   e.update = (N) => {
     C || G(N);
   };
-  let j = window.__setShot;
+  const j = window.__setShot;
   return (
     j &&
       (window.__setShot = (N) => {
         if (N && N.fxage !== void 0) {
           (e.clear(), f.set(0, 0.25, 3.5), e.explosion(f, +(N.fxsize || 1.2)));
-          let Q = +N.fxage;
+          const Q = +N.fxage;
           for (let K = 0; K < Q - 1e-6; K += 1 / 60) G(1 / 60);
           (G(0), (C = !0));
         }
@@ -1829,7 +1829,7 @@ function showcaseEffects(context) {
       update(N) {
         if (!E) {
           E = !0;
-          let Q = +(context.params.fxt || 0);
+          const Q = +(context.params.fxt || 0);
           for (let K = 0; K < Q; K += 1 / 30) (D(1 / 30), e.update(1 / 30));
         }
         C || D(N);

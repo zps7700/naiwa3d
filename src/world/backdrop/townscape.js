@@ -192,7 +192,8 @@ function bambooTexture() {
 let LEAF_TEX = null;
 function bambooLeafTexture() {
   if (LEAF_TEX) return LEAF_TEX;
-  const S = 256;
+  // 512 才够近看：256 在 0.3~0.5 m 的卡片上等于把每片叶放大了 3 倍。
+  const S = 512;
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d");
@@ -214,14 +215,14 @@ function bambooLeafTexture() {
     g.moveTo(x0, y0);
     g.lineTo(x1, y1);
     g.stroke();
-    const leaves = 11 + ((rnd() * 7) | 0);
+    const leaves = 16 + ((rnd() * 10) | 0);
     for (let i = 0; i < leaves; i++) {
       const t = 0.12 + (i / leaves) * 0.88,
         lx = x0 + (x1 - x0) * t,
         ly = y0 + (y1 - y0) * t,
         a = ang + (rnd() - 0.5) * 2.0,
-        ll = 26 + rnd() * 38,
-        lw = 5.0 + rnd() * 4.0;
+        ll = 20 + rnd() * 30,
+        lw = 3.6 + rnd() * 3.0;
       g.save();
       g.translate(lx, ly);
       g.rotate(a);
@@ -237,8 +238,10 @@ function bambooLeafTexture() {
   LEAF_TEX = new CanvasTexture(c);
   LEAF_TEX.colorSpace = SRGBColorSpace;
   LEAF_TEX.magFilter = LinearFilter;
-  LEAF_TEX.minFilter = LinearFilter;
-  LEAF_TEX.generateMipmaps = false;
+  // 之前为了不让 mipmap 把 alpha 平均掉就关掉 mip，代价是远处整片闪；512 + 更密的叶让 mip 有东西可平均。
+  LEAF_TEX.minFilter = LinearMipmapLinearFilter;
+  LEAF_TEX.generateMipmaps = true;
+  LEAF_TEX.anisotropy = 4;
   LEAF_TEX.needsUpdate = true;
   return LEAF_TEX;
 }

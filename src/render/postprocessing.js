@@ -197,6 +197,12 @@ void main(){
       col *= mix(vec3(a), vec3(1.0), vec3(0.0, 0.03, 0.07));      // faintly cool occlusion
     }
     if (uVolOn > 0.5) col = col * vol.a + vol.rgb;
+    // 空气透视：远景先去对比、再朝中性雾色抬一点。雾色由像素自身 luma 推出来，
+    // 所以白天/夜里/雨雾都不会冒出一条亮带；作用是把 20 m 外的物件压成一个浅灰层，
+    // 和近景拉开纵深（这是与 saltline-mp 观感差距里最直接的一条）。
+    float farz = clamp((z - 16.0) / 80.0, 0.0, 1.0);
+    float fl = luma(col);
+    col = mix(col, vec3(fl * 1.30 + 0.015), farz * 0.32);
   }
   gl_FragColor = vec4(col, 1.0);
 }`;

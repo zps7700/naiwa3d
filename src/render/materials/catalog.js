@@ -482,11 +482,16 @@ const l1 = {
   }),
   // ---- 閺堝牊娴矾闂嗐劌璐?(water town) palette ----
   // 闂堟帞鐓堕弶?paving: wet stone tuned so puddles and the soaked band read everywhere
+  // 街道石板在 1 m 内读成"大色块 + 白点"：macro 世界频率只有 0.35（约 2.9 m 一个周期），
+  // 而 wet[1]=0.22 把粗糙度乘到镜面档，湿面高光在地砖上炸出一片白点。
+  // scale 1.7 把 4 m 的重复压到约 2.3 m、每块板约 0.75 m；macro 提到 0.85 补一档高频；
+  // 湿面粗糙度乘子抬到 0.34（还是湿的，但不再当镜子）。
   stone_paving: Nt("flagstone", {
-    wet: [0.62, 0.22, 0.5, 0],
-    rough: 1.04,
-    metal: 0.2,
-    macro: [0.2, 0.1, 0.35, 0.25],
+    wet: [0.62, 0.34, 0.5, 0],
+    rough: 1.12,
+    metal: 0.14,
+    macro: [0.14, 0.12, 0.85, 0.22],
+    scale: 1.7,
   }),
   stone_paving_dry: Nt("flagstone", {
     tint: 2,

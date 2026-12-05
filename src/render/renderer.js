@@ -6,6 +6,7 @@ import {
   CubeCamera,
   DepthTexture,
   DirectionalLight,
+  HemisphereLight,
   Group,
   HalfFloatType,
   LinearFilter,
@@ -141,10 +142,13 @@ async function createRenderer(context) {
   // low moon every surface facing away from it collapsed to one flat value, so
   // roofs read as black cut-outs no matter how light the tile albedo was. A dim
   // cool fill costs one light and gives every plane a gradient again.
-  // 补光本来就是"天光"，原色 0x8FCADC 是很蓝的冷蓝。它不投影，会穿墙
-  // 照进室内 —— 夜里店内的墙因此整片冷蓝。改成中性灰蓝并略降强度：
-  // 室内不再发蓝，室外的夜间冷调交给天空与雾去给。
-  const fill = new DirectionalLight(12766414, 0.72);
+  // 顶光/地面反光分离：没有 GI 时，垂直墙面靠这一盏半球光分出"上冷下暖"；
+  // 补光强度相应从 0.72 降到 0.42，避免整体发灰。
+  const hemi = new HemisphereLight(10273984, 6979912, 0.5);
+  hemi.position.set(0, 1, 0);
+  r.add(hemi);
+
+  const fill = new DirectionalLight(12766414, 0.42);
   (fill.name = "skyfill"),
     (fill.castShadow = !1),
     fill.position.set(-32, 26, -28),

@@ -536,11 +536,16 @@ const l1 = {
     scale: 1.8,
     nrm: 0.5,
   }),
+  // 勒脚/石墙：原来 tint:1 走的是"rgb + diffuse*alpha"的加法混合，晴天直射下
+  // 整条窗下石台被烧成纯白，像两条会发光的枕头。改成普通乘性着色，
+  // 基色压到中性灰偏暖，阳光下发亮但不再过曝。
   stone_wall: Nt("flagstone", {
-    tint: 1,
-    color: 9935252,
-    wet: [0.3, 0.55, 0.6, 0.25],
-    macro: [0.24, 0.12, 0.3, 0.5],
+    tint: 0,
+    color: 9211016,
+    wet: [0.3, 0.62, 0.6, 0.25],
+    macro: [0.2, 0.11, 0.32, 0.45],
+    rough: 1.05,
+    metal: 0,
   }),
   // 鐏忓繘娼氶悺?roof: cold, slightly glazed, so the moon gives the barrels a rim
   roof_tile: Nt("pantile", {

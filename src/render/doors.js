@@ -67,40 +67,9 @@ export function createDoorControls(context) {
   }
 
   function update(dt) {
-    // 门不再做开关动画：门扇在初始化时已固定为"全开"（见上面"门默认开着"那段），
-    // 这里直接返回，既不会有缓动，也不会每帧去扫最近的玩家距离。
-    // 之前那个"站到门口就整屏卡死"就是这条链路触发的。
-    return;
-    if (!ready && tries++ < 240) {
-      // 关卡还没建完：每帧被动等（节流到 ~60 次/秒以外的频率没有意义）
-      collect();
-      return;
-    }
-    if (!ready) return;
-    const nearDoor = pick(doors, REACH),
-      nearWin = pick(windows, REACH),
-      show = !!nearDoor || !!nearWin;
-    if (show !== prompt) {
-      prompt = show;
-      if (input.setPrompt) input.setPrompt(show);
-    }
-    if (nearDoor && input.pressed && input.pressed("KeyF")) nudge(nearDoor);
-    if (nearWin && input.pressed && input.pressed("KeyG")) nudge(nearWin);
-
-    const k = Math.min(1, dt * SWING);
-    for (let i = 0; i < doors.length; i++) {
-      const d = doors[i];
-      if (Math.abs(d.angle - d.target) < 1e-4) continue;
-      d.angle += (d.target - d.angle) * k;
-      if (d.setAngle) d.setAngle(d.angle);
-      else d.root.rotation.y = d.yaw + d.angle;
-    }
-    for (let i = 0; i < windows.length; i++) {
-      const w = windows[i];
-      if (Math.abs(w.angle - w.target) < 1e-4) continue;
-      w.angle += (w.target - w.angle) * k;
-      w.root.rotation.y = w.yaw + w.angle;
-    }
+    // 门在初始化时就固定为「全开」，不再做开关动画；
+    // 原来这里的补间 / 选门 / 提示逻辑已移除（逐步开门会让主线程长时间卡住），
+    // 需要时从 git 历史恢复。
   }
 
   const api = {

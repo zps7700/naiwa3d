@@ -1,60 +1,59 @@
 # 奶蛙突击 · 月渡雨巷
 
-雨夜江南水乡的第一人称射击小品：奶蛙突击队沿运河推进，点亮三座失落灯阵、打开码头闸门，撤上逃生船。
+雨巷江南水乡的第一人称 / 第三人称射击小游戏：点亮三座失落灯阵，打开月渡码头的闸门，撤上逃生船。
 Three.js + Vite，纯前端，无后端依赖。
 
-线上：<https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc>
-静态站：<https://zps7700.github.io/naiwa3d/>
+- **在线试玩（GitHub Pages）**：https://zps7700.github.io/naiwa3d/
+- **在线试玩（VibeHub）**：https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc
+
+## 着色器一览
+
+整座城没有一张位图贴图，材质全部由 GLSL 程序化生成：
+
+| 着色器 | 作用 |
+| --- | --- |
+| `src/render/materials/surface-shaders.js` | 全屏 MRT 烘焙：一次输出 albedo / 法线 / 粗糙度三张图；内置哈希噪声 `h3/pcg3`、五次插值 value noise `gn`、分形 `fbm`、Voronoi `vor`、划痕 `scr` |
+| `src/render/materials/catalog.js` | 65 种材质只是参数（颜色、粗糙度、纹理尺度、湿感 `wet`、大尺度斑驳 `macro`），法线由高度场差分求得 |
+| `src/world/ground/water.js` | 水面运行时注入：三层法线按不同尺度与转速叠加，泡沫 / 水垢按离岸距离衰减，掠射角叠解析谐波 |
+| `src/render/postprocessing.js` | 后处理合成：泛光、色差、暗角、S 曲线调色、空气透视、受伤去饱和、雨幕湿感 |
 
 ## 运行
 
 ```bash
 npm install
-npm run dev        # 开发（默认 http://localhost:4300）
-npm run build      # 产出 dist/
-npm run preview    # 预览构建产物
+npm run dev        # 开发
+npm run build      # 产物在 dist/
+npm run preview    # 预览产物
+npm test           # 屋顶几何 / 材质解析 / 碰撞体检
+npx eslint .       # 代码规范
 ```
-
-离线单文件启动器：`tools/launcher.cs`（`csc.exe` 编译成 `奶蛙突击.exe`，本地起 127.0.0.1:4173 静态服务）。
 
 ## 目录
 
 ```
 src/
-  app/        启动、路由参数、诊断
-  core/       配置与画质档、几何工具、随机
-  world/      关卡（level/）、地面与水面（ground/）、远景（backdrop/）、道具（props/）
-  render/     渲染器、后处理、材质目录（materials/catalog.js）、表面着色器
-  characters/ 奶蛙模型与控制      enemies/  噜噜（敌方）AI 与 rig 池
-  weapons/    武器与视角模型      audio/    程序化音频合成
-  effects/    雨、粒子、水花      ui/       HUD 与菜单
-tools/        构建与自检脚本（含 tests/）
+  render/       渲染器、材质目录与表面着色器、后处理、天空与昼夜
+  world/        关卡生成（街道、河道、桥梁、码头、远景）、地面与水面
+  enemies/      敌人 AI 与模型
+  combat/       武器与命中判定
+  audio/        程序化音效
+  ui/           菜单与 HUD
+tools/          推送与发布脚本、离线启动器
+docs/           巡检分区台账与设计说明
 ```
 
-## 关键约定
+## 操作
 
-- **材质统一走 `src/render/materials/catalog.js`** 的 `Nt(set, opts)`；不要就地 `new MeshStandardMaterial()`，否则合批与命名都会失效（`tools/tests/test-materials.mjs` 会报错）。
-- **表面着色器**在 `src/render/materials/surface-shaders.js` 的 `Tn`，提供 `L()/fbm()/emit()`。新增材质需要在这里有对应的 set。
-- **物理向量必须是 `THREE.Vector3`**：`physics.raycast / addBox / moveCapsule` 传数组会静默失效。
-- **碰撞**：`town.js` 的 `localFrame.box()` 会按 `COL_MATS` 白名单自动登记 AABB；手工碰撞用 `colBox()`。
-- **合批**：关卡收尾会跑 `bakeDynamicGroups()` 与 `batchStaticMeshes()`；需要参与合批的静态物件请挂 `t.staticRoot`，且同类物件共用同一份材质实例。
-- **画质档**在 `src/core/config.js`：`test / low / medium / high`，`?q=` 选择，连续掉帧会自动降档。
+`WASD` 移动，鼠标视角，`LMB` 射击，`RMB` 瞄准，`R` 换弹，`Space` 跳跃，`Shift` 冲刺，`C` 蹲，
+`E` 交互，`T` 切换第一 / 第三人称，`Esc` 暂停。
 
-## 自检
+## 约定
 
-```bash
-npm test               # 材质名/着色名解析 + 屋顶几何单测（--bug 可自证）
-npm run check:colliders
-```
-
-## 性能基线（1080p、q=low、夜、固定机位）
-
-| 指标 | 值 |
-|---|---|
-| draw call / 帧 | 242 |
-| 三角形 / 帧 | 736k |
-| renderer.render | ~6.3 ms |
+- 材质一律走 `catalog.js`，不散落 `new MeshStandardMaterial`
+- 物理接口的向量参数必须是 `THREE.Vector3`（传数组会被静默忽略）
+- 新增可碰撞构件由 `localFrame.box()` 按白名单 `COL_MATS` 自动登记 AABB
+- 改完跑三闸门：`eslint` 0 error、`npm test` 全绿、`npm run build` 通过
 
 ## 许可
 
-美术与代码为项目自用；第三方库见 `src/vendor/`（three.js r180、GLTFLoader、RoomEnvironment、meshopt 解码器）。
+代码仅供课程作业与学习使用；第三方库许可见 `licenses/`。

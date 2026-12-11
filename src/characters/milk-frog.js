@@ -21,6 +21,8 @@ const FROG_URL = new URL("./assets/milkfrog.glb", import.meta.url).href;
 // 模型朝 +Z，所以右手在 -X 侧。
 const HAND = [-0.245, 0.375, 0.03];
 
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
 let templatePromise = null;
 
 // GLB 里带了 KHR_materials_specular（specularColorFactor 为 [2,2,2]），在真实显卡上
@@ -109,13 +111,29 @@ export function buildMilkFrog() {
       armR: new Object3D(),
     };
 
+  // 模型是单块网格，迈不了腿，所以用整体起伏 + 前倾 + 轻微扭转代替步态。
+  // v 是带符号的步态相位（player.js 里 sin(phase*PI)*速度归一），同时携带"步幅强度"。
+  // 注意：原来 `model.rotation.z = v * 0.11` 让整个身子随步频左右倾 ±4.6°，
+  // 第三人称看起来就是"一摇一摆地走路"——人的重心左右移动只有 1~2°，
+  // 观感上应该读成"迈步"而不是"摇身体"，所以侧倾压到 0.018，改用 Y 轴反向扭转表达步态。
   function walk(v) {
-    model.position.y = Math.abs(v) * 0.06;
-    model.rotation.x = -Math.abs(v) * 0.08;
-    model.rotation.z = v * 0.11;
+    const s = Math.abs(v);
+    const run = clamp01((s - 0.34) / 0.34); // 0 = 走，1 = 全速跑
+    // 上下起伏：一步一次，跑起来幅度更大
+    model.position.y = s * (0.045 + 0.030 * run);
+    // 前倾：走约 3°，跑约 10°
+    model.rotation.x = -(0.045 + 0.105 * run) * (0.45 + s);
+    // 侧倾：只保留极轻微的重心转移
+    model.rotation.z = v * 0.018;
+    // 肩胯反向扭转：左右各约 3°，这才是"迈步"的观感
+    model.rotation.y = v * 0.05;
   }
 
   api.walk = walk;
+  // 命名：探针/调试要能从场景里直接找到这套骨架（以前只能靠"往上数两层"猜）
+  group.name = "frog-rig";
+  body.name = "frog-body";
+  model.name = "frog-model";
   (body.rotation.y = Math.PI),
     body.add(model),
     group.add(body),

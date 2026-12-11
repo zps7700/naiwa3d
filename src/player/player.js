@@ -250,7 +250,7 @@ function createPlayer(context) {
     re.scale.y = damp(re.scale.y, C.crouching ? 0.72 : 1, 9, F);
     let $ = C.speed;
     $ > 0.4 && C.onGround
-      ? ((viewPhase += $ * F * 2.4),
+      ? ((viewPhase += $ * F * (1.5 + $ * 0.30)),
         ($ = Math.sin(viewPhase * Math.PI) * clamp($ / 6, 0.15, 0.75)),
         ne.walk
           ? ne.walk($)

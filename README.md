@@ -4,7 +4,7 @@
 Three.js + Vite，单机模式纯前端离线可玩；联机模式附带零依赖的 Node 房间服务器。
 
 - **在线试玩（GitHub Pages）**：https://zps7700.github.io/naiwa3d/
-- **在线试玩（VibeHub）**：https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc
+- **在线试玩（VibeHub）**：https://naiwa-frog-49458.app.workbuddy.host/?sharecode=5FO5ERKEBP
 
 ## 着色器一览
 

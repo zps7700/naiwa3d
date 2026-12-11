@@ -18,7 +18,11 @@ export function createScore(context) {
 
   function emit() {
     try {
-      context.hud && context.hud.setScore && context.hud.setScore(state.total, state.combo);
+      const total =
+        context.match && context.match.state
+          ? context.match.state.score
+          : state.total;
+      context.hud && context.hud.setScore && context.hud.setScore(total, state.combo);
     } catch {}
   }
 
@@ -95,12 +99,20 @@ export function createScore(context) {
 
   context.events.on("enemy:killed", (k) => {
     if (!context.game || context.game.state !== "playing") return;
+    // 联机时分数由服务端权威广播，这里只保留 3D 飘字，不写本地比赛分数。
+    const mp = !!(context.match && context.match.mode === "mp");
     const type = (k && (k.type || (k.enemy && k.enemy.type))) || "gull",
       base = POINTS[type] || 100;
     state.combo = state.comboT > 0 ? Math.min(9, state.combo + 1) : 1;
     state.comboT = COMBO_WINDOW;
     const gain = Math.round(base * Math.min(4, 1 + (state.combo - 1) * 0.5));
+    // 统一比赛分数：联机由服务端覆盖，单机走 match-state；
+    // state.total 仅作为 match 缺席时（showcase / 降级）的兼容回退。
     state.total += gain;
+    if (!mp) {
+      context.match && context.match.addScore && context.match.addScore(gain);
+      context.match && context.match.noteKill && context.match.noteKill(!!(k && k.head));
+    }
     k && k.pos && spawn(k.pos, state.combo > 1 ? `+${gain} ×${state.combo}` : `+${gain}`, type);
     if (state.combo >= 3 && context.hud && context.hud.warn) {
       context.hud.warn(`${state.combo} 连杀`, 1.8);

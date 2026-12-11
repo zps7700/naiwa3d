@@ -1,0 +1,254 @@
+// 弹药箱：程序化几何 + InstancedMesh 合批、充足布点、自动刷新、带世界标记与屏幕提示。
+// 14 个箱子 × 7 个零件原本是 98 个独立网格（≈98 draw call）。现在按材质合成
+// 7 个 InstancedMesh，draw call 降到 7，几何 / 材质 / 光柱脉动全部保留：
+// 纯代码 three.js，零位图零外部资源，画质不变而帧率不再被补给系统拖住。
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  Group,
+  InstancedMesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  TorusGeometry,
+  Vector3,
+  AdditiveBlending,
+  DoubleSide,
+} from "../vendor/three-r180.js";
+
+const CRATE_COUNT = 14;
+const PICK_RANGE = 2.6;
+const RESPAWN_SECONDS = 12;
+const AMMO_PER_CRATE = 90;
+
+const MAT = {
+  box: new MeshStandardMaterial({ color: 0x3a4640, roughness: 0.62, metalness: 0.45 }),
+  lid: new MeshStandardMaterial({ color: 0x26302c, roughness: 0.55, metalness: 0.55 }),
+  band: new MeshStandardMaterial({ color: 0xb9884a, roughness: 0.4, metalness: 0.7 }),
+  glow: new MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: !0,
+    opacity: 0.85,
+    blending: AdditiveBlending,
+    depthWrite: !1,
+    toneMapped: !1,
+  }),
+  beam: new MeshBasicMaterial({
+    color: 0xffc46b,
+    transparent: !0,
+    opacity: 0.14,
+    side: DoubleSide,
+    depthWrite: !1,
+    blending: AdditiveBlending,
+    toneMapped: !1,
+  }),
+};
+
+const GEO = {
+  box: new BoxGeometry(0.62, 0.42, 0.42),
+  lid: new BoxGeometry(0.66, 0.07, 0.46),
+  band: new BoxGeometry(0.66, 0.045, 0.46),
+  cross: new BoxGeometry(0.24, 0.045, 0.06),
+  ring: new TorusGeometry(0.46, 0.022, 6, 24),
+  beam: new CylinderGeometry(0.1, 0.28, 3.2, 8, 1, !0),
+};
+
+// 每个零件一份 InstancedMesh：姿态在初始化时写入实例矩阵，拾取 / 刷新时
+// 只把对应实例缩放到 0 隐藏，不新建 / 销毁对象，也不产生常驻 draw call。
+const PARTS = [
+  { name: "box", geo: GEO.box, mat: MAT.box, y: 0.21 },
+  { name: "lid", geo: GEO.lid, mat: MAT.lid, y: 0.45 },
+  { name: "band", geo: GEO.band, mat: MAT.band, y: 0.3 },
+  { name: "cross1", geo: GEO.cross, mat: MAT.glow, y: 0.455 },
+  { name: "cross2", geo: GEO.cross, mat: MAT.glow, y: 0.455, ry: Math.PI / 2 },
+  { name: "ring", geo: GEO.ring, mat: MAT.glow, y: 0.04, rx: Math.PI / 2 },
+  { name: "beam", geo: GEO.beam, mat: MAT.beam, y: 1.6 },
+];
+
+function pickPositions(context) {
+  const lv = context.level || {},
+    pts = [],
+    home = (lv.playerStart && lv.playerStart.pos) || new Vector3(0, 0, 0);
+  const push = (p, tag) => {
+    p && pts.push({ pos: new Vector3(p.x, p.y || 0, p.z), tag });
+  };
+  for (const o of lv.objectives || []) push(o.pos, "objective");
+  for (const s of lv.enemySpawns || [])
+    s && s.type !== "air" && push(s.pos, "spawn");
+  // 在已知点之间插值补点，保证「充足」；同时按最小间距去重。
+  const out = [];
+  const take = (p) => {
+    // 出生点 4.5 m 内不摆箱子：否则玩家一落地就站在箱子上，
+    // 补给提示常驻屏幕中央，还会把角色脚下的地环误看成黑洞。
+    if (Math.hypot(p.x - home.x, p.z - home.z) < 4.5) return !1;
+    for (const q of out)
+      if (Math.hypot(q.x - p.x, q.z - p.z) < 5.5) return !1;
+    return (out.push(p), !0);
+  };
+  for (const p of pts) take(p.pos);
+  for (let i = 0; i < pts.length && out.length < CRATE_COUNT; i++) {
+    const a = pts[i].pos,
+      b = pts[(i + 3) % pts.length].pos;
+    for (const f of [0.33, 0.66]) {
+      const p = new Vector3(a.x + (b.x - a.x) * f, 0, a.z + (b.z - a.z) * f);
+      if (take(p) && out.length >= CRATE_COUNT) break;
+    }
+  }
+  // 兜底：围绕出生点环形撒点（仍在 4.5 m 之外）
+  for (let i = 0; out.length < CRATE_COUNT; i++) {
+    const a = (i / CRATE_COUNT) * Math.PI * 2,
+      r = 9 + (i % 3) * 6;
+    take(new Vector3(home.x + Math.cos(a) * r, 0, home.z + Math.sin(a) * r));
+  }
+  return out.slice(0, CRATE_COUNT);
+}
+
+export function createAmmoCrates(context) {
+  const group = new Group();
+  group.name = "ammo-crates";
+  const meshes = PARTS.map((part) => {
+    const m = new InstancedMesh(part.geo, part.mat, CRATE_COUNT);
+    m.name = "ammo-crate-" + part.name;
+    m.frustumCulled = !1;
+    m.castShadow = !1;
+    m.receiveShadow = !1;
+    group.add(m);
+    return m;
+  });
+  const dummy = new Object3D();
+  const crates = [];
+  let near = -1,
+    lastNear = -2,
+    promptT = 0,
+    lastMsg = -1,
+    announced = !1;
+
+  function writeInstance(i, visible) {
+    const c = crates[i],
+      s = visible ? 1 : 0;
+    for (let k = 0; k < PARTS.length; k++) {
+      const part = PARTS[k];
+      dummy.position.set(c.pos.x, part.y, c.pos.z);
+      dummy.rotation.set(part.rx || 0, part.ry || 0, 0);
+      dummy.scale.setScalar(s);
+      dummy.updateMatrix();
+      meshes[k].setMatrixAt(i, dummy.matrix);
+    }
+    for (const m of meshes) m.instanceMatrix.needsUpdate = !0;
+  }
+
+  function setVisible(i, v) {
+    const c = crates[i];
+    if (!c || c.visible === v) return;
+    c.visible = v;
+    writeInstance(i, v);
+  }
+
+  const positions = pickPositions(context);
+  for (let i = 0; i < CRATE_COUNT; i++) {
+    const pos = positions[i] || (positions[0] || new Vector3());
+    crates.push({ i, pos: pos.clone(), cd: 0, visible: i < positions.length });
+    writeInstance(i, crates[i].visible);
+  }
+  context.scene.add(group);
+
+  function refill(c) {
+    try {
+      context.weapon && context.weapon.addAmmo && context.weapon.addAmmo(AMMO_PER_CRATE);
+    } catch {}
+    try {
+      context.weapon && context.weapon.refillThrowables && context.weapon.refillThrowables();
+    } catch {}
+    try {
+      context.special && context.special.refill && context.special.refill();
+    } catch {}
+    ((c.cd = RESPAWN_SECONDS),
+      setVisible(c.i, !1),
+      context.hud && context.hud.warn && context.hud.warn("弹药已补满 · 投掷物 / 特殊武器已装填", 2.4),
+      context.hud && context.hud.message && context.hud.message("补给完成", 1.5),
+      context.events.emit("ammo:refill", { pos: c.pos.clone() }));
+  }
+
+  function update(dt) {
+    const p = context.player,
+      input = context.input,
+      hud = context.hud;
+    if (!p) return;
+    near = -1;
+    let best = PICK_RANGE;
+    for (let i = 0; i < crates.length; i++) {
+      const c = crates[i];
+      if (c.cd > 0) {
+        c.cd = Math.max(0, c.cd - dt);
+        if (c.cd <= 0) {
+          setVisible(i, !0);
+          context.events.emit("ammo:respawn", { pos: c.pos.clone() });
+        }
+      }
+      if (!c.visible) continue;
+      const d = Math.hypot(p.pos.x - c.pos.x, p.pos.z - c.pos.z);
+      d < best && ((best = d), (near = i));
+    }
+    // 共享材质的整体脉动：0 额外 draw call，也不用每帧改实例矩阵。
+    const t = (context.time && context.time.t) || 0;
+    ((MAT.beam.opacity = 0.1 + 0.05 * (0.5 + 0.5 * Math.sin(t * 2.1))),
+      (MAT.glow.opacity = 0.72 + 0.16 * Math.sin(t * 2.7)));
+    // HUD 只在「最近箱子」变化时写 DOM，避免每帧 textContent / classList 抖动。
+    if (near !== lastNear) {
+      lastNear = near;
+      hud && hud.setSupply && hud.setSupply(near < 0 ? null : {
+        label: "弹药箱 · 补给",
+        key: "E",
+        detail: `主武器 +${AMMO_PER_CRATE} · 投掷物 / 特殊武器补满`,
+      });
+    }
+    if (near < 0) {
+      promptT = 0;
+      return;
+    }
+    const c = crates[near];
+    if (!announced) {
+      announced = !0;
+      hud && hud.message && hud.message("发现弹药箱 · 按 E 补给全部装备", 2.6);
+    }
+    const holding = input && input.down && input.down("interact");
+    if (holding) {
+      promptT += dt;
+      hud && hud.setSupplyProgress && hud.setSupplyProgress(Math.min(1, promptT / 0.45));
+      if (promptT >= 0.45) {
+        ((promptT = 0), refill(c), (lastNear = -2));
+      }
+    } else {
+      promptT = 0;
+      hud && hud.setSupplyProgress && hud.setSupplyProgress(0);
+    }
+    // 首次全场刷新提示
+    if (lastMsg < 0) {
+      lastMsg = 0;
+      hud && hud.message && hud.message("港区已投放充足弹药箱（金色光柱）· 用完 12 秒自动刷新", 4.5);
+    }
+  }
+
+  function reset() {
+    for (let i = 0; i < crates.length; i++) {
+      crates[i].cd = 0;
+      setVisible(i, !0);
+    }
+    ((near = -1), (lastNear = -2), (promptT = 0), (lastMsg = -1), (announced = !1));
+    context.hud && context.hud.setSupply && context.hud.setSupply(null);
+  }
+
+  function clear() {
+    context.scene.remove(group);
+  }
+
+  return {
+    update,
+    reset,
+    clear,
+    group,
+    get crates() {
+      return crates;
+    },
+  };
+}

@@ -487,6 +487,79 @@ async function createEnemies(context) {
     }
     M.light.intensity += (j - M.light.intensity) * (1 - Math.exp(-8 * T));
   }
+  // ---- 敌军阵亡后延迟增援（复活）----
+  // 死亡单位会先播放倒地/坠毁动画，几秒后 retire 回对象池；这里在它阵亡时
+  // 记下一次「增援」，等动画走完再在远离玩家的环带上重新 spawn。
+  // 这样清完一波后战场会重新热闹起来，而不是越打越空。
+  const RESPAWN = {
+    enabled: !0,
+    minDelay: 6.5,
+    maxDelay: 10,
+    minPlayerDist: 16,
+    maxAlive: 12,
+    ringMin: 10,
+    ringMax: 22,
+  };
+  const respawnQueue = [];
+  function farFromPlayer(p) {
+    const pl = context.player;
+    if (!pl || !pl.pos) return !0;
+    const dx = p.x - pl.pos.x,
+      dz = p.z - pl.pos.z;
+    return dx * dx + dz * dz > RESPAWN.minPlayerDist * RESPAWN.minPlayerDist;
+  }
+  function respawnPoint(type, origin) {
+    const hover = type === "gull" ? 4.2 : 0;
+    for (let i = 0; i < 12; i++) {
+      const a = e() * Math.PI * 2,
+        r = RESPAWN.ringMin + e() * (RESPAWN.ringMax - RESPAWN.ringMin),
+        p = new Vector3(
+          origin.x + Math.cos(a) * r,
+          hover + (type === "gull" ? e() * 1.6 : 0),
+          origin.z + Math.sin(a) * r,
+        );
+      if (farFromPlayer(p)) return p;
+    }
+    // 兜底：沿「出生点远离玩家」的方向推到环带外沿。
+    const pl = (context.player && context.player.pos) || origin,
+      d = new Vector3(origin.x - pl.x, 0, origin.z - pl.z);
+    (d.lengthSq() < 1e-4 && d.set(1, 0, 0),
+      d.normalize().multiplyScalar(RESPAWN.ringMax));
+    return new Vector3(origin.x + d.x, hover, origin.z + d.z);
+  }
+  function queueRespawn(m) {
+    if (!RESPAWN.enabled) return;
+    const en = m && m.enemy,
+      type = (m && m.type) || (en && en.type);
+    if (type !== "gull" && type !== "hound") return;
+    if (en && en.passive) return; // 展示/静默单位不参与复活
+    const p = (m && m.pos) || (en && en.pos) || null;
+    if (!p) return;
+    respawnQueue.push({
+      t: RESPAWN.minDelay + e() * (RESPAWN.maxDelay - RESPAWN.minDelay),
+      type,
+      origin: p.clone(),
+    });
+  }
+  function tickRespawn(T) {
+    if (!respawnQueue.length) return;
+    for (let i = respawnQueue.length - 1; i >= 0; i--) {
+      const r = respawnQueue[i];
+      r.t -= T;
+      if (r.t > 0) continue;
+      respawnQueue.splice(i, 1);
+      if (t.length >= RESPAWN.maxAlive) continue;
+      const p = respawnPoint(r.type, r.origin),
+        ok = U.spawn(r.type, p, {
+          state: "alert",
+          target: (context.player && context.player.pos) || p,
+        });
+      // 对象池暂时没空位：稍后重试，别把这次增援丢掉。
+      !ok &&
+        respawnQueue.length < 24 &&
+        respawnQueue.push({ t: 1.5 + e() * 2, type: r.type, origin: r.origin });
+    }
+  }
   // ---- 头顶血条：按需创建，跟随敌人位置
   const bars = new Map();
   function barOf(N) {
@@ -569,7 +642,7 @@ async function createEnemies(context) {
       clear() {
         for (const T of d) T.active && T._deactivate();
         for (const T of v) T.active && T._deactivate();
-        ((t.length = 0), (n.length = 0), (h.tokens = 0));
+        ((t.length = 0), (n.length = 0), (h.tokens = 0), (respawnQueue.length = 0));
         for (const T of g) T.on = !1;
         ((m.count = 0), M && M.light && (M.light.intensity = 0));
       },
@@ -624,7 +697,7 @@ async function createEnemies(context) {
           }
           N._update(T);
         }
-        (_(T), H(T));
+        (_(T), H(T), tickRespawn(T));
         // 血条跟人走；死亡或已回收的把条收起来
         for (let C = 0; C < t.length; C++) {
           const N = t[C],
@@ -640,6 +713,11 @@ async function createEnemies(context) {
             (b.bar.set(0, !1), (b.tag.sprite.visible = !1));
         });
       },
+      setRespawn(V) {
+        // 联机模式下关掉单人增援，避免 PvP 里凭空刷敌人。
+        RESPAWN.enabled = !!V;
+        !V && (respawnQueue.length = 0);
+      },
       debug: {
         ctx: h,
         gulls: d,
@@ -647,6 +725,8 @@ async function createEnemies(context) {
         wrecks: n,
         bolts: g,
         mats: u,
+        respawn: RESPAWN,
+        respawnQueue,
         tris: {
           gull: f.tris + f.extra.tris,
           hound: p.tris,
@@ -654,6 +734,7 @@ async function createEnemies(context) {
       },
     };
   return (
+    context.events.on("enemy:killed", queueRespawn),
     context.events.on("weapon:fire", (T) => {
       if (q > 0) return;
       q = 0.3;

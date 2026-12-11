@@ -94,7 +94,7 @@ function createAvatars(context) {
     if (a.snaps.length > 30) a.snaps.shift();
   }
 
-  function applyState(a, pos, yaw, crouch, alive, dt) {
+  function applyState(a, pos, yaw, crouch, alive, dt, sprint) {
     const g = a.body.group;
     g.visible = alive;
     a.alive = alive;
@@ -107,8 +107,9 @@ function createAvatars(context) {
     const h = lerp(1, CROUCH_H / STAND_H, a.crouch);
     g.scale.set(1, h, 1);
     a.tag.position.y = 2.08 / h;
-    // walk swing
-    if (a.speed > 0.4) {
+    // 步态：优先用连续相位的新步态（走/跑分离、静止平滑回中）。
+    if (a.body.updateGait) a.body.updateGait(a.speed, dt, !!sprint);
+    else if (a.speed > 0.4) {
       a.walkPhase += a.speed * dt * 2.4;
       const sw =
         Math.sin(a.walkPhase * Math.PI) * clamp(a.speed / 6, 0.15, 0.8);
@@ -174,7 +175,7 @@ function createAvatars(context) {
       // trim old snaps
       while (a.snaps.length > 2 && a.snaps[1].rt < renderT - 0.5)
         a.snaps.shift();
-      applyState(a, pos, yaw, crouch, alive, dt);
+      applyState(a, pos, yaw, crouch, alive, dt, !!(s1.sprint || s0.sprint));
     }
   }
 

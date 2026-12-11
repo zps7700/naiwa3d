@@ -109,6 +109,8 @@ function createPlayer(context) {
       crouching: !1,
       ads: 0,
       speed: 0,
+      // 截图自检用：非空时用这个速度驱动第三人称步态，不改物理状态。
+      gaitOverride: null,
       enabled: !0,
       invulnerable: !1,
       baseFov: PLAYER_DIMENSIONS.fov,
@@ -171,7 +173,12 @@ function createPlayer(context) {
         !C.alive ||
           C.invulnerable ||
           !(F > 0) ||
-          ((C.health = Math.max(0, C.health - F)),
+          // 抗伤护甲：先吸收 55%，再对剩余部分减伤 45%。
+          ((F =
+            context.special && context.special.absorb
+              ? context.special.absorb(F)
+              : F),
+          (C.health = Math.max(0, C.health - F)),
           (E = 0),
           (w = Math.min(1, w + 0.35 + F / 40)),
           C.addShake(0.22 + F / 70),
@@ -226,6 +233,11 @@ function createPlayer(context) {
     viewBody.group.name = "player-frog";
     viewBody.group.visible = !1;
     context.scene.add(viewBody.group);
+    // 第一人称开火 / 近战 / 投掷时，第三人称身体同步做一拍动作反馈。
+    const pulse = (kind) => viewBody && viewBody.pulse && viewBody.pulse(kind);
+    (context.events.on("weapon:fire", () => pulse("fire")),
+      context.events.on("weapon:melee", () => pulse("melee")),
+      context.events.on("weapon:throw", () => pulse("throw")));
     return viewBody;
   }
 
@@ -248,17 +260,25 @@ function createPlayer(context) {
       re = ne.group;
     (re.position.copy(C.pos), (re.rotation.y = C.yaw));
     re.scale.y = damp(re.scale.y, C.crouching ? 0.72 : 1, 9, F);
-    let $ = C.speed;
-    $ > 0.4 && C.onGround
-      ? ((viewPhase += $ * F * (1.5 + $ * 0.30)),
-        ($ = Math.sin(viewPhase * Math.PI) * clamp($ / 6, 0.15, 0.75)),
-        ne.walk
-          ? ne.walk($)
-          : ((ne.legL.rotation.x = $), (ne.legR.rotation.x = -$)))
-      : ne.walk
-        ? ne.walk(0)
-        : ((ne.legL.rotation.x = damp(ne.legL.rotation.x, 0, 8, F)),
-          (ne.legR.rotation.x = damp(ne.legR.rotation.x, 0, 8, F)));
+    // 速度单独传给步态系统：走/跑由速度判定，前倾恒定、分肢摆动，
+    // 静止时平滑回中，不再出现「整只左右摇 / 跑着跑着变走」。
+    // 第一 / 第三人称共用同一套槽位状态：切枪时第三人称奶蛙手里也要换道具。
+    if (ne.setGear && X && X.slots) {
+      const n = X.slots.current | 0,
+        g = X.gear || {},
+        v = g.variant || [0, 0, 0, 0],
+        sk = g.special && g.special.active;
+      ne.setGear(n, v[n] || 0, sk || null);
+    }
+    const $ = C.gaitOverride != null ? C.gaitOverride : C.onGround ? C.speed : 0;
+    if (ne.updateGait)
+      ne.updateGait($, F, C.gaitOverride != null ? C.gaitOverride > 4.4 : C.sprinting);
+    else if (ne.walk) {
+      viewPhase += $ * F * (1.5 + $ * 0.3);
+      ne.walk(Math.sin(viewPhase * Math.PI) * clamp($ / 6, 0.15, 0.75));
+    } else
+      ((ne.legL.rotation.x = damp(ne.legL.rotation.x, 0, 8, F)),
+        (ne.legR.rotation.x = damp(ne.legR.rotation.x, 0, 8, F)));
   }
 
   function G() {

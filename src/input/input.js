@@ -17,8 +17,14 @@ const KEY_BINDINGS = {
   KeyV: "melee",
   Escape: "pause",
   KeyP: "pause",
-  KeyQ: "alt",
+  // Q / 数字键 / 滚轮：四槽装备切换（1 主武器 → 2 近战 → 3 投掷 → 4 特殊武器）
+  KeyQ: "nextSlot",
   KeyT: "view",
+  Digit1: "slot1",
+  Digit2: "slot2",
+  Digit3: "slot3",
+  Digit4: "slot4",
+  KeyG: "cycleSpecial",
   Enter: "fire",
   NumpadEnter: "fire",
   ArrowLeft: "turnL",
@@ -83,6 +89,7 @@ function createInput(context) {
       sensitivity: 1,
       invertY: !1,
       mode: "lock",
+      wheelSteps: 0,
       down(P) {
         return n.has(P) && (r || g_[P] === 1);
       },
@@ -192,6 +199,15 @@ function createInput(context) {
     addEventListener("contextmenu", (P) => {
       (P.target === e || r) && P.preventDefault();
     }),
+    addEventListener(
+      "wheel",
+      (P) => {
+        if (!r) return;
+        const s = Math.sign(P.deltaY);
+        s && (f.wheelSteps += s);
+      },
+      { passive: !0 },
+    ),
     addEventListener("mousemove", (P) => {
       if (
         r &&
@@ -443,6 +459,7 @@ function createInput(context) {
       1: "crouch",
       2: "reload",
       3: "interact",
+      4: "nextSlot",
       5: "melee",
       6: "ads",
       7: "fire",
@@ -524,7 +541,7 @@ function createInput(context) {
       (f.crouch = r && n.has("crouch")));
   }
   function B() {
-    (s.clear(), (f.look.dx = 0), (f.look.dy = 0));
+    (s.clear(), (f.look.dx = 0), (f.look.dy = 0), (f.wheelSteps = 0));
   }
   return f;
 }

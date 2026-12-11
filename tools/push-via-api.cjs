@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const REPO = "zps7700/naiwa3d";
-const APP = "D:\\Downloads\\naiwa-review\\app";
+const APP = "D:/work最强/2026-12-08-15-53-34/naiwa3d-review/app";
 const TOKEN = execSync(`"C:\\Program Files\\GitHub CLI\\gh.exe" auth token`, { encoding: "utf8" }).trim();
 
 async function api(method, url, body) {
@@ -74,7 +74,7 @@ async function pushSnapshot(branch, files, message) {
   console.log("master files:", files.length);
   let sha1 = "-";
   if (files.length) {
-    sha1 = await pushSnapshot("master", files, "sync: 2026-12-05 灯笼共用材质/屋面收敛/水面收口/低配档 AA+AO/匾额与媒体");
+    sha1 = await pushSnapshot("master", files, "feat: 奶蛙四槽装备、HUD 与启动页收尾");
     console.log("master ->", sha1);
   }
 
@@ -82,7 +82,7 @@ async function pushSnapshot(branch, files, message) {
   const dist = path.join(APP, "dist");
   const distFiles = ls(dist).map((f) => ({ abs: path.join(dist, f), path: f }));
   console.log("pages files:", distFiles.length);
-  const sha2 = await pushSnapshot("main", distFiles, "build: 2026-12-05 GitHub Pages 构建产物");
+  const sha2 = await pushSnapshot("main", distFiles, "build: 奶蛙突击最新构建");
   console.log("main ->", sha2);
 })().catch((e) => {
   console.error("FAILED:", e.message);

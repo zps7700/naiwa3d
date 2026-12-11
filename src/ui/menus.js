@@ -53,14 +53,14 @@ const KEYBOARD_CONTROLS_HTML = `
     <div><dt>移动</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
     <div><dt>视角</dt><dd>鼠标</dd></div>
     <div><dt>第一 / 第三人称</dt><dd><kbd>T</kbd></dd></div>
-    <div><dt>射击</dt><dd>左键</dd></div>
-    <div><dt>瞄准</dt><dd>右键</dd></div>
-    <div><dt>换弹</dt><dd><kbd>R</kbd></dd></div>
-    <div><dt>点亮灯阵</dt><dd>长按 <kbd>E</kbd></dd></div>
-    <div><dt>跳跃</dt><dd><kbd>空格</kbd></dd></div>
-    <div><dt>冲刺</dt><dd><kbd>Shift</kbd></dd></div>
-    <div><dt>蹲下</dt><dd><kbd>C</kbd> 或 <kbd>Ctrl</kbd></dd></div>
-    <div><dt>近战</dt><dd><kbd>F</kbd></dd></div>
+    <div><dt>射击 / 瞄准</dt><dd>左键 / 右键</dd></div>
+    <div><dt>切换装备</dt><dd><kbd>1</kbd> 主武器 <kbd>2</kbd> 近战 <kbd>3</kbd> 投掷 <kbd>4</kbd> 特殊</dd></div>
+    <div><dt>循环槽位</dt><dd><kbd>Q</kbd> 或 滚轮</dd></div>
+    <div><dt>换弹 / 切变体</dt><dd><kbd>R</kbd> · 匕首↔斧子 / 烟雾蛋↔手榴弹 / 榴弹炮↔激光炮</dd></div>
+    <div><dt>切特殊武器</dt><dd><kbd>G</kbd></dd></div>
+    <div><dt>近战重击</dt><dd><kbd>F</kbd></dd></div>
+    <div><dt>点亮灯塔 / 补给</dt><dd>长按 <kbd>E</kbd> · 灯塔解锁特殊武器，金色光柱是弹药箱</dd></div>
+    <div><dt>跳跃 / 冲刺 / 蹲下</dt><dd><kbd>空格</kbd> / <kbd>Shift</kbd> / <kbd>C</kbd></dd></div>
     <div><dt>暂停</dt><dd><kbd>Esc</kbd> 或 <kbd>P</kbd></dd></div>
   </dl>`;
 
@@ -68,11 +68,9 @@ const TOUCH_CONTROLS_HTML = `
   <dl class="keys">
     <div><dt>移动</dt><dd>左拇指，任意位置</dd></div>
     <div><dt>视角</dt><dd>在右侧拖动</dd></div>
-    <div><dt>射击</dt><dd>按住射击，拖动追踪</dd></div>
-    <div><dt>瞄准</dt><dd>瞄准按钮切换</dd></div>
-    <div><dt>换弹</dt><dd>换弹按钮</dd></div>
-    <div><dt>跳跃</dt><dd>跳跃按钮</dd></div>
-    <div><dt>点亮灯阵</dt><dd>在灯阵旁长按使用</dd></div>
+    <div><dt>射击 / 瞄准</dt><dd>射击按钮 / 瞄准按钮</dd></div>
+    <div><dt>切换装备</dt><dd>屏幕槽位按钮 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dd></div>
+    <div><dt>点亮灯塔 / 补给</dt><dd>在灯塔或弹药箱旁长按使用</dd></div>
     <div><dt>冲刺</dt><dd>摇杆推到底</dd></div>
   </dl>`;
 
@@ -90,7 +88,12 @@ function createMenus(context, e) {
       <div class="m-title-main">
         <div class="m-eyebrow"><span class="m-tag">B4</span><span>奶蛙突击小队</span><span class="m-dim">盐线港区 · 05:42</span></div>
         <h1 class="m-word">奶蛙突击</h1>
-        <p class="m-premise">雨巷灯火将熄。点亮三座失落灯阵，打开月渡码头的闸门。</p>
+        <p class="m-premise">10 分钟限时对抗 · 击杀 +100 / 被击杀 -60 · 点亮灯塔解锁榴弹炮、激光炮、抗伤护甲。时间到，得分最高者获胜。</p>
+        <div class="m-rulebar">
+          <span><b>01</b> 点亮灯塔 → 解锁特殊武器 · 每座仅一次</span>
+          <span><b>02</b> 金色光柱 = 弹药箱 · 长按 E 补满弹药</span>
+          <span><b>03</b> 10 分钟结束 → 统一结算总得分</span>
+        </div>
         <div class="m-actions">
           <button class="btn primary" data-act="deploy">开始行动</button>
           <button class="btn" data-act="settings">设置</button>
@@ -99,8 +102,9 @@ function createMenus(context, e) {
         <p class="m-note">场景与音效在浏览器中实时生成，角色模型按需加载。</p>
       </div>
       <aside class="m-legend" aria-label="快速操作">
-        <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>鼠标</kbd> 视角</span><span><kbd>左键</kbd> 射击</span><span><kbd>右键</kbd> 瞄准</span><span><kbd>R</kbd> 换弹</span></div>
-        <div><span><kbd>E</kbd> 点亮灯阵</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>C</kbd> 蹲下</span><span><kbd>Esc</kbd> 暂停</span></div>
+        <div class="lg-slot"><em>装备切换</em><span><kbd>1</kbd> 主武器</span><span><kbd>2</kbd> 近战</span><span><kbd>3</kbd> 投掷</span><span><kbd>4</kbd> 特殊</span><span><kbd>Q</kbd>/滚轮 循环</span><span><kbd>G</kbd> 切特殊</span></div>
+        <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>鼠标</kbd> 视角</span><span><kbd>左键</kbd> 射击</span><span><kbd>右键</kbd> 瞄准</span><span><kbd>R</kbd> 换弹 / 切变体</span></div>
+        <div><span><kbd>E</kbd> 灯塔 / 弹药箱</span><span><kbd>F</kbd> 近战</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>T</kbd> 切视角</span><span><kbd>Esc</kbd> 暂停</span></div>
         <div class="lg-touch"><em>触控</em><span>左拇指移动</span><span>右拇指视角</span><span>射击 · 瞄准 · 换弹 · 跳跃 均在屏幕上</span></div>
       </aside>
     </section>
@@ -114,13 +118,14 @@ function createMenus(context, e) {
         <button class="btn" data-act="settings">设置</button>
         <button class="btn" data-act="controls">操作说明</button>
         <button class="btn" data-act="restart">重新开始任务</button>
+        <button class="btn" data-act="finish">结束行动并结算</button>
       </div>
     </section>
 
     <section class="m-screen m-card m-dead" data-s="dead" aria-label="信号丢失">
       <div class="m-k">突击手阵亡</div>
       <h2 class="m-h">信号丢失</h2>
-      <dl class="m-stats"><div><dt>存活时间</dt><dd data-f="dead-time">00:00</dd></div><div><dt>已点亮灯阵</dt><dd data-f="dead-relays">0/3</dd></div></dl>
+      <dl class="m-stats"><div><dt>存活时间</dt><dd data-f="dead-time">00:00</dd></div><div><dt>已点亮灯塔</dt><dd data-f="dead-relays">0/3</dd></div></dl>
       <div class="m-actions col"><button class="btn primary" data-act="retry">重试</button></div>
     </section>
 
@@ -161,7 +166,7 @@ function createMenus(context, e) {
         <p class="panel-note">若浏览器无法捕获鼠标，按住鼠标键拖动即可转向（左键同时射击，右键同时瞄准）。方向键或 <kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> 转向，<kbd>Enter</kbd> 射击。</p>
         <h3>触控</h3>${TOUCH_CONTROLS_HTML}
         <h3>手柄</h3>
-        <p class="panel-note">摇杆移动与视角 · RT 射击 · LT 瞄准 · A 跳跃 · B 蹲下 · X 换弹 · Y 点亮灯阵 · L3 冲刺 · Start 暂停。</p>
+        <p class="panel-note">摇杆移动与视角 · RT 射击 · LT 瞄准 · A 跳跃 · B 蹲下 · X 换弹 · Y 点亮灯塔 · L3 冲刺 · Start 暂停。</p>
       </div>
     </div>
 

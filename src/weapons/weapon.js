@@ -14,6 +14,12 @@ import { vf, zc } from "../core/config.js";
 import { clamp, damp, lerp, saturate } from "../core/math.js";
 import { Kc, mi, w_ } from "./geometry.js";
 import { Bf, F_, N_, U_, Vv, Wv } from "./rig.js";
+import { createGearModels } from "./loadout-gear.js";
+import { createProjectiles } from "./projectiles.js";
+import {
+  createSpecialModels,
+  createSpecialSystem,
+} from "./special-weapons.js";
 
 const weaponShowcaseModule = {};
 
@@ -71,6 +77,23 @@ const MELEE = {
   arc: 0.55,
 };
 
+// 三槽装备：1 PAC-9 / 2 近战（匕首 ⇄ 斧子）/ 3 投掷（烟雾蛋 ⇄ 手榴弹）。
+// Q 或滚轮循环 1→2→3→1，正好三次切换；数字键直选；R 在主武器槽换弹、
+// 在另外两槽切换该槽的两种武器。
+const GEAR = {
+  switchTime: 0.26,
+  throwSpeed: 12.5,
+  throwLife: 2.8,
+  smokeDuration: 6.5,
+  // 近战只保留匕首：单手持握、动作更快，不再做斧子变体。
+  melee: [{ name: "匕首", dur: 0.36, hit: 0.1, damage: 62, range: 2.2, arc: 0.62 }],
+  throwable: [
+    { name: "烟雾蛋", key: "smoke", count: 3 },
+    { name: "手榴弹", key: "grenade", count: 3 },
+  ],
+  pose: [0.16, -0.16, -0.3],
+};
+
 const meleeDir = new Vector3();
 
 const meleeOrigin = new Vector3();
@@ -93,6 +116,14 @@ function ma(i, e, t) {
 const i0 = (i, e, t, n = "XYZ") => new fm().setFromEuler(new Euler(i, e, t, n));
 
 async function createWeapon(context) {
+  // 投掷物与特殊武器系统由武器模块统一创建并挂到 context，
+  // 单机流程与联机流程共用同一套状态（灯塔发放、弹药箱补给都走这里）。
+  if (!context.projectiles) context.projectiles = createProjectiles(context);
+  if (!context.special)
+    context.special = createSpecialSystem(context, context.projectiles);
+  const projectiles = context.projectiles,
+    special = context.special;
+  // 第一人称手：优先用奶蛙模型裁出的真实手臂，取不到时退回程序化蛙手。
   const e = new Group();
   e.name = "viewmodel-pac9";
   const t = w_(),
@@ -157,6 +188,25 @@ async function createWeapon(context) {
     e.add(o(t.ano, r), o(t.gun, l), o(t.poly, c), o(t.plain, a)));
   const h = o(t.bolt, l);
   e.add(h);
+  // ---- 三槽 viewmodel 根节点 ----
+  // 三套装备共用同一个挂在相机上的 loadoutRoot，切槽只切子 group 的
+  // visible，不新建/销毁对象，也不会多出常驻 draw call。
+  const loadoutRoot = new Group();
+  loadoutRoot.name = "viewmodel-loadout";
+  const meleeRoot = new Group();
+  meleeRoot.name = "viewmodel-melee";
+  const throwRoot = new Group();
+  throwRoot.name = "viewmodel-throwable";
+  const specialRoot = new Group();
+  specialRoot.name = "viewmodel-special";
+  const specialModels = createSpecialModels();
+  const gear = createGearModels();
+  ((gear.throwable[1].visible = !1),
+    (specialModels.grenade.visible = !1),
+    (specialModels.laser.visible = !1),
+    (meleeRoot.visible = !1),
+    (throwRoot.visible = !1),
+    (specialRoot.visible = !1));
   const f = new Group(),
     p = new gi().fromArray(mi.magPos);
   f.position.copy(p);
@@ -237,6 +287,8 @@ async function createWeapon(context) {
       ],
       forearm: y(b, [0.27, -0.44, 0.86]),
       sleeve: 0.34,
+      // 奶蛙裸手：不要战术手套/袖套，改生成同色蛙前臂。
+      bareFrog: !0,
     }),
     A = new Group();
   (A.quaternion.copy(b),
@@ -250,6 +302,10 @@ async function createWeapon(context) {
     roughness: 0.58,
     metalness: 0,
     vertexColors: !0,
+    // 阴雨港区环境光偏冷，裸蛙手会被压成深蓝绿（看着像战术袖套）。
+    // 给一点暖色自补光，让 5-bit 蛙皮调色板在任何光照下都读作奶蛙的橙黄皮肤。
+    emissive: new Color(0x6b4212),
+    emissiveIntensity: 0.72,
   });
   fp.name = "frog_skin";
   const _ = fp;
@@ -289,6 +345,7 @@ async function createWeapon(context) {
       ],
       forearm: y(H, [-0.5, -0.35, 0.79], !0),
       sleeve: 0.34,
+      bareFrog: !0,
     }),
     q = new Group();
   (q.add(o(O.fabric, _)), e.add(q));
@@ -374,10 +431,122 @@ async function createWeapon(context) {
   }
   (q.position.copy(G.p), q.quaternion.copy(G.q));
   const R = C.clone().invert();
-  (e.traverse((Me) => {
-    Me.layers.set(zc);
+  // ---- 装备槽专用「裸蛙握持手」----
+  // 旧实现直接 clone 主武器那两只带枪械动画 quaternion / position 的手 (A / q)，
+  // 再用 holder 的缩放与位移覆盖，于是手掌堆叠、手指翻转、前臂怼镜头，
+  // 就是试玩反馈的「奶蛙拿武器时手部变形严重」。
+  // 现在每槽单独用 Vv() 程序化生成姿态明确的手：四指环握柄、拇指压另一侧、
+  // 前臂统一朝右下后方出画；整组只有一次「等比缩放 + 位移 + 小角度旋转」，
+  // 不存在任何非等比拉伸，也不会继承枪械动画的局部变换。
+  const GRIP_THUMB_R = [
+    [-0.82, 0.28, -0.5],
+    [-0.55, 0.08, -0.83],
+    [-0.05, -0.12, -0.99],
+  ];
+  const GRIP_THUMB_L = GRIP_THUMB_R.map((v) => [-v[0], v[1], v[2]]);
+  const FOREARM_R = [0.34, -0.72, 0.6];
+  const FOREARM_L = [-0.34, -0.72, 0.6];
+
+  function gripFingers(curl) {
+    const f = (a, b, c, t) => [a * curl, b * curl, c * curl, t];
+    return [
+      f(1.02, 1.18, 0.7, 0.03),
+      f(1.08, 1.22, 0.72, 0),
+      f(1.1, 1.22, 0.72, -0.02),
+      f(1.12, 1.18, 0.7, -0.05),
+    ];
+  }
+
+  function makeGripHand(q, mirror, forearm, thumbs, curl) {
+    const gset = Vv({
+      mirror,
+      fingers: gripFingers(curl),
+      thumb: thumbs.map((v) => y(q, v, mirror)),
+      forearm: y(q, forearm, mirror),
+      sleeve: 0.34,
+      bareFrog: !0,
+    });
+    const g = new Group();
+    ((g.name = mirror ? "gear-hand-R" : "gear-hand-L"),
+      g.quaternion.copy(q),
+      g.add(o(gset.fabric, fp)));
+    return g;
+  }
+
+  function dressGear(root, models, cfg) {
+    const holder = new Group();
+    ((holder.name = "gear-holder"),
+      holder.scale.setScalar(cfg.scale),
+      holder.position.fromArray(cfg.pos),
+      holder.rotation.set(cfg.rot[0], cfg.rot[1], cfg.rot[2]));
+    const items = new Group();
+    ((items.name = "gear-items"),
+      items.position.fromArray(cfg.itemPos || [0, 0, 0]),
+      items.rotation.set(0, 0, 0),
+      holder.add(items));
+    for (const m of models) (m.position.set(0, 0, 0), items.add(m));
+    // 匕首与投掷物只露武器本身：没有可用的绑定手时，露出手臂反而会穿模。
+    if (!cfg.hideHand) {
+      const R = makeGripHand(
+        i0(cfg.qR[0], cfg.qR[1], cfg.qR[2]),
+        !0,
+        FOREARM_R,
+        GRIP_THUMB_R,
+        cfg.curl || 1,
+      );
+      (R.position.fromArray(cfg.handR), holder.add(R));
+      if (cfg.handL) {
+        const L = makeGripHand(
+          i0(cfg.qL[0], cfg.qL[1], cfg.qL[2]),
+          !1,
+          FOREARM_L,
+          GRIP_THUMB_L,
+          cfg.curl || 1,
+        );
+        (L.position.fromArray(cfg.handL), holder.add(L));
+      }
+    }
+    root.add(holder);
+    return holder;
+  }
+  (dressGear(meleeRoot, gear.melee, {
+    // 只露匕首本身：刀身斜竖、刀尖朝左上，缩到右下角不挡准心。
+    scale: 0.4,
+    pos: [0.262, -0.175, -0.44],
+    rot: [0.72, -0.3, 0.6],
+    hideHand: !0,
+    qR: [-0.16, -0.08, 0.1],
+    handR: [0.012, -0.008, 0.075],
+    curl: 0.92,
   }),
-    context.camera.add(e));
+    dressGear(throwRoot, gear.throwable, {
+      // 只露投掷物本身：弹体缩到右下角，不贴脸也不露手臂。
+      scale: 0.46,
+      pos: [0.258, -0.115, -0.46],
+      rot: [0.02, -0.16, 0.06],
+      hideHand: !0,
+      qR: [0.7, 0.06, 0.12],
+      handR: [-0.012, -0.03, 0.085],
+      itemPos: [0.004, 0.05, -0.03],
+      curl: 0.8,
+    }),
+    dressGear(specialRoot, Object.values(specialModels), {
+      // 榴弹炮 / 激光炮按枪械处理：沿用最初的双手持枪构图。
+      scale: 0.58,
+      pos: [0.22, -0.195, -0.47],
+      rot: [0.02, -0.16, 0.04],
+      // 构图沿用最初版本，只把两只手上抬进画面，否则手会落在屏幕下沿之外。
+      qR: [-1.05, 0, 0.08],
+      handR: [0.004, -0.055, 0.225],
+      qL: [-0.9, -0.22, -0.1],
+      handL: [0.006, -0.03, -0.17],
+      curl: 1,
+    }),
+    loadoutRoot.add(e, meleeRoot, throwRoot, specialRoot),
+    loadoutRoot.traverse((Me) => {
+      Me.layers.set(zc);
+    }),
+    context.camera.add(loadoutRoot));
   let I =
       Object.values(t).reduce((Me, we) => Me + Kc(we), 0) +
       Kc(m.fabric) +
@@ -392,6 +561,24 @@ async function createWeapon(context) {
     console.log(
       `[weapon] ${mi.name}: ${Math.round(I)} tris, ${se} meshes (flash only while firing)`,
     ));
+  // ---------- 三槽装备状态（独立于枪械动画状态 k） ----------
+  let slot = 0,
+    variant = [0, 0, 0, 0],
+    swapT = 0,
+    gearBusy = !1,
+    gearT = 0,
+    gearHit = !1,
+    // 投掷动作状态：抬起 → 前甩 → 收臂，投掷物在前甩末端才生成。
+    throwT = -1,
+    throwDone = !1,
+    slotPrevFire = !1,
+    savedAmmo = Gv,
+    savedReserve = B_,
+    throwCounts = {
+      smoke: GEAR.throwable[0].count,
+      grenade: GEAR.throwable[1].count,
+    },
+    smokeClouds = [];
   const ae = context.rng && context.rng.fork ? context.rng.fork() : Math.random,
     k = {
       t: 0,
@@ -453,22 +640,57 @@ async function createWeapon(context) {
       spread: 0.0125,
       damage: H_,
       rpm: O_,
-      root: e,
+      root: loadoutRoot,
       debug: ce,
       info: {
         tris: Math.round(I),
         meshes: se,
       },
+      // HUD 每帧读取的槽位信息（四槽：主武器 / 近战 / 投掷 / 特殊武器）
+      slots: {
+        current: 0,
+        names: [mi.name, GEAR.melee[0].name, GEAR.throwable[0].name, "特殊武器（未解锁）"],
+        counts: [Gv, 1, 6, 0],
+      },
+      gear: { counts: throwCounts, special: special.hud() },
       update: Xe,
       reset: _e,
       setVisible(Me) {
-        e.visible = !!Me;
+        loadoutRoot.visible = !!Me;
+      },
+      setSlot: (n) => setSlot(n),
+      cycleSlot: (d) => setSlot(slot + (d || 1)),
+      // 供截图自检 / 调试直选近战、投掷变体（R 键走同一套 applyVariant）。
+      setVariant(n, v) {
+        const s = ((Math.round(n) % 4) + 4) % 4;
+        if (s !== 1 && s !== 2) return;
+        if (s === 1 && GEAR.melee.length < 2) return;
+        ((variant[s] = ((Math.round(v) % 2) + 2) % 2),
+          applyVariant(),
+          syncLoadoutHud(),
+          context.events.emit("weapon:slot", { slot, name: ve.name }));
       },
       muzzleWorld: Re,
       reloadNow: Fe,
       melee: MeleeStrike,
       addAmmo(Me) {
-        ve.reserve += Me;
+        // 弹药箱补给：先补备弹，再顺手把当前弹匣压满，避免"备弹一堆、枪里没子弹"。
+        const n = Math.max(0, Math.round(+Me || 0));
+        ve.reserve += n;
+        if (slot === 0) {
+          const take = Math.min(Math.max(0, ve.magSize - ve.ammo), ve.reserve);
+          ((ve.ammo += take), (ve.reserve -= take), (ce.empty = !1));
+        }
+        syncLoadoutHud();
+      },
+      refillThrowables() {
+        refillThrowables();
+      },
+      get special() {
+        return special;
+      },
+      get projectiles() {
+        return projectiles;
       },
       setWetness(Me) {
         Wv.value = Math.max(0, Math.min(1, +Me || 0));
@@ -525,7 +747,8 @@ async function createWeapon(context) {
       f.position.copy(p),
       f.quaternion.identity(),
       q.position.copy(G.p),
-      q.quaternion.copy(G.q));
+      q.quaternion.copy(G.q),
+      resetLoadout());
   }
   const Te = new Matrix4();
   function Pe(Me, we) {
@@ -671,6 +894,279 @@ async function createWeapon(context) {
       (k.boltT = 0),
       ve.ammo <= 0 && ((k.boltLocked = !0), (d.visible = !1)));
   }
+  // ---------- 三槽切换与近战 ----------
+  function slotNames() {
+    const sp = special.active
+      ? special.active === "grenade"
+        ? "榴弹炮"
+        : "激光炮"
+      : "特殊武器（未解锁）";
+    return [
+      mi.name,
+      (GEAR.melee[variant[1]] || GEAR.melee[0]).name,
+      GEAR.throwable[variant[2]].name,
+      sp,
+    ];
+  }
+  function syncLoadoutHud() {
+    if (slot === 0) ((ve.name = mi.name), (ve.magSize = Gv));
+    else if (slot === 1)
+      ((ve.name = (GEAR.melee[variant[1]] || GEAR.melee[0]).name),
+        (ve.magSize = 1),
+        (ve.ammo = 1),
+        (ve.reserve = 0));
+    else if (slot === 3) {
+      const a = special.ammo,
+        key = special.active;
+      ((ve.name = key ? (key === "grenade" ? "榴弹炮" : "激光炮") : "特殊武器"),
+        (ve.magSize = key === "grenade" ? 6 : 14),
+        (ve.ammo = key ? a[key] || 0 : 0),
+        (ve.reserve = 0));
+    } else {
+      const g = GEAR.throwable[variant[2]];
+      ((ve.name = `${g.name} ×${throwCounts[g.key]}`),
+        (ve.magSize = 1),
+        (ve.ammo = throwCounts[g.key]),
+        (ve.reserve = 0));
+    }
+    ((ve.slots.current = slot),
+      (ve.slots.names = slotNames()),
+      (ve.slots.counts = [
+        ve.ammo,
+        1,
+        throwCounts.smoke + throwCounts.grenade,
+        special.active ? special.ammo[special.active] || 0 : 0,
+      ]),
+      (ve.gear.counts = throwCounts),
+      (ve.gear.variant = variant.slice()),
+      (ve.gear.special = special.hud()));
+  }
+  function applyVariant() {
+    gear.melee.forEach((g, i) => (g.visible = i === variant[1]));
+    gear.throwable.forEach((g, i) => (g.visible = i === variant[2]));
+    const key = special.active;
+    (specialModels.grenade.visible = key === "grenade",
+      (specialModels.laser.visible = key === "laser"));
+  }
+  function setSlot(n, instant) {
+    n = ((Math.round(n) % 4) + 4) % 4;
+    if (n === slot && !instant) return;
+    slot === 0 && ((savedAmmo = ve.ammo), (savedReserve = ve.reserve));
+    ((slot = n),
+      (e.visible = n === 0),
+      (meleeRoot.visible = n === 1),
+      (throwRoot.visible = n === 2),
+      (specialRoot.visible = n === 3),
+      (swapT = instant ? 0 : GEAR.switchTime),
+      (gearBusy = !1),
+      (gearT = 0),
+      (gearHit = !1),
+      (throwT = -1),
+      throwRoot.position.set(0, 0, 0),
+      throwRoot.rotation.set(0, 0, 0),
+      meleeRoot.position.set(0, 0, 0),
+      meleeRoot.rotation.set(0, 0, 0),
+      n === 0 && ((ve.ammo = savedAmmo), (ve.reserve = savedReserve)),
+      applyVariant(),
+      syncLoadoutHud(),
+      context.events.emit("weapon:slot", { slot: n, name: ve.name }));
+  }
+  function cycleVariant() {
+    if (slot === 0) return Fe();
+    if (slot === 3) {
+      const k = special.cycle();
+      k && (applyVariant(), (swapT = 0.2));
+      return syncLoadoutHud();
+    }
+    if (slot === 1 && GEAR.melee.length < 2) return;
+    ((variant[slot] = (variant[slot] + 1) % 2),
+      applyVariant(),
+      (swapT = 0.2),
+      syncLoadoutHud(),
+      context.events.emit("weapon:slot", { slot, name: ve.name }));
+  }
+  function refillThrowables() {
+    ((throwCounts.smoke = GEAR.throwable[0].count),
+      (throwCounts.grenade = GEAR.throwable[1].count),
+      syncLoadoutHud());
+  }
+  function resetLoadout() {
+    ((slot = 0),
+      (variant = [0, 0, 0, 0]),
+      (swapT = 0),
+      (gearBusy = !1),
+      (gearT = 0),
+      (gearHit = !1),
+      (throwT = -1),
+      (slotPrevFire = !1),
+      (throwCounts = {
+        smoke: GEAR.throwable[0].count,
+        grenade: GEAR.throwable[1].count,
+      }),
+      (e.visible = !0),
+      (meleeRoot.visible = !1),
+      (throwRoot.visible = !1),
+      (specialRoot.visible = !1),
+      meleeRoot.position.set(0, 0, 0),
+      meleeRoot.rotation.set(0, 0, 0),
+      applyVariant(),
+      special.reset(),
+      projectiles.clear(),
+      (smokeClouds.length = 0));
+    syncLoadoutHud();
+  }
+  // 投掷：先抬臂蓄力，再前甩出手，投掷物在「手甩到最前」的瞬间才生成，
+  // 丢完收臂归位 —— 参考 CF 的投掷节奏，而不是按一下就凭空出现。
+  const THROW_DUR = 0.52;
+  function beginThrow() {
+    const g = GEAR.throwable[variant[2]];
+    if ((throwCounts[g.key] || 0) <= 0) {
+      context.hud &&
+        context.hud.warn &&
+        context.hud.warn("该投掷物已用尽 · 去弹药箱补给", 1.8);
+      return;
+    }
+    ((throwT = 0), (throwDone = !1), (swapT = 0), syncLoadoutHud());
+  }
+  function releaseThrow(we) {
+    const g = GEAR.throwable[variant[2]];
+    if ((throwCounts[g.key] || 0) <= 0) return;
+    throwCounts[g.key] -= 1;
+    const dir = new gi(0, 0, -1)
+        .applyQuaternion(context.camera.quaternion)
+        .normalize(),
+      org = (we.eye || context.camera.position).clone(),
+      start = org.clone().addScaledVector(dir, 0.42);
+    projectiles.spawn(g.key, start, dir, {
+      speed: GEAR.throwSpeed,
+      damage: g.key === "grenade" ? 95 : 0,
+      radius: 3.8,
+    });
+    context.events.emit("weapon:throw", { kind: g.key, pos: start, dir });
+    syncLoadoutHud();
+  }
+
+  function updateLoadout(dt, be, we) {
+    const blocked = !!(ce && ce.noFire);
+    // 数字键直选 / Q 循环 / 滚轮循环（1→2→3→4→1）/ R 换弹或换变体
+    if (be.pressed) {
+      (be.pressed("slot1") && setSlot(0),
+        be.pressed("slot2") && setSlot(1),
+        be.pressed("slot3") && setSlot(2),
+        be.pressed("slot4") && setSlot(3));
+      let steps = be.pressed("nextSlot") ? 1 : 0;
+      const w = be.wheelSteps || 0;
+      w && ((steps += Math.sign(w)), (be.wheelSteps = 0));
+      steps && setSlot(slot + steps);
+      be.pressed("reload") &&
+        (slot === 0 ? Fe() : slot === 3 ? cycleVariant() : cycleVariant());
+      // G：一键切到特殊武器槽，并在已解锁的榴弹炮 / 激光炮之间循环。
+      be.pressed("cycleSpecial") &&
+        (slot !== 3 && setSlot(3),
+          special.cycle(),
+          applyVariant(),
+          (swapT = 0.2),
+          syncLoadoutHud());
+    }
+    swapT > 0 && (swapT = Math.max(0, swapT - dt));
+    const attackEdge =
+      !blocked &&
+      ((!!be.fire && !slotPrevFire) || !!(be.pressed && be.pressed("melee")));
+    slotPrevFire = !!be.fire;
+    if (slot === 1) {
+      attackEdge &&
+        !gearBusy &&
+        swapT <= 0 &&
+        ((gearBusy = !0), (gearT = 0), (gearHit = !1));
+      if (gearBusy) {
+        gearT += dt;
+        const cfg = GEAR.melee[variant[1]] || GEAR.melee[0];
+        if (!gearHit && gearT >= cfg.hit) {
+          gearHit = !0;
+          const dir = new gi(0, 0, -1)
+              .applyQuaternion(context.camera.quaternion)
+              .normalize(),
+            org = we.eye || context.camera.position;
+          try {
+            context.combat.meleeAttack(org, dir, {
+              damage: cfg.damage,
+              range: cfg.range,
+              arc: cfg.arc,
+            });
+          } catch {}
+        }
+        const t = Math.min(1, gearT / cfg.dur),
+          s = Math.sin(t * Math.PI);
+        (meleeRoot.position.set(-0.06 * s, 0.03 * s, -0.12 * s),
+          meleeRoot.rotation.set(-0.55 * s, 0.35 * s, 0.5 * s));
+        gearT >= cfg.dur &&
+          ((gearBusy = !1),
+            meleeRoot.position.set(0, 0, 0),
+            meleeRoot.rotation.set(0, 0, 0));
+      }
+    } else if (slot === 2) {
+      attackEdge && swapT <= 0 && throwT < 0 && beginThrow();
+      if (throwT >= 0) {
+        throwT += dt;
+        const t = Math.min(1, throwT / THROW_DUR);
+        let py = 0,
+          pz = 0,
+          rx = 0;
+        if (t < 0.32) {
+          // 抬臂蓄力
+          const u = t / 0.32;
+          ((py = 0.1 * u), (pz = 0.07 * u), (rx = -0.8 * u));
+        } else if (t < 0.52) {
+          // 前甩出手
+          const u = (t - 0.32) / 0.2;
+          ((py = 0.1 - 0.26 * u), (pz = 0.07 - 0.33 * u), (rx = -0.8 + 1.25 * u));
+        } else {
+          // 收臂归位
+          const u = (t - 0.52) / 0.48;
+          ((py = -0.16 * (1 - u)), (pz = -0.26 * (1 - u)), (rx = 0.45 * (1 - u)));
+        }
+        (throwRoot.position.set(-0.02 * Math.sin(t * Math.PI), py, pz),
+          throwRoot.rotation.set(rx, 0, 0));
+        if (!throwDone && throwT >= THROW_DUR * 0.38) {
+          ((throwDone = !0), releaseThrow(we));
+        }
+        if (throwT >= THROW_DUR) {
+          ((throwT = -1),
+            throwRoot.position.set(0, 0, 0),
+            throwRoot.rotation.set(0, 0, 0));
+        }
+      } else {
+        const t = swapT / GEAR.switchTime;
+        ((throwRoot.position.y = -0.09 * t + 0.02 * (1 - t)),
+          (throwRoot.position.z = 0.04 * (1 - t)),
+          (throwRoot.rotation.x = 0.25 * t - 0.35 * (1 - t)));
+      }
+    } else if (slot === 3) {
+      // 特殊武器：仅在已解锁且有弹药时可开火；护甲是被动，不占开火。
+      if (attackEdge && swapT <= 0) {
+        const dir = new gi(0, 0, -1)
+            .applyQuaternion(context.camera.quaternion)
+            .normalize(),
+          org = (we.eye || context.camera.position).clone();
+        if (!special.fire(org, dir))
+          context.hud &&
+            context.hud.warn &&
+            context.hud.warn("特殊武器未解锁或弹药耗尽", 1.8);
+        else
+          ((specialRoot.position.z = 0.05),
+            (specialRoot.rotation.x = -0.06));
+      }
+      ((specialRoot.position.z *= Math.max(0, 1 - dt * 9)),
+        (specialRoot.rotation.x *= Math.max(0, 1 - dt * 9)),
+        applyVariant());
+    } else {
+      ((throwRoot.position.y = 0),
+        (throwRoot.position.z = 0),
+        (throwRoot.rotation.x = 0));
+    }
+    syncLoadoutHud();
+  }
+
   function Xe(Me) {
     const we = context.player,
       be = context.input;
@@ -679,17 +1175,22 @@ async function createWeapon(context) {
       return;
     }
     k.t += Me;
+    // 四槽装备（主武器 / 近战 / 投掷 / 特殊武器）的切槽、攻击与投掷物逻辑。
+    // 非主武器槽时禁用枪械开火、换弹与枪托近战，避免重复伤害与误射击。
+    updateLoadout(Me, be, we);
+    const primary = slot === 0;
     // 第三人称会隐藏第一人称枪模，但开火逻辑不该跟着一起关掉。
     const Oe =
         !!be.fire &&
+        primary &&
         (e.visible || (context.player && context.player.view === 1)) &&
         !ce.noFire,
       pt = Oe && !k.prevFire;
     ((k.prevFire = Oe), Oe || (k.dryDone = !1));
     const ut = !!we.sprinting && !Oe && !be.ads && !k.reload;
     ((k.sprintT = damp(k.sprintT, ut ? 1 : 0, 9, Me)),
-      be.pressed && be.pressed("reload") && Fe(),
-      be.pressed && be.pressed("melee") && MeleeStrike(),
+      primary && be.pressed && be.pressed("reload") && Fe(),
+      primary && be.pressed && be.pressed("melee") && MeleeStrike(),
       k.meleeT >= 0 && meleeUpdate(Me),
       k.autoReload >= 0 && ((k.autoReload -= Me), k.autoReload < 0 && Fe()));
     let nn = 0;

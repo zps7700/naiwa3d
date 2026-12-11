@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0b0d0f" />
     <meta
       name="description"
-      content="奶蛙突击 — 切断港口的三个上行链路，登上逃生船。"
+      content="奶蛙突击 — 10 分钟计分对抗：点亮灯塔解锁特殊武器，击杀得分，最高分获胜。"
     />
     <title>奶蛙突击</title>
     <link rel="icon" href="data:," />
@@ -34,24 +34,113 @@
       <canvas id="view" tabindex="0"></canvas>
       <div id="ui"></div>
       <div id="boot">
-        <div class="boot-kicker">港区行动 · 正在部署</div>
-        <div class="boot-mark">奶蛙突击</div>
-        <div class="boot-status">
-          <span class="boot-sub" id="boot-msg">正在启动终端</span>
-          <strong id="boot-percent">0%</strong>
+        <!-- 背景：全部由 CSS 渐变 / 透视变换 / 关键帧生成，零位图、零外部资源 -->
+        <div class="bx-bg" aria-hidden="true">
+          <div class="bx-glow"></div>
+          <div class="bx-glow bx-glow-2"></div>
+          <div class="bx-grid"></div>
+          <div class="bx-horizon"></div>
+          <div class="bx-sweep"></div>
+          <div class="bx-scan"></div>
+          <div class="bx-noise"></div>
+          <div class="bx-streaks"><i></i><i></i><i></i><i></i></div>
+          <div class="bx-vignette"></div>
         </div>
-        <div
-          class="boot-bar"
-          id="boot-bar"
-          role="progressbar"
-          aria-label="游戏加载进度"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow="0"
-        >
-          <i id="boot-fill"></i>
+
+        <!-- 边框战术 HUD -->
+        <div class="bx-frame" aria-hidden="true">
+          <span class="bx-corner bx-tl"></span>
+          <span class="bx-corner bx-tr"></span>
+          <span class="bx-corner bx-bl"></span>
+          <span class="bx-corner bx-br"></span>
+          <div class="bx-topbar">
+            <span><i class="bx-dot"></i> MILKFROG TACTICAL NETWORK <em>/ SECURE UPLINK</em></span>
+            <span class="bx-right">BUILD 2026.12 · CF RULESET · <b id="bx-clock">00:00.0</b></span>
+          </div>
+          <div class="bx-bottombar">
+            <span><i></i> 10:00 TIMED ASSAULT</span>
+            <span><i></i> 3 BEACONS</span>
+            <span><i></i> 4 LOADOUT SLOTS</span>
+            <span class="bx-right">ENCRYPTED CHANNEL · 256-BIT</span>
+          </div>
+          <div class="bx-ruler bx-ruler-l"></div>
+          <div class="bx-ruler bx-ruler-r"></div>
         </div>
-        <div class="boot-tip">正在下载角色模型与场景数据</div>
+
+        <div class="bx-stage">
+          <div class="bx-emblem" aria-hidden="true">
+            <svg class="bx-emblem-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bxGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffe3ae" />
+                  <stop offset="0.48" stop-color="#ffae52" />
+                  <stop offset="1" stop-color="#9a6320" />
+                </linearGradient>
+              </defs>
+              <g class="bx-ring-outer">
+                <polygon points="130,12 232,71 232,189 130,248 28,189 28,71"
+                  fill="none" stroke="url(#bxGold)" stroke-width="2" stroke-dasharray="12 15" />
+              </g>
+              <g class="bx-ring-mid">
+                <circle cx="130" cy="130" r="96" fill="none" stroke="#ffb45c" stroke-width="1" opacity="0.32" />
+                <circle cx="130" cy="130" r="82" fill="none" stroke="#ffb45c" stroke-width="1.4"
+                  stroke-dasharray="3 10" opacity="0.7" />
+              </g>
+              <g class="bx-cross" stroke="#ffc97a" stroke-width="1.2" opacity="0.5">
+                <path d="M130 14v30M130 216v30M14 130h30M216 130h30" />
+                <path d="M130 108v44M108 130h44" opacity="0.85" />
+              </g>
+              <g class="bx-ticks" stroke="#ffb45c" stroke-width="2" opacity="0.6">
+                <path d="M130 22v12M130 226v12M22 130h12M226 130h12" />
+              </g>
+            </svg>
+            <!-- 游戏内奶蛙上半身：实时 3D 半身像，与游戏共用同一份 GLB 模板 -->
+            <canvas class="bx-bust" id="bx-bust" aria-label="奶蛙角色半身像"></canvas>
+            <div class="bx-bust-base"></div>
+            <div class="bx-emblem-tag">UNIT <b>07</b> / MILKFROG</div>
+          </div>
+
+          <div class="bx-main">
+            <div class="bx-kicker"><i></i> 港区行动 · OPERATION MILKFROG <i></i></div>
+            <h1 class="bx-title"><span>奶蛙</span><span>突击</span></h1>
+            <div class="bx-subline">10-MINUTE SCORED ASSAULT <b>·</b> 10 分钟计分对抗</div>
+            <div class="bx-rules">
+              <div class="bx-rule"><b>01</b><div><span>点亮灯塔</span><small>解锁榴弹炮 / 激光炮 / 抗伤护甲</small></div></div>
+              <div class="bx-rule"><b>02</b><div><span>四槽装备</span><small>1/2/3/4 直选 · Q / 滚轮循环</small></div></div>
+              <div class="bx-rule"><b>03</b><div><span>计分决胜</span><small>击杀 +100 · 被击杀 −60</small></div></div>
+            </div>
+
+            <div class="bx-load">
+              <div class="bx-load-head">
+                <span class="bx-phase" id="bx-phase">INITIALIZING</span>
+                <span class="boot-sub" id="boot-msg">正在启动终端</span>
+                <strong id="boot-percent">0%</strong>
+              </div>
+              <div
+                class="boot-bar"
+                id="boot-bar"
+                role="progressbar"
+                aria-label="游戏加载进度"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <i id="boot-fill"></i>
+                <div class="bx-segments"></div>
+                <div class="bx-barshine"></div>
+              </div>
+              <div class="bx-log" id="bx-log"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bx-side" aria-hidden="true">
+          <div class="bx-radar"><span></span><span></span><span></span><i></i></div>
+          <div class="bx-side-label">DEPLOYMENT<br />TELEMETRY</div>
+          <div class="bx-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="boot-tip">正在下载角色模型与场景数据 · 请勿关闭页面</div>
       </div>
     </div>
     <script type="module" src="./src/game.js"></script>

@@ -1,7 +1,10 @@
 // Mission progression, relay objectives, waves, extraction and game states.
+// CF 风格规则：10 分钟限时；点亮灯塔不结束游戏，而是发放特殊武器；
+// 时间到 / 阵亡 / 主动退出统一统计总得分并进入结算画面。
 import { Vector3 } from "../vendor/three-r180.js";
 import { clamp, damp, saturate, smoothstep } from "../core/math.js";
 import { createMenus } from "../ui/menus.js";
+import { MATCH_SECONDS, fmtClock } from "./match-rules.js";
 
 const GAME_FLOW = {
   introSeconds: 3.5,
@@ -50,15 +53,15 @@ const jC = [
 
 const _l = {
   intro:
-    "突击手，这里是指挥。港务长控制着泊位。切断它的三个上行链路——堆场、工棚、码头。",
-  contact: "它发现你了。飞鸥升空，猎犬出动。把它们全部干掉。",
+    "突击手，10 分钟限时作战。点亮灯塔不会结束战斗，而是解锁榴弹炮、激光炮、抗伤护甲。击杀与点亮都计分。",
+  contact: "露露和敌机已出动。它们无法点亮灯塔，只有你能。把它们全部干掉。",
   cut: [
-    "一盏灯阵亮了。河雾里的机械被惊动，正在逼近。",
-    "两个已切断。它把剩下的全部家当都砸向你了。",
+    "灯塔点亮，特殊武器已解锁。河雾里的机械被惊动，正在逼近。",
+    "第二件特殊武器到手。它把剩下的全部家当都砸向你了。",
   ],
-  all: "三个全部切断。逃生船在南端码头梯口待命。快跑。",
-  low: "你受了重伤。躲到钢板后面喘口气。",
-  done: "突击手已登船。盐线已静默。干得漂亮。",
+  all: "三座灯塔全部点亮，全部特殊武器已解锁。继续作战，把分数刷到最高。",
+  low: "你受了重伤。躲到钢板后面喘口气，或去找弹药箱。",
+  done: "时间到。突击手，来看看这局的战果。",
 };
 
 function createGameFlow(context) {
@@ -106,6 +109,12 @@ function createGameFlow(context) {
           U({
             quick: !0,
           }));
+      },
+      // 主动退出：统计总得分并进入结算画面（CF 风格）。
+      finish() {
+        ((r.setGameplay && r.setGameplay(!1)),
+          r.exitLock(),
+          showResult("quit"));
       },
     });
   l.applySettings();
@@ -250,6 +259,9 @@ function createGameFlow(context) {
       a(context.fx, "clear"),
       a(context.combat, "reset"),
       a(context.weapon, "reset"),
+      a(context.ammoCrates, "reset"),
+      context.projectiles && context.projectiles.clear(),
+      context.match && context.match.reset("solo"),
       (c.time = 0),
       (c.cut = 0),
       (c.allCut = !1),
@@ -307,16 +319,7 @@ function createGameFlow(context) {
         pos: V.o.pos,
         kind: "relay",
       }));
-    (c.allCut &&
-      s.extraction &&
-      P.push({
-        id: "extract",
-        short: "EX",
-        label: "Boat",
-        pos: s.extraction.pos,
-        kind: "extract",
-      }),
-      o.setMarkers(P));
+    o.setMarkers(P);
   }
   function U({ skipIntro: P = !1, quick: V = !1, keepRetries: Y = !1 } = {}) {
     if (
@@ -347,17 +350,24 @@ function createGameFlow(context) {
       o.show(!0),
       r.setGameplay && r.setGameplay(!0),
       o.setObjective(D()),
+      context.match && context.match.start("solo"),
+      o.message("10 分钟限时 · 点亮灯塔解锁特殊武器 · 击杀与点亮均计分", 4.5),
       M("playing"),
       C(!0));
   }
   function D() {
-    if (c.allCut) return "前往逃生船";
-    const P = c.relays.length - c.cut;
-    return c.cut === 0
-      ? "点亮三座失落灯阵"
-      : P === 1
-        ? "点亮最后一座灯阵"
-        : `点亮剩余 ${P} 座灯阵`;
+    const st = context.match && context.match.state,
+      left = st ? st.clock : fmtClock(MATCH_SECONDS),
+      score = st ? st.score : 0;
+    const lit = c.cut;
+    return lit >= c.relays.length
+      ? `全部特殊武器已解锁 · ${score} 分 · ${left}`
+      : `点亮灯塔解锁特殊武器 (${lit}/${c.relays.length}) · ${score} 分 · ${left}`;
+  }
+  function updateClockHud() {
+    const st = context.match && context.match.state;
+    if (!st) return;
+    o.setTimer && o.setTimer(st.clock, st.timeLeft <= 30);
   }
   function C(P) {
     const V = r.describeMode ? r.describeMode() : "";
@@ -640,28 +650,28 @@ function createGameFlow(context) {
                 t: 0,
               }))));
     V && !V.cut
-      ? o.setPrompt && o.setPrompt("Cut relay " + V.short, saturate(V.t))
+      ? o.setPrompt && o.setPrompt("点亮灯塔 " + V.short, saturate(V.t))
       : o.setPrompt && o.setPrompt(null);
+    // 逃生船不再是结束条件：靠近只给一句氛围提示，比赛继续到 10 分钟。
     const Y = s.extraction;
     if (Y && Y.pos) {
       const L = Math.hypot(Y.pos.x - n.pos.x, Y.pos.z - n.pos.z),
         Z = L < (Y.radius || 2.5) && Math.abs(Y.pos.y - n.pos.y) < 3.5;
-      (Z && c.allCut && n.alive
-        ? ee()
-        : Z &&
-          !c.allCut &&
-          c.extractHint <= 0 &&
-          ((c.extractHint = 8),
-          o.message(
-            "Relays still live \u2014 the boat will not wait under fire",
-            3.5,
-          )),
+      (Z &&
+        c.extractHint <= 0 &&
+        ((c.extractHint = 12),
+        o.message("码头只是补给点 · 时间结束才结算总得分", 3.2)),
         (c.extractHint = Math.max(0, c.extractHint - P)));
     }
   }
   function me(P) {
-    ((P.cut = !0), (P.cutting = !1), (P.t = 1), c.cut++, O(P.o, "cut"));
-    const V = c.relays.length;
+    ((P.cut = !0),
+      (P.cutting = !1),
+      (P.t = 1),
+      c.cut++,
+      O(P.o, "cut"));
+    const V = c.relays.length,
+      idx = c.cut - 1;
     (context.events.emit("objective:done", {
       id: P.id,
       index: c.cut,
@@ -670,61 +680,105 @@ function createGameFlow(context) {
       o.setRelays && o.setRelays(c.cut, V),
       o.setPrompt && o.setPrompt(null),
       n.addShake(0.18),
-      F(c.cut - 1),
-      c.cut >= V
-        ? ((c.allCut = !0),
-          (c.pursuitLeft = GAME_FLOW.pursuitExtra),
-          (c.pursuitT = 12),
-          context.events.emit("objective:all", {}),
-          o.radio && o.radio(_l.all, 4.5))
-        : o.radio &&
-          o.radio(_l.cut[Math.min(c.cut - 1, _l.cut.length - 1)], 3.6),
-      o.setObjective(D()),
-      q());
+      F(c.cut - 1));
+    // 点亮灯塔不再结束游戏：按塔序号发放特殊武器，并计入总分。
+    const reward =
+      context.match && context.match.lightTower(idx, "local", "我");
+    if (reward) {
+      context.match.grantReward(reward.key, "local");
+      o.radio &&
+        o.radio(`灯塔 ${idx + 1} 点亮 · 获得【${reward.name}】 ${reward.desc}`, 4.2);
+      o.warn && o.warn(`★ 获得 ${reward.name}`, 2.6);
+      context.events.emit("match:reward-hud", { reward, tower: idx });
+    }
+    if (c.cut >= V) {
+      // 全部点亮后继续作战：不再触发逃生船 / 不再结束比赛，
+      // 但开启追击增强，让后半场有更多敌人可以刷分。
+      ((c.allCut = !0),
+        (c.pursuitLeft = GAME_FLOW.pursuitExtra),
+        (c.pursuitT = 12),
+        context.events.emit("objective:all", {}),
+        o.radio && o.radio(_l.all, 4.5));
+    } else
+      o.radio &&
+        o.radio(_l.cut[Math.min(c.cut - 1, _l.cut.length - 1)], 3.6);
+    (o.setObjective(D()), q());
   }
   context.events.on("player:dead", () => {
-    (_.state !== "playing" && _.state !== "paused") ||
-      (r.setGameplay && r.setGameplay(!1),
-      r.exitLock(),
-      o.setPrompt && o.setPrompt(null),
-      o.show(!1),
-      o.clearRadio && o.clearRadio(),
-      l.setDead({
-        time: c.time,
-        relays: c.cut,
-        total: c.relays.length,
-      }),
-      M("dead"));
+    if (_.state !== "playing" && _.state !== "paused") return;
+    context.match && context.match.noteDeath && context.match.noteDeath();
+    showResult("dead");
   });
-  function ee() {
+  // 统一结算：时间到 / 阵亡 / 主动退出都统计总得分并进入 CF 风格结算画面。
+  function showResult(reason) {
+    if (_.state === "complete" || _.state === "result") return;
+    // 联机时 flow 已被 mp controller 接管（state = "mp"），这里不抢结算。
+    if (_.state !== "playing" && _.state !== "paused") return;
     ((n.invulnerable = !0),
       (n.enabled = !1),
       r.setGameplay && r.setGameplay(!1),
       r.exitLock(),
       o.setPrompt && o.setPrompt(null),
       o.show(!1),
-      context.events.emit("extraction:reached", {}),
       o.clearRadio && o.clearRadio(),
-      o.radio && o.radio(_l.done, 2.2));
-    const P = (context.combat && context.combat.stats) || {
+      a(context.audio, "setIntensity", 0.15));
+    const st = (context.match && context.match.finish(reason)) || {
+        score: 0,
+        kills: 0,
+        deaths: 0,
+        accuracy: null,
+        elapsed: c.time,
+        clock: fmtClock(MATCH_SECONDS - c.time),
+        litCount: c.cut,
+        rewards: [],
+        towers: [],
+        headshots: 0,
+        grade: { rank: "D", label: "新兵" },
+      },
+      stats = (context.combat && context.combat.stats) || {
         shots: 0,
         hits: 0,
         kills: 0,
-      },
-      V = P.shots > 0 ? clamp(P.hits / P.shots, 0, 1) : null,
-      Y =
-        (c.time < 270 ? 2 : c.time < 400 ? 1 : 0) +
-        (V >= 0.5 ? 2 : V >= 0.3 ? 1 : 0) +
-        (c.retries === 0 ? 1 : 0),
-      L = ["Messy", "Loud", "Steady", "Clean", "Sharp", "Surgical"][Y];
-    (l.setDebrief({
-      time: c.time,
-      accuracy: V,
-      kills: P.kills || 0,
-      retries: c.retries,
-      rating: L,
-    }),
-      M("complete"));
+      };
+    const kills = st.kills || stats.kills || 0,
+      accuracy =
+        st.accuracy != null
+          ? st.accuracy
+          : stats.shots > 0
+            ? stats.hits / stats.shots
+            : null;
+    context.events.emit("extraction:reached", {});
+    M("result");
+    context.cfHud && context.cfHud.show && context.cfHud.show(!1);
+    if (context.result && context.result.show)
+      context.result.show({
+        mode: "solo",
+        reason,
+        score: st.score,
+        kills,
+        deaths: st.deaths,
+        accuracy,
+        time: st.elapsed,
+        towers: st.litCount != null ? st.litCount : c.cut,
+        headshots: st.headshots || 0,
+        rewards: (st.rewards || []).map((rw) => rw.name),
+        grade: st.grade,
+        players: [
+          { name: "我", score: st.score, kills, deaths: st.deaths, self: !0 },
+        ],
+        actions: {
+          primary: { label: "再来一局", fn: () => U({ quick: !0 }) },
+          secondary: {
+            label: "返回主菜单",
+            fn: () => {
+              (l.show("title"), M("title"), o.show(!1));
+            },
+          },
+        },
+      });
+  }
+  function ee() {
+    showResult("time");
   }
   function B(P) {
     switch (((u += P), _.state)) {
@@ -749,13 +803,19 @@ function createGameFlow(context) {
           r.pressed("pause"))
         )
           return (G(), !1);
+        // 10 分钟限时：时间到自动进入结算（不再靠逃生船）。
+        if (context.match) {
+          context.match.update(P);
+          updateClockHud();
+          if (context.match.over) return (showResult("time"), !0);
+        }
         if (c.onboardT >= 0) {
           c.onboardT += P;
           c.onboardT > 1.2 &&
             ((c.onboardT = -1),
             o.onboard(
-              "前往<em>檐下的灯阵</em>，靠近后按住 <b>E</b> 点亮灯阵<br>左键射击 · 右键瞄准 · <b>Shift</b> 冲刺 · <b>T</b> 切视角",
-              12,
+              "靠近灯塔长按 <b>E</b> 点亮解锁特殊武器<br><b>1</b> 主武器 · <b>2</b> 近战 · <b>3</b> 投掷 · <b>4</b> 特殊 · <b>Q</b>/滚轮 循环 · <b>R</b> 换弹/切变体<br>金色光柱是<b>弹药箱</b>，长按 E 补给 · <b>Shift</b> 冲刺 · <b>T</b> 切视角",
+              13,
             ));
         }
         if ((ue(P), _.state !== "playing")) return !0;
@@ -806,13 +866,12 @@ function createGameFlow(context) {
           !0
         );
       case "complete":
+      case "result":
         return (
           (e.fade = damp(e.fade || 0, 0.72, 0.9, P)),
           (e.saturation = damp(e.saturation ?? 1, t * 0.7, 1, P)),
-          u > 3.3 &&
-            l.screen !== "complete" &&
-            (l.show("complete"), a(context.audio, "setIntensity", 0.15)),
-          !0
+          u > 0.85 && a(context.audio, "setIntensity", 0.15),
+          !1
         );
     }
     return !1;

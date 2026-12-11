@@ -29,8 +29,12 @@ import { preloadMilkFrog } from "../characters/milk-frog.js";
 import { preloadLulu } from "../enemies/models.js";
 import { createScore } from "../game/score.js";
 import { createHUD } from "../ui/hud.js";
+import { createCFHud } from "../ui/cf-hud.js";
+import { createResultScreen } from "../ui/result-screen.js";
 import { createGameFlow } from "../game/flow.js";
 import { createMultiplayer } from "../net/mp.js";
+import { createAmmoCrates } from "../world/ammo-crates.js";
+import { createMatchState } from "../game/match-state.js";
 import { SHOWCASE_MODULES } from "./showcases.js";
 import { showFatalError } from "./diagnostics.js";
 import { bootElement, setBootProgress } from "./boot-screen.js";
@@ -215,13 +219,33 @@ async function startGame() {
       (context.combat = createCombat(context)),
       await setBootProgress("检查步枪", 0.74),
       await initializeSystem("weapon", "weapon", () => createWeapon(context)),
+      // 比赛状态、弹药箱依赖 weapon/special 已就绪。
+      (context.match = createMatchState(context)),
+      (context.ammoCrates = createAmmoCrates(context)),
       await setBootProgress("唤醒港务长", 0.82),
       await initializeSystem("enemies", "enemies", () =>
         createEnemies(context),
       ),
       await initializeSystem("hud", "hud", () => createHUD(context)),
-      (context.game = createGameFlow(context)),
-      (context.mp = createMultiplayer(context)));
+      (context.game = createGameFlow(context)));
+    // CF 风格战术覆盖层：右上角装备栏 / 倒计时 / 规则速查 / 弹药箱提示。
+    try {
+      context.cfHud = createCFHud(context);
+      // 弹药箱与流程通过 context.hud.setSupply / setTimer 调用，做一层桥接。
+      context.hud.setSupply = context.cfHud.setSupply.bind(context.cfHud);
+      context.hud.setSupplyProgress =
+        context.cfHud.setSupplyProgress.bind(context.cfHud);
+      context.hud.setTimer = context.cfHud.setTimer.bind(context.cfHud);
+    } catch (h) {
+      console.error("[boot] cfHud failed: " + ((h && h.stack) || h));
+      context.hud.setSupply = context.hud.setSupply || (() => {});
+      context.hud.setSupplyProgress =
+        context.hud.setSupplyProgress || (() => {});
+      context.hud.setTimer = context.hud.setTimer || (() => {});
+    }
+    // 统一 CF 风格结算画面（单机 / 联机共用）。
+    context.result = createResultScreen(context);
+    context.mp = createMultiplayer(context);
     try {
       context.allies = createAllies(context);
     } catch (h) {
@@ -373,7 +397,13 @@ async function startGame() {
           // 其它一切照常。用于判断"站到某处就卡死"是否由 AI 触发。
           (params.noai ? 0 : updateSystem("enemies", p)),
           (params.noai ? 0 : updateSystem("allies", p)),
-          updateSystem("score", p));
+          updateSystem("score", p),
+          // 装备 / 比赛系统：与游戏状态解耦，联机托管时同样每帧推进。
+          // 注意：match.update 由 flow（单机）/ mpUpdate（联机）各自驱动一次，
+          // 这里不再调用，避免 10 分钟倒计时双倍递减。
+          updateSystem("projectiles", p),
+          updateSystem("special", p),
+          updateSystem("ammoCrates", p));
       if (
         context.weapon &&
         context.weapon.setWetness &&
@@ -419,6 +449,8 @@ async function startGame() {
           ((updateSystem.err.render = 1),
           console.error("[loop] render.frame threw: " + ((v && v.stack) || v)));
       }
+      // 战术覆盖层每帧读取比赛 / 装备状态（自身内部做差分，开销极小）。
+      context.cfHud && context.cfHud.update(p);
       (context.input.endFrame && context.input.endFrame(),
         window.__frames++,
         window.__frames === 2 && (window.__ready = !0));

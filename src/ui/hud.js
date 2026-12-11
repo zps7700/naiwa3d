@@ -52,7 +52,7 @@ function createHUD(context) {
   let c = createElement(
       "div",
       "h-obj",
-      '<div class="h-k">目标</div><div class="h-obj-t"></div><div class="h-relays"><span>灯阵</span><i></i><i></i><i></i><b>0/3</b></div>',
+      '<div class="h-k">目标</div><div class="h-obj-t"></div><div class="h-relays"><span>灯塔</span><i></i><i></i><i></i><b>0/3</b></div>',
     ),
     u = c.querySelector(".h-obj-t"),
     h = c.querySelector(".h-relays"),

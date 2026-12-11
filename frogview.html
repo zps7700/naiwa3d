@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
   <body style="margin: 0; background: #2b3138; overflow: hidden">
     <script>
       window.__errs = [];
@@ -7,35 +7,92 @@
       addEventListener("unhandledrejection", (e) => window.__errs.push(String((e.reason && e.reason.stack) || e.reason)));
     </script>
     <script type="module">
+      // 奶蛙模型巡检页：?az=角度&el=仰角&dist=距离&ty=注视高度&fov=&gear=primary|knife|axe|smoke|grenade|gl|laser
+      // 只加载一只奶蛙 + 影棚三点光 + 地面参考，用来 360° 检查模型/四肢/持械。
       import * as THREE from "/src/vendor/three-r180.js";
       import { buildMilkFrog } from "/src/characters/milk-frog.js";
 
+      const q = new URLSearchParams(location.search);
+      const num = (k, d) => (q.has(k) ? +q.get(k) : d);
+
       const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(innerWidth, innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
       document.body.appendChild(renderer.domElement);
+
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x2b3138);
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 2.4));
-      const d = new THREE.DirectionalLight(0xffffff, 2.6);
-      d.position.set(2, 4, 5);
-      scene.add(d);
+      scene.add(new THREE.HemisphereLight(0xdfefff, 0x3a2a12, 1.7));
+      const key = new THREE.DirectionalLight(0xfff1d6, 2.8);
+      key.position.set(2.4, 4.2, 3.4);
+      const rim = new THREE.DirectionalLight(0x67e8ff, 1.8);
+      rim.position.set(-3, 2.2, -2.4);
+      scene.add(key, rim);
+
+      // 地面参考：棋盘格 + 一圈刻度，用来看脚是否贴地、比例是否合理。
+      const grid = new THREE.GridHelper(6, 24, 0x5f7386, 0x3d4a56);
+      grid.position.y = 0.001;
+      scene.add(grid);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.42, 0.44, 48),
+        new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.5 }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.002;
+      scene.add(ring);
 
       const frog = buildMilkFrog();
       window.__frog = frog;
       scene.add(frog.group);
 
-      const az = (+(new URLSearchParams(location.search).get("az") || 0) * Math.PI) / 180;
-      const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.01, 50);
-      cam.position.set(Math.sin(az) * 3.2, 1.15, Math.cos(az) * 3.2);
-      cam.lookAt(0, 0.9, 0);
+      const az = (num("az", 180) * Math.PI) / 180;
+      const el = (num("el", 6) * Math.PI) / 180;
+      const dist = num("dist", 3.1);
+      const ty = num("ty", 0.92);
+      const cam = new THREE.PerspectiveCamera(num("fov", 30), innerWidth / innerHeight, 0.01, 50);
+      cam.position.set(
+        Math.sin(az) * Math.cos(el) * dist,
+        ty + Math.sin(el) * dist,
+        Math.cos(az) * Math.cos(el) * dist,
+      );
+      cam.lookAt(0, ty, 0);
       renderer.setAnimationLoop(() => renderer.render(scene, cam));
 
-      setTimeout(() => {
-        const box = new THREE.Box3().setFromObject(frog.group);
-        window.__info = { min: box.min.toArray(), max: box.max.toArray() };
-        window.__ready = true;
-        console.log(JSON.stringify(window.__info));
-      }, 3000);
+      const GEAR = {
+        primary: () => frog.setGear(0, 0, null),
+        knife: () => frog.setGear(1, 0, null),
+        axe: () => frog.setGear(1, 1, null),
+        smoke: () => frog.setGear(2, 0, null),
+        grenade: () => frog.setGear(2, 1, null),
+        gl: () => frog.setGear(3, 0, "grenade"),
+        laser: () => frog.setGear(3, 0, "laser"),
+      };
+
+      const started = performance.now();
+      (function wait() {
+        if (frog.setGear) {
+          const g = GEAR[q.get("gear")];
+          g ? g() : frog.setGear(0, 0, null);
+          // 持械微调参数：只用于巡检页调挂点，不改游戏内代码。
+          frog.gun.position.x += num("gx", 0);
+          frog.gun.position.y += num("gy", 0);
+          frog.gun.position.z += num("gz", 0);
+          if (q.has("gyaw"))
+            frog.gun.children.forEach((c) => (c.rotation.y = +q.get("gyaw")));
+          if (q.has("gpitch"))
+            frog.gun.children.forEach((c) => (c.rotation.x = +q.get("gpitch")));
+          const box = new THREE.Box3().setFromObject(frog.group);
+          window.__info = { min: box.min.toArray(), max: box.max.toArray() };
+          window.__ready = true;
+          console.log(JSON.stringify(window.__info));
+          return;
+        }
+        if (performance.now() - started > 20000) return;
+        requestAnimationFrame(wait);
+      })();
     </script>
   </body>
 </html>

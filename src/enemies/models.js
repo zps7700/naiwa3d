@@ -830,10 +830,24 @@ function loadLuluTemplate(attempt = 0) {
           -box.min.y * s,
           -center.z * s,
         );
+        const bones = [],
+          clips = (gltf.animations || []).map((a) => a.name);
+        let skinned = !1;
         root.traverse((o) => {
+          if (o.isBone) bones.push(o.name);
+          if (o.isSkinnedMesh) skinned = !0;
           if (!o.isMesh) return;
           ((o.castShadow = !0), (o.receiveShadow = !1), (o.frustumCulled = !1));
         });
+        root.userData.skinned = skinned;
+        root.userData.bones = bones;
+        root.userData.animations = clips;
+        console.log(
+          `[lulu] rig: ${skinned ? "skinned" : "rigid"} · bones ${bones.length}` +
+            (bones.length ? ` (${bones.slice(0, 12).join(", ")})` : "") +
+            ` · clips ${clips.length}` +
+            (clips.length ? ` (${clips.join(", ")})` : ""),
+        );
         luluTemplate = new Group();
         (luluTemplate.name = "lulu"), luluTemplate.add(root);
         return luluTemplate;

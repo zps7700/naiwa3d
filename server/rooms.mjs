@@ -124,6 +124,23 @@ export function attachRoomServer(wss, opts = {}) {
       counts: towerCounts(room),
       standings,
     });
+    // 落盘：由上层注入的 onFinish（见 mp-server.mjs）写入对局与战绩存储。
+    try {
+      if (typeof opts.onFinish === "function")
+        opts.onFinish({
+          room: room.code,
+          winner: winnerId == null ? "" : String(winnerId),
+          winnerName: winner ? winner.name : "",
+          reason: reason || "time",
+          scores: { ...room.points },
+          kills: { ...room.kills },
+          deaths: { ...room.deaths },
+          names: namesMap(room),
+          at: Date.now(),
+        });
+    } catch (err) {
+      console.warn("[mp] persist match failed:", err && err.message);
+    }
   }
 
   // 按得分排名；分数相同 → 击杀多 → 死亡少。

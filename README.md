@@ -1,7 +1,7 @@
 # 奶蛙突击 · 月渡雨巷
 
 雨巷江南水乡的第一人称 / 第三人称射击小游戏：点亮三座失落灯阵，打开月渡码头的闸门，撤上逃生船。
-Three.js + Vite，纯前端，无后端依赖。
+Three.js + Vite，单机模式纯前端离线可玩；联机模式附带零依赖的 Node 房间服务器。
 
 - **在线试玩（GitHub Pages）**：https://zps7700.github.io/naiwa3d/
 - **在线试玩（VibeHub）**：https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc
@@ -24,9 +24,18 @@ npm install
 npm run dev        # 开发
 npm run build      # 产物在 dist/
 npm run preview    # 预览产物
-npm test           # 屋顶几何 / 材质解析 / 碰撞体检
+npm test           # 屋顶几何 / 材质解析 / 碰撞体检 / 存储层
 npx eslint .       # 代码规范
+npm run mp         # 联机房间服务器（WebSocket + 数据接口，端口 8765）
 ```
+
+## 联机与数据
+
+`npm run mp` 启动房间服务器，默认 `PORT=8765`：
+
+- **联机对战**：WebSocket 协议，客户端发 `{t:"host"}` 建房拿到房间码，其他玩家发 `{t:"join",code}` 加入；服务器广播房间状态、命中、灯塔占领与结算，逻辑在 `server/rooms.mjs`。
+- **数据存储**：每局结束由 `server/store.mjs` 落到 `data/matches.json`（最多保留 500 场）与 `data/players.json`（累计分、击杀、死亡、场次、胜场），写入用临时文件重命名保证原子性。`data/` 不进版本库。
+- **HTTP 接口**：`GET /api/health`、`/api/stats`、`/api/leaderboard?limit=10`、`/api/matches?limit=10`，均为 CORS 开放的只读 JSON。
 
 ## 目录
 

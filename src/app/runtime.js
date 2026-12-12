@@ -110,7 +110,9 @@ async function startGame() {
     (context.daycycle = createDayCycle(context)),
     (context.doorControls = createDoorControls(context)),
   (context.rain = createRain(context)),
-    (context.lanternPool = createLanternPool(context)),
+    (context.lanternPool = createLanternPool(context, {
+      count: (context.quality && context.quality.lights) || 6,
+    })),
     (context.perfHud = createPerfHud(context)),
     await setBootProgress("调配涂料、锈迹与雨水", 0.12),
     await initializeSystem("mats", "materials", () => createMaterials(context)),

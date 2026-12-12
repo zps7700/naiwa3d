@@ -53,6 +53,7 @@ const QUALITY_PRESETS = {
     scale: 0.6,
     msaa: 0,
     shadow: 1024,
+    lights: 3,
     tex: 256,
     volSteps: 6,
     ao: !1,
@@ -63,11 +64,13 @@ const QUALITY_PRESETS = {
   },
   low: {
     name: "low",
+    lights: 4,
     // 0.7 → 0.75：锯齿和远景糊主要来自这里，抬一点仍比 medium 省 30% 像素
     scale: 0.75,
     // 0 → 2：4× 太贵，2× 就能把屋檐、栏杆的阶梯边压掉，这是"和几猫看感差距"里最扎眼的一项
     msaa: 2,
-    shadow: 2048,
+    // 1024 足够覆盖 40 米街区，2048 在集显上只是白烧填充率
+    shadow: 1024,
     tex: 512,
     volSteps: 12,
     // 接触阴影：墙根、柱脚、台阶根现在没有暗部，整片建筑像贴在地面上
@@ -80,6 +83,7 @@ const QUALITY_PRESETS = {
   medium: {
     name: "medium",
     scale: 0.85,
+    lights: 5,
     msaa: 2,
     shadow: 2048,
     tex: 1024,
@@ -93,6 +97,7 @@ const QUALITY_PRESETS = {
   high: {
     name: "high",
     scale: 1,
+    lights: 6,
     msaa: 4,
     shadow: 4096,
     tex: 1024,
@@ -106,6 +111,7 @@ const QUALITY_PRESETS = {
   ultra: {
     name: "ultra",
     scale: 1,
+    lights: 8,
     msaa: 4,
     shadow: 4096,
     tex: 2048,

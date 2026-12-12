@@ -19,7 +19,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules/three")) return "three";
+          // three 是本地 vendor 副本（不在 node_modules），单拆出来做长期缓存；
+          // 业务代码独立成 chunk，首屏可与引擎并行下载。
+          if (id.includes("vendor/three")) return "three";
+          if (id.includes("node_modules")) return "vendor";
           return undefined;
         },
       },

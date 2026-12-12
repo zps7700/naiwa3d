@@ -20,13 +20,9 @@
       as="fetch"
       crossorigin
     />
-    <link
-      rel="preload"
-      href="./fps-assets/lulu-DXl1s7o7.glb"
-      as="fetch"
-      crossorigin
-    />
-    <script type="module" crossorigin src="./fps-assets/index-BWylHC6G.js"></script>
+    <!-- 噜噜是敌人模型，进对局才需要，不占首屏带宽；由 enemies 模块按需加载。 -->
+    <script type="module" crossorigin src="./fps-assets/index-eZCeoUT8.js"></script>
+    <link rel="modulepreload" crossorigin href="./fps-assets/three-Cw-wy4e-.js">
     <link rel="stylesheet" crossorigin href="./fps-assets/index-DqxewkVK.css">
   </head>
   <body>
@@ -142,7 +138,7 @@
 
         <div class="boot-tip">正在下载角色模型与场景数据 · 请勿关闭页面</div>
       </div>
-    </div>
+    </div>
   <script>
   // 卡死取证器：只有带 ?trace=1 时才挂上去，不参与正常游玩。
   // 关键设计：帧计数走 rAF，文字刷新走 setInterval —— 两条独立的时间线。

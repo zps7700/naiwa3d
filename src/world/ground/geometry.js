@@ -230,7 +230,9 @@ function Cb(i) {
   };
 }
 
-function N1(i, e, { repeat: t = !0, aniso: n = 1 } = {}) {
+// aniso 默认 8：程序化纹理在湿地面、墙裙的斜视角下，1x 会糊成一片。
+// three 内部会按 getMaxAnisotropy() 自行 clamp，低端 GPU 不会因此报错。
+function N1(i, e, { repeat: t = !0, aniso: n = 8 } = {}) {
   const s = new DataTexture(i, e, e, RGBAFormat, UnsignedByteType);
   return (
     (s.wrapS = s.wrapT = t ? RepeatWrapping : ClampToEdgeWrapping),

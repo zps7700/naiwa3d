@@ -86,6 +86,11 @@ const AR = `
   vec2 sid = floor(sp);
   vec2 sf = fract(sp);
   vec3 hs = gHash3(sid + 19.0);
+  // 远距离衰减：石板接缝是 fract/floor 解析生成的（没有 mipmap），50 m 外按透视
+  // 混叠成一圈圈"指纹弧纹"。18–55 m 内把接缝对比、倒角、石面色差一起收掉，
+  // 远处读作一整片均质的湿石，弧纹随之消失。
+  float jFade = 1.0 - smoothstep(18.0, 55.0, gDist);
+  hs = mix(vec3(0.5), hs, jFade);
   // jitter the joint line so slabs are not all the same length: the face is
   // pulled back from the cell border by up to 2 cm, per side, per row
   float jw = 0.012 + 0.008 * hs.y;                  // half joint width (m)
@@ -98,6 +103,9 @@ const AR = `
   // slab face: slightly domed and worn at the corners
   float dome = 1.0 - 0.55 * (pow(abs(sf.x - 0.5) * 2.0, 2.0) + pow(abs(sf.y - 0.5) * 2.0, 2.0)) * 0.5;
   dome = clamp(dome, 0.55, 1.0);
+  joint *= jFade;
+  bevel = mix(1.0, bevel, jFade);
+  dome = mix(1.0, dome, jFade);
 
   // per-slab stone: cool blue-grey with a few warmer and mossier blocks
   vec3 stoneA = vec3(0.255, 0.262, 0.268);
@@ -191,7 +199,7 @@ const AR = `
   vec2 intoJoint = vec2(0.0);
   intoJoint.x = (sf.x < 0.5 ? 1.0 : -1.0) * (1.0 - smoothstep(jw, jw + 0.075, ex)) * 0.42;
   intoJoint.y = (sf.y < 0.5 ? 1.0 : -1.0) * (1.0 - smoothstep(jw, jw + 0.075, ey)) * 0.42;
-  nxz += intoJoint * (1.0 - soilM * 0.85);
+  nxz += intoJoint * (1.0 - soilM * 0.85) * jFade;
   // soil: clods instead of slab bevels
   nxz = mix(nxz, (n0.ba - 0.5) * 0.85 + (n1.rg - 0.5) * 0.5, soilM * 0.85);
   nxz *= 1.0 - puddle * 0.92;

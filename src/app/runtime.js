@@ -192,6 +192,7 @@ async function startGame() {
       (context.mats &&
         context.mats.precompile &&
         (await context.mats.precompile()),
+      context.mats && context.mats.prebake && (await context.mats.prebake(setBootProgress)),
       await setBootProgress("生成港区", 0.14),
       await initializeSystem("level", "level", () => createLevel(context), !0),
       await setBootProgress("吊起起重机", 0.5),

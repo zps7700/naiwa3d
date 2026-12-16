@@ -268,7 +268,9 @@ export function doorSet(t, F, o) {
     });
     ring.position.set(leafW - 0.16, h * 0.45 - 0.09, 0.055);
     g.add(ring);
-    t.dynRoot.add(g);
+    // 门已经不再开合（doors.js 的 update 是空实现，初始化后固定全开），
+    // 所以门扇不必留在动态树里：跟着静态批次按材质合批，80 扇门 × 3 个材质 = 240 个 draw call → 3 个。
+    (t.staticRoot || t.dynRoot).add(g);
     groups.push(g);
   }
 
@@ -433,7 +435,8 @@ export function windowSet(t, F, o) {
     b.position.set(w / 2, (j / nr) * (h - 0.06) + 0.03, -0.062);
     g.add(b);
   }
-  t.dynRoot.add(g);
+  // 窗也固定不动（doors.js 只把窗设成 closed 之后就不再更新），进静态批次合批：40 扇窗 × 2 材质 = 80 → 2。
+  (t.staticRoot || t.dynRoot).add(g);
   const rec = {
     kind: "window",
     lit,
@@ -525,7 +528,10 @@ export function furnish(t, F, o) {
     d = o.d ?? 6,
     h1 = o.h1 ?? 3.5,
     sx = o.sx ?? w / 2 - 0.78,
-    zf = d / 2,
+    // facing=-1 的屋子（街南排、对岸一类）街面在 -d/2 那一侧：
+    // 原来写死 zf=d/2，整间屋子的陈设都前后装反 —— 柜台堵在门口、
+    // 3 cm 的"后墙内衬"糊在临街门洞上，从街上看到的就是一块米色平板。
+    zf = ((o.facing ?? 1) * d) / 2,
     y0 = o.y0 ?? 0,
     M = (m) => m;
   const colLocal = (m, x0, x1, ya, yb, z0, z1, op) => {

@@ -1,0 +1,152 @@
+# 交接说明 · 奶蛙突击 / 月渡雨巷
+
+Three.js + Vite 的第一/第三人称射击游戏，纯前端（联机为可选 Node 房间服务器）。
+
+## 怎么跑
+
+```bash
+npm install          # 首次
+npm run dev          # 开发，http://127.0.0.1:5173
+npm run build        # 构建到 dist/
+npm run check        # 语法 / 模块 / 归档校验
+npm test             # 屋顶几何 / 材质解析 / 存储层单测
+npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口 8765）
+```
+
+## 已发布状态
+
+- GitHub：`https://github.com/zps7700/naiwa3d`（`master` 源码，`main` 为 Pages 构建产物）
+- Pages：`https://zps7700.github.io/naiwa3d/`
+- VibeHub：slug `3d-wWTW`，作品页 `https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc`
+  用官方 CLI 更新：`vibehub update --slug 3d-wWTW --dir ./dist --category-id cat-game`
+  **发布时不要覆盖封面和 6 张截图**（`media-src/` 是原图）。
+
+## 最近做完的
+
+- 奶蛙与噜噜改用原始 GLB，第三人称道具随装备槽切换
+- 第一人称：主武器 / 榴弹炮保留持枪手；匕首与投掷物只露武器本体
+- 生命值 HUD 不再被左下作战规则面板遮挡
+- 构建：three 引擎 696 KB 与业务 874 KB 分包；首屏只预加载奶蛙
+- 画质帧率：灯池按画质档 3/4/5/6/8 盏，low 档阴影 1024，程序化纹理 8x 各向异性
+- 联机服务器：每局落盘 + `/api/leaderboard`、`/api/matches`、`/api/stats`
+
+## 还差什么
+
+1. **GitHub CI 未接通**：`VIBEHUB_PROJECT_TOKEN` 已写入仓库 Secret，但本机到 `github.com:443` 的写通道不可达，`vibehub github-setup` 在推送工作流分支这步失败。代码已备好，网络恢复后重跑该命令即可。
+2. 残局镜头（结算时朝向仍偏简化）。
+
+## 2026-12-14 这一轮做完的
+
+- **draw calls：814 → 341**（同一视角 q=high day，`renderer.info.render.calls`）
+  - 门扇、门钉、铺首、窗棂全部改挂 `staticRoot`（原来挂在 `dynRoot`），`interior.js`；
+  - 墙上的 `lantern_spill` 贴花原来 50 个独立 mesh → 按材质缓存成 1 个（`town.js` 的 `addSpill`）；
+  - `batchStaticMeshes` 合批桶 key 补上 `renderOrder`（`geometry.js`），否则贴花会被压到 0；
+  - 远景 backdrop 除雾片外整体合批（`townscape.js`：`staticPart` → `batchStaticMeshes`，雾片单独漂移；远景灯柱的 `PointLight` 挂到外层 root，避免被合批吞掉）：backdrop 102 → 25 mesh；
+  - 可见 mesh 575 → 151，`level-dynamic` 380 → 10 mesh。
+- **音效补齐**：原来 19 个事件没有任何声音，现在有 11 个新合成音 + 18 条事件绑定
+  - `synthesis.js` 新增 `npPickup / npWhoosh / npConfirm / npThud / npMatchStart / npMatchOver / npBell / npClack / npBeep / npRescue / npTick`；
+  - `library.js` 新增 11 条定义（`pickup_ping`、`throw_whoosh`、`hit_confirm`、`hit_thud`、`match_start`、`match_over`、`tower_bell`、`slot_swap`、`radio_beep`、`rescue_chime`、`clock_tick`）；
+  - `audio.js` 绑定：`ammo:refill / special:refill / special:granted / ammo:respawn`、`weapon:throw`、`aoe:explode / weapon:explosion`、`enemy:hit`、`player:hitEnemy`、`weapon:slot / special:equip`、`match:start`、`match:over`、`match:tower`、`player:rescued`、`radio:line`、`match:clock`（仅最后 10 秒滴答）。
+  - 验证：11 个生成器离线自检全部通过（峰值 0.36–1.15、无 NaN）；运行时 `G.audio.names` 66 个含全部新名字，11 个事件 emit 零报错。
+
+### 同一轮补的（水面 / 天空 / 铺装）
+
+- **水天接缝**：`src/world/ground/water.js` 的 `LR` 远端雾色改成和 `src/render/sky.js`
+  的 `horizonColor(d)` 同一套公式（同一组 `uHor/uHorAway`、同样的 1.15/1.25/1.9 抬升与地平雾带），
+  `smoothstep(220, 860, gSDist)` 混出；以前是 `*0.85/*0.8` 的近似色，天与水之间切一条硬直线。
+- **远海弧纹**：`gNxz` 乘 `nFade = 1 - 0.96*smoothstep(50, 230, sd)`；
+  `swellFade = 1 - smoothstep(70, 260, sd)` 把涌浪振幅收回 0.5 —— 80 m 外不再有一道道平行明暗带。
+- **远景铺装弧纹**：`src/world/ground/asphalt.js` 石板加 `jFade = 1 - smoothstep(18, 55, gDist)`，
+  逐块分色 / 缝 / 倒角 / 法线凹凸随距离淡出 —— 50~90 m 的 apron（`stone_paving_wet`）
+  原先读出同心弧（石板缝的摩尔纹），现在是一整片均质湿石。
+- **巡检**：`D:\Downloads\naiserve\shots.mjs` 支持单机位切 `tod`（`G.daycycle.set(tod, true)`）；
+  `gen_spec_r7.cjs` 生成 `spec-r7.json` 44 机位（day 22 + night 22），**一次开机全拍完**
+  （`r7.log` / `r7/*.jpg` / 4 张 contact sheet `sheet-r7-*.png`）。
+  对照：同机位 day / night 平均亮度 86.9/65.0、84.6/59.7、83.6/44.9。
+- **三闸门**：`npm run check` 通过（100 模块 / 22 字体）、`npm test` 全部通过、
+  `npm run build` 578 ms（three 695.65 KB gzip 176.75；index 879.93 KB gzip 318.05）。
+
+### 本轮补的（门窗 / 远景村 / 截图全套）
+
+- **对岸铺面被远景村压住**：`src/world/backdrop/townscape.js` 里远景村 `buildVillage` 的
+  `x0:38.5,x1:47` 与 `x0:48,x1:64` 正好盖在 x=45.5 的对岸铺面（前墙 42.7~48.3）上，
+  从运河看过去只看到一堵深蓝灰空墙、门和匾全被挡住。
+  改成 `[[-30,-7],[15,28]] → x0:52,x1:64`、第二处 `x0:50,x1:66`，对岸 6 间铺子的门（铺首+门钉）、
+  窗（暖黄窗纸）、匾额（听风阁/石桥坊/青瓦堂/月渡书斋/雨巷茶寮/半塘米行/临水酒家）全部露出来。
+- **补拍对岸外观**：`gen_spec_houses.cjs` 的 `farZ` 外观机位从 `xf-3.4`（落进 backdrop 村里）改
+  `[33.2,2.3,z → xf,2.2,z]`；hf4f/hf5f（z=11.4/17.8）落在东岸长廊里，
+  再审改 `37.0,2.1,z → 42.7,2.0,z` fov 52。结果在 `D:\Downloads\naiserve\rhf2`、`rhf3`。
+- **截图全覆盖（这一轮）**：
+  - 屋子：`h*` 43 个位置 × day/night = 86 张（`rh/`）+ 对岸改正后 12 张（`rhf2/`）+ 4 张（`rhf3/`）；
+  - 玩法：`rgp/`、`rgp2/` 11 张（第三人称背影、友军大奶蛙、噜噜 hound、gull 无人机带血条、开火/爆炸）；
+  - 界面：`rui/` 6 张（标题/设置/操作说明/暂停/信号丢失/盐线已静默，HUD 隐藏后干净）；
+  - 时段：`rtod/` dawn/dusk × 3 机位 6 张；
+  - 画质：`rq-low/`、`rq-test/` 各 3 张（street-day / overview-day / overview-night）。
+- **音效补齐**：`src/audio/synthesis.js` + `library.js` 新增 11 条配方（瞄准、跳落、爆炸、补给、充能、胜利、失败、
+  破门、飞溅、切换）；`audio.js` 给 24 个此前只 `emit` 没绑 `on` 的事件补上播放，
+  `G.audio.names` 由 55 → 66 条。
+- **draw call**：`townscape.js` 远景整体 `batchStaticMeshes`（灯笼/村屋/柳树/舢板 102→25 组），
+  `geometry.js` 的 `batchStaticMeshes` 分桶补 `renderOrder`；`interior.js` 门/窗部件从 dynRoot 挪到 staticRoot 后
+  被并掉 —— 高层 814→341 calls（第一帧校验 495→341）。
+- **天/水接缝**：`water.js` 远端雾色改用 `sky.js` 的 `horizonColor(d)` 同一公式（去掉硬直线）；
+  远海弧纹加 `nFade` / `swellFade`；`asphalt.js` 石板加 `jFade`（18→55 m 淡出逐块分色），
+  远景不再有一圈圈波纹。
+- **三闸门**：`npm run check` 通过（100 模块 / 22 字体）、`npm test` 全过、`npm run build` 570 ms
+  （three 695.65 KB gzip 176.75；index 880.98 KB gzip 318.38）。
+
+## 2026-12-15 这一轮（出生点右侧店铺的门洞）
+
+- **远景村回退**：上一轮为"对岸铺面被挡"把 `src/world/backdrop/townscape.js` 的
+  `buildVillage` 两处 x 范围往后挪了（38.5..47 → 52..64、48..64 → 50..66）。
+  用户指出别动对岸，两处已改回原值（`x0:38.5,x1:47` 与 `x0:48,x1:64`）。
+- **真正的问题**：出生点 `{x:4.0,z:12.6}` 朝 +x，**右手边是南排铺子**（`z:19.6, facing:-1`）。
+  从街上看「雨巷茶寮」等 7 间南排铺子的门洞中间是一整块米色平板（像门被墙堵死）。
+  根因是 `furnish()` 写死了 `zf = d/2`：北排（facing:1）街面在 +d/2 一侧，南排
+  （facing:-1）街面在 -d/2 一侧，于是整间屋子的陈设在南排都前后装反了——
+  3 cm 的"后墙内衬"`plaster_clean` 落在临街门洞上，柜台也堵在门口。
+  修：`src/world/level/interior.js` 的 `furnish()` 改为 `zf = ((o.facing ?? 1) * d) / 2`，
+  `shopHouse()` 调用时传 `facing`；`src/world/level/town.js` 前后墙内衬的 0.19 m 偏置也
+  按 `facing` 取号（`zf - facing*0.19` / `-zf + facing*0.19`），南排内皮不再浮在门窗外面。
+- 验收：`D:\Downloads\naiserve\rspawn2`（出生点 3 张）、`rsouth`（南排 7 间铺面 + 2 张室内），
+  `sheet-south.png`。门洞现在通着室内，能看到木地板和里间门；匾额/槛窗/门罩照旧。
+- 三闸门：`npm run check` 通过（100 模块 / 22 字体）、`npm test` 全部通过、`npm run build` 715 ms。
+
+## 2026-12-16 加载界面卡顿修复（boot / loading screen）
+
+现象：启动屏动画与计时停住，卡在「调配涂料、锈迹与雨水 12%」附近。用 CDP 注入 PerformanceObserver
+（`D:\Downloads\naiserve\bootprof.mjs`，longtask + rAF 间隔 + `#boot-percent/#boot-msg` 采样）实测：
+一次导航中主线程长任务合计 32–42 秒，单个最长 13.4 秒、6.7 秒、4.7 秒。
+
+改动（全部在启动链上，不改玩法）：
+
+1. `src/world/level/town.js` —— `buildStreet` 改成生成器：14 间铺子每建完一间 `yield` 一次；
+   `craftTownProps` 同样改为生成器（旗/井/盆逐件 yield）。新增导出 `TOWN_STEPS`（15 个片区，含 label）。
+2. `src/world/level/level.js` —— `createLevel` 不再一次 `craftTown(t)`，而是逐步 `TOWN_STEPS` 驱动：
+   生成器返回迭代器时每 yield 间 `await context.bootProgress("营造 · <片区> <k>", …)` 让出一帧；
+   日志 `[town] 街巷/街面道具 …ms`。`craftTown` 本身仍同步驱动生成器，兼容直接调用方。
+3. `src/render/renderer.js` —— 内景环境反射采集 `K()` 改 `async`：立方体 6 面渲染、`pmrem.fromCubemap`、
+   `RoomEnvironment` PMREM 三段之间各 `await` 一帧再继续（原来 `K()` 同步 13.3 秒）；
+   `onLevelReady` 里 `await K()`。
+4. `src/render/materials/materials.js` —— 新增 `prebake(report)`：启动阶段分批（每段约 8ms 预算）把
+   `l1` 里 74 个材质对应的程序化 MRT 纹理烘出来，段与段之间 `await` 一帧；以前是懒加载，
+   第一间铺子一次性触发约 4.5 秒同步烘焙。
+   `src/app/runtime.js` 在 `precompile()` 之后、`生成港区 0.14` 之前调用 `mats.prebake(setBootProgress)`。
+
+实测（Windows / Chrome 130 headless / SwiftShader 软渲染，`q=high`、preview 本地；真 GPU 会快得多）：
+
+| | 最长单个长任务 | longtask 合计 | 到 ready |
+|---|---|---|---|
+| 改造前（首轮 profile） | 13.4 s | 32.5 s（70 s 未 ready） | — |
+| 改造前（warm，另一次） | 13.3 s | 31.4 s（23 个） | 46.2 s |
+| 生成器 + async K 之后 | 4.5 s（第一间铺子材质懒加载） | 17.4 s（24 个） | 29.3 s |
+| 再加 prebake 之后 | **0.95 s**（其余 ≤0.6 s） | 19.4 s（50 个短任务） | 见下注 |
+
+注：软渲染 + 反复重开 Chrome 时，偶尔会在 4%「唤醒渲染器」处出现 44–105 秒的间隔（WebGL 上下文建立等待），
+与本次改动无关（改造前也出现过一次 105 s）；`npm run check`、`npm test`、`npm run build` 均通过。
+
+## 约定
+
+- 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`
+- 物理向量参数必须是 `THREE.Vector3`
+- 改完跑三闸门：`npm run check`、`npm test`、`npm run build`
+- 发版走 VibeHub 官方 CLI，不手写上传 API

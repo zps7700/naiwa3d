@@ -2,7 +2,7 @@ import { Group, Vector3, defineModuleExports } from "../../vendor/three-r180.js"
 import { batchStaticMeshes } from "../../core/geometry.js";
 import { no, ob, rb } from "./buildings.js";
 import { mt, ts } from "./placement.js";
-import { TOWN_PLAN, craftTown } from "./town.js";
+import { TOWN_PLAN, craftTown, TOWN_STEPS } from "./town.js";
 
 // =============================================================================
 // 閺堝牊娴?璺?闂嗐劌璐?閳?level assembly
@@ -100,7 +100,50 @@ async function createLevel(context) {
   }
 
   const t = ob(context);
-  const town = craftTown(t);
+  // 建城分步做：每建完一个片区就 await 一次（setBootProgress 内部会等一帧），
+  // 这样启动屏在整段建城期间仍能逐帧重绘、进度条从 14% 一路爬到 20%。
+  // 之前是 craftTown(t) 一次同步跑完（本机实测 7 秒），主线程整个冻住，
+  // 加载界面看起来就像卡死在「调配涂料、锈迹与雨水 12%」。
+  const townGroup = new Group();
+  townGroup.name = "water-town";
+  t.staticRoot.add(townGroup);
+  const townBefore = t.staticRoot.children.length;
+  let townStep = 0;
+  for (const [label, build] of TOWN_STEPS) {
+    const tt = performance.now();
+    const base = 0.14 + (0.055 * townStep) / TOWN_STEPS.length;
+    const slice = 0.055 / TOWN_STEPS.length;
+    const r = build(t);
+    if (r && typeof r.next === "function") {
+      // 生成器型片区（街巷 14 间铺子、街面道具）：每 yield 一次就是一小段活，
+      // 段与段之间把一帧让给启动屏，动画/时钟/进度条就不会冻住。
+      let k = 0;
+      let it = r.next();
+      while (!it.done) {
+        k++;
+        if (context.bootProgress) {
+          await context.bootProgress(
+            `营造 · ${label} ${k}`,
+            base + slice * (k / (k + 2)),
+          );
+        }
+        it = r.next();
+      }
+    }
+    townStep++;
+    const dt = performance.now() - tt;
+    if (dt > 120) console.log(`[town] ${label} ${dt.toFixed(0)}ms`);
+    if (context.bootProgress) {
+      await context.bootProgress(
+        `营造 · ${label}`,
+        0.14 + (0.055 * townStep) / TOWN_STEPS.length,
+      );
+    }
+  }
+  const town = {
+    town: townGroup,
+    added: t.staticRoot.children.length - townBefore,
+  };
   await reportStage("build town", 0.2);
 
   // --- objectives -----------------------------------------------------------

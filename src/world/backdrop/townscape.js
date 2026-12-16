@@ -30,7 +30,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from "../../vendor/three-r180.js";
-import { createMesh } from "../../core/geometry.js";
+import { createMesh, batchStaticMeshes } from "../../core/geometry.js";
 
 const PI = Math.PI;
 
@@ -334,6 +334,7 @@ function buildVillage(context, opts) {
     walls = new Batch(),
     roofs = new Batch(),
     windows = new Batch(),
+    doors = new Batch(),
     trims = new Batch(),
     unit = new BoxGeometry(1, 1, 1);
   for (let i = 0; i < opts.count; i++) {
@@ -368,17 +369,27 @@ function buildVillage(context, opts) {
       windows.add(unit, mat(x - w / 2 - 0.07, wy, wz, 0, 0, 0, 0.12, wh, ww));
       trims.add(unit, mat(x - w / 2 - 0.12, wy, wz, 0, 0, 0, 0.1, wh + 0.16, ww + 0.16));
     }
+    // 门：对岸村子只有窗没有门，远看像一排亮着的洞。门口低、开在墙根、深色木门。
+    if (h > 2.6) {
+      let dw = 0.95 + rnd() * 0.25,
+        dh = 1.9 + rnd() * 0.25,
+        dz = z + (rnd() < 0.5 ? -1 : 1) * (d * 0.28);
+      trims.add(unit, mat(x - w / 2 - 0.05, dh / 2 + 0.05, dz, 0, ry, 0, 0.14, dh, dw + 0.16));
+      walls.add(unit, mat(x - w / 2 - 0.11, dh / 2 + 0.05, dz, 0, ry, 0, 0.06, dh - 0.2, dw));
+    }
   }
   let wallMat = context.mats.get("plaster_stained", { color: 0x8f96a0 }),
     roofMat = context.mats.get("roof_tile"),
     winMat = context.mats.get("window_paper"),
-    trimMat = context.mats.get("timber");
+    trimMat = context.mats.get("timber"),
+    doorMat = context.mats.get("interior_dark");
   let g = new Group();
   g.name = "far-village";
   g.add(createMesh(walls.geometry(), wallMat, { cast: false, recv: true }));
   g.add(createMesh(roofs.geometry(), roofMat, { cast: false, recv: true }));
   g.add(createMesh(trims.geometry(), trimMat, { cast: false, recv: true }));
   g.add(createMesh(windows.geometry(), winMat, { cast: false, recv: false }));
+  g.add(createMesh(doors.geometry(), doorMat, { cast: false, recv: false }));
   return g;
 }
 
@@ -438,7 +449,7 @@ function buildMist(seed) {
 // ---------------------------------------------------------------------------
 // lantern strings along the far quay + a few real lights
 // ---------------------------------------------------------------------------
-function buildLanterns(context, root, spots) {
+function buildLanterns(context, root, spots, lightRoot) {
   let emissive = context.mats.emissive(0xff9550, 4.0),
     g = new Group(),
     bulb = new CylinderGeometry(0.15, 0.15, 0.32, 8),
@@ -457,9 +468,10 @@ function buildLanterns(context, root, spots) {
     l.position.set(x, y + 0.7, z);
     g.add(l);
     if (i % 4 === 0) {
+      // 灯单独挂在 lightRoot 上：灯具本体要进静态合批，PointLight 不能被并掉
       let pl = new PointLight(0xff9a4a, 11, 14, 2);
       pl.position.set(x, y - 0.2, z);
-      g.add(pl);
+      (lightRoot || root).add(pl);
     }
   });
   // 灯笼之间拉一根细钢索：原来每盏只有一根 1 m 的短绳吊在半空，上方什么都没有，
@@ -632,9 +644,13 @@ export function createTownscapeBackdrop(context) {
     ],
     7,
   );
-  root.add(grove);
+  // 远景里除了雾片都是静态的：先全放进 staticPart，最后按材质合成一小批
+  // （102 → 十几），雾片保持单独建，因为 update() 要逐张漂移位置。
+  let staticPart = new Group();
+  staticPart.name = "backdrop-static";
+  staticPart.add(grove);
 
-  root.add(
+  staticPart.add(
     buildWillows(
       context,
       [
@@ -644,14 +660,18 @@ export function createTownscapeBackdrop(context) {
       23,
     ),
   );
-  for (let seg of [[-30, -7], [15, 28]]) root.add(buildVillage(context, { x0: 38.5, x1: 47, z0: seg[0], z1: seg[1], count: 6, seed: 55 + seg[0] }));
-  root.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
+  // 这一段远景村原来铺在 x 38.5..47 —— 正好压在 x=45.5 那排对岸铺面（42.7..48.3）上，
+  // 从运河看过去只看到一堵无门无窗的蓝灰箱子墙，铺面的门、匾、亮窗全被挡住。
+  // 挪到铺面背后（x 52..64），对岸就有了「前面一排铺面 + 后面一排村屋」的层次。
+  for (let seg of [[-30, -7], [15, 28]]) staticPart.add(buildVillage(context, { x0: 38.5, x1: 47, z0: seg[0], z1: seg[1], count: 6, seed: 55 + seg[0] }));
+  staticPart.add(buildVillage(context, { x0: 48, x1: 64, z0: -48, z1: 42, count: 16, seed: 91 }));
 
   let spots = [];
   for (let z = -28; z <= 28; z += 4.6) spots.push([31.0, 3.1, z]);
   for (let x = 36; x <= 45; x += 3.4) spots.push([x, 4.2, 26.5]);
-  buildLanterns(context, root, spots);
-  buildSampans(context, root);
+  buildLanterns(context, staticPart, spots, root);
+  buildSampans(context, staticPart, root);
+  root.add(batchStaticMeshes(staticPart));
 
   let mist = buildMist(12);
   root.add(mist.group);

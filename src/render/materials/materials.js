@@ -389,9 +389,32 @@ async function createMaterials(context) {
       D.dispose();
     }
   }
+  // 启动阶段分批预热程序化材质（MRT 烘焙）。
+  // 以前是懒加载：第一间铺子 / 第一块地面会一次性触发几十个 set 的烘焙，
+  // 主线程卡 4 秒多，启动屏就定在那几秒。这里每烘一小段就让一帧给启动屏。
+  async function prebake(report) {
+    const names = Object.keys(l1),
+      N = names.length;
+    const pause = (msg, i) =>
+      report
+        ? Promise.resolve(report(msg, 0.12 + 0.02 * (i / N)))
+        : new Promise((r) => requestAnimationFrame(() => r()));
+    let last = performance.now();
+    for (let i = 0; i < N; i++) {
+      try {
+        w(names[i]);
+      } catch (e) {}
+      if (performance.now() - last > 8) {
+        await pause("调配涂料、锈迹与雨水 " + (i + 1) + "/" + N, i + 1);
+        last = performance.now();
+      }
+    }
+    await pause("调配涂料、锈迹与雨水", N);
+  }
   return {
     get: w,
     precompile,
+    prebake,
     emissive: S,
     decal: z.decal,
     label: z.label,

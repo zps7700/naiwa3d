@@ -573,11 +573,13 @@ function shopHouse(t, lot) {
   // 前后墙的室内内皮：只贴三面侧墙会让前墙敞开???
   // 于是门罩、挂落、横披的背面直接从屋里透出来（截图里那些横竖栏杆）???
   // 内皮按同一套洞口切段，既能挡住外檐构件，又不挡门窗洞???
-  wallX(F, { x0: -w / 2, x1: w / 2, z: zf - 0.19, h: h - 0.1, y0: 0.02, mat: innerMat, openings: frontOps });
+  // 内皮必须朝屋内偏：zf 的符号跟着 facing 走，写死 `zf - 0.19` 的话
+  // 南排（facing=-1）的"室内"内皮会落到临街一侧、浮在门窗外 19 cm。
+  wallX(F, { x0: -w / 2, x1: w / 2, z: zf - facing * 0.19, h: h - 0.1, y0: 0.02, mat: innerMat, openings: frontOps });
   wallX(F, {
     x0: -w / 2,
     x1: w / 2,
-    z: -zf + 0.19,
+    z: -zf + facing * 0.19,
     h: h - 0.1,
     y0: 0.02,
     mat: innerMat,
@@ -648,7 +650,7 @@ function shopHouse(t, lot) {
   doorSet(t, F, { lx: 0, lz: zf, dir: facing, w: doorW, h: doorH, mat: "timber_red" });
   doorSet(t, F, { lx: backZ, lz: -zf, dir: -facing, w: doorW, h: doorH, mat: "timber_red" });
   // ---- 室内陈设 ----
-  furnish(t, F, { w, d, h1, sx, y0: 0, floors });
+  furnish(t, F, { w, d, h1, sx, y0: 0, floors, facing });
   // 60% 的铺子点灯、40% 打烊（窗纸暗）。整条街不再是清一色的亮灯箱。
   const litShop = rnd() < 0.6;
   if (frontOps.length > 1) {
@@ -1619,21 +1621,33 @@ function spillTexture() {
   return SPILL_TEX;
 }
 
+// 光晕面片原来每张一个材质（透明度各不相同）→ 50 个 draw call。
+// 按透明度分 3 档共享材质，静态批次就能把它们合成 3 个网格。
+function spillMaterial(t, opacity) {
+  const o = opacity ?? 0.42;
+  const key = "__spillMat_" + o.toFixed(2);
+  if (!t[key]) {
+    const m = new (t.THREE.MeshBasicMaterial)({
+      map: spillTexture(),
+      transparent: true,
+      opacity: o,
+      blending: AdditiveBlending,
+      depthWrite: false,
+      toneMapped: true,
+    });
+    m.name = "lantern_spill";
+    t[key] = m;
+  }
+  return t[key];
+}
+
 function addSpill(t, x, z, r, opacity) {
-  const m = new (t.THREE.MeshBasicMaterial)({
-    map: spillTexture(),
-    transparent: true,
-    opacity: opacity ?? 0.42,
-    blending: AdditiveBlending,
-    depthWrite: false,
-    toneMapped: true,
-  });
-  m.name = "lantern_spill";
+  const m = spillMaterial(t, opacity);
   const mesh = createMesh(new PlaneGeometry(r * 2, r * 2), m, { cast: false, recv: false });
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, 0.018 + Math.random() * 0.004, z);
   mesh.renderOrder = 3;
-  (t.dynRoot || t.staticRoot).add(mesh);
+  (t.staticRoot || t.dynRoot).add(mesh);
   return mesh;
 }
 
@@ -1673,19 +1687,24 @@ function buildStreetMist(t) {
     [-30, 3.0, 7, 0.13],
   ];
   for (const [x, z, w, op] of spots) {
-    const m = new (t.THREE.MeshBasicMaterial)({
-      map: mistTexture(),
-      transparent: true,
-      opacity: op,
-      depthWrite: false,
-      toneMapped: true,
-      side: 2,
-    });
-    m.name = "street_mist";
-    const mesh = createMesh(new PlaneGeometry(w + 8, 5.2), m, { cast: false, recv: false });
+    // 共享材质（同雾气压同一档），7 张雾片才能并进静态批次
+    const key = "__mistMat_" + op.toFixed(2);
+    if (!t[key]) {
+      const m = new (t.THREE.MeshBasicMaterial)({
+        map: mistTexture(),
+        transparent: true,
+        opacity: op,
+        depthWrite: false,
+        toneMapped: true,
+        side: 2,
+      });
+      m.name = "street_mist";
+      t[key] = m;
+    }
+    const mesh = createMesh(new PlaneGeometry(w + 8, 5.2), t[key], { cast: false, recv: false });
     mesh.position.set(x, 2.1, z);
     mesh.renderOrder = 4;
-    (t.dynRoot || t.staticRoot).add(mesh);
+    (t.staticRoot || t.dynRoot).add(mesh);
   }
 }
 
@@ -1695,7 +1714,7 @@ function colBox(t, x, y, z, w, h, d, surface = "concrete", opts = {}) {
   return t["col"](x - w / 2, y - h / 2, z - d / 2, x + w / 2, y + h / 2, z + d / 2, surface, opts);
 }
 
-function craftTownProps(t) {
+function* craftTownProps(t) {
   // banner flags: cheap vertical colour that breaks up the long empty lane
   const flags = [
     [-24.5, 2.4, 0],
@@ -1720,6 +1739,7 @@ function craftTownProps(t) {
     t.box("roof_ridge", 0.05, 0.06, 0.66, x, 4.05, z + 0.66, { cast: false });
     t.box("roof_ridge", 0.05, 0.5, 0.16, x, 2.28, z + 0.66, { cast: false });
     colBox(t, x, 1.1, z, 0.24, 2.2, 0.24, "concrete");
+    yield;
   }
 
   // a stone well under the old wall
@@ -1731,6 +1751,7 @@ function craftTownProps(t) {
   t.box("roof_tile", 1.9, 0.12, 0.95, wx, 2.5, wz - 0.6, { cast: true });
   t.box("timber", 1.5, 0.07, 0.07, wx, 2.2, wz - 0.6, { cast: false });
   colBox(t, wx, 0.5, wz, 1.7, 1.0, 1.7, "concrete");
+  yield;
 
   // planters with clipped shrubs, flanking the lane
   const pots = [
@@ -1747,8 +1768,10 @@ function craftTownProps(t) {
     t.box("soil_bed", 0.92, 0.09, 0.92, x, 0.65, z, { cast: false });
     plantClump(t, x, 0.68, z, 0.92, pi * 1.7);
     colBox(t, x, 0.5, z, 1.1, 1.0, 1.1, "concrete");
+    yield;
   }
   buildBankDressing(t);
+  yield;
 }
 
 // =============================================================================
@@ -1927,6 +1950,17 @@ function buildCanalEnds(t) {
         eaveX: 0.34,
         eaveZ: 0.34,
       });
+      // 门窗：小屋是 3×2.8 的 plaster 盒子，从码头看就是一排没开洞的墙。
+      // 朝码头的一面是局部 z = -dir*1.4（dir 是码头朝向），跟着码头方向定正负。
+      {
+        const f = -dir,
+          zz = f * 1.4;
+        vf.box("stone_paving", 1.1, 0.2, 0.4, -0.75, 0.4, zz + f * 0.12, { cast: false });
+        vf.box("timber", 1.0, 1.95, 0.1, -0.75, 0.3 + 0.98, zz + f * 0.02, { cast: false });
+        vf.box("interior_dark", 0.86, 1.8, 0.05, -0.75, 0.3 + 0.92, zz + f * 0.08, { cast: false, recv: false });
+        vf.box("timber", 1.1, 0.12, 0.14, -0.75, 0.3 + 2.0, zz + f * 0.04, { cast: false });
+        addWindow(vf, 0.75, 0.3 + Math.min(1.5, bh * 0.55), 0.85, 0.9, zz, f);
+      }
     }
     // 码头面碰撞必须和木板面齐平：木板???`t.box(..., 0.5, ..., y=3.35)`，即
     // 3.1???.6；原???colBox 顶面只到 3.2，玩家站上去会陷进板???40 cm???
@@ -1934,30 +1968,42 @@ function buildCanalEnds(t) {
   }
 }
 
+// 建城分步表：[进度标签, 构建函数]。顺序与原 craftTown 的调用顺序一致。
+// createLevel 会逐段 await（每段之间把主线程让给浏览器重绘），
+// 原来是一次同步调用把所有片区全建完，主线程被钉死好几秒——
+// 启动屏上的动画、时钟、进度条和左边的奶蛙半身像就跟着一起冻住。
+const TOWN_STEPS = [
+  ["街巷", buildStreet],
+  ["集市", buildMarketHall],
+  ["运河", buildCanal],
+  ["栏杆", buildRedRailing],
+  ["码头", buildCanalEnds],
+  ["石桥", buildBridge],
+  ["牌坊", buildGate],
+  ["远景村", buildFarTown],
+  ["水榭", buildWaterPavilion],
+  ["水榭栈道", buildPavilionWalk],
+  ["望江楼", buildTower],
+  ["长廊", buildCorridor],
+  ["石台", buildTerrace],
+  ["灯", buildLamps],
+  ["街面道具", craftTownProps],
+];
+
+export { TOWN_STEPS };
+
 export function craftTown(t) {
   const town = new Group();
   town.name = "water-town";
   t.staticRoot.add(town);
   const before = t.staticRoot.children.length;
 
-  buildStreet(t);
-  buildMarketHall(t);
-  buildCanal(t);
-  buildRedRailing(t);
-  buildCanalEnds(t);
-  buildBridge(t);
-  buildGate(t);
-  buildFarTown(t);
-  buildWaterPavilion(t);
-  buildPavilionWalk(t);
-  buildTower(t);
-  buildCorridor(t);
-  buildTerrace(t);
-  buildLamps(t);
-  // 街心雾片撤掉：PlaneGeometry 默认立在 XY 平面，这七片是"竖着的白幕"，
-  // 玩家在巷子里看到的就是中间一根根空气白柱（用户 m06485 指出"太丑"）。
-  // 河面雾（backdrop 的 river-mist）仍在，远端层次靠它和天空 haze 给。
-  craftTownProps(t);
+  // 兼容旧调用：TOWN_STEPS 里部分条目是生成器（buildStreet / craftTownProps），
+  // 这里同步把它们抽干；createLevel 走的是逐段 await 的异步驱动。
+  for (const [, fn] of TOWN_STEPS) {
+    const r = fn(t);
+    if (r && typeof r.next === "function") while (!r.next().done) {}
+  }
 
   // anything the builders parented straight onto staticRoot stays there; the
   // frame groups are collected under `town` for tidiness
@@ -1970,7 +2016,7 @@ export function craftTown(t) {
 // ---------------------------------------------------------------------------
 // street: two rows of shop houses facing each other across a stone lane
 // ---------------------------------------------------------------------------
-function buildStreet(t) {
+function* buildStreet(t) {
   const north = [
     { x: -31.0, w: 5.4, d: 6.2, floors: 2, h1: 3.4 },
     { x: -24.6, w: 6.0, d: 6.8, floors: 3, h1: 3.7 },
@@ -1980,8 +2026,10 @@ function buildStreet(t) {
     { x: 4.0, w: 6.2, d: 6.6, floors: 2, h1: 3.4, stained: 1 },
     { x: 10.8, w: 5.6, d: 6.0, floors: 2, h1: 3.2 },
   ];
-  for (let i = 0; i < north.length; i++)
+  for (let i = 0; i < north.length; i++) {
     shopHouse(t, { ...north[i], z: -9.6, facing: 1, seed: 11 + i * 17 });
+    yield; // 一间铺子建完，把主线程还给启动屏
+  }
 
   const south = [
     { x: -32.0, w: 5.0, d: 5.8, floors: 2, h1: 3.3, stained: 1 },
@@ -1992,8 +2040,10 @@ function buildStreet(t) {
     { x: 3.2, w: 6.0, d: 6.4, floors: 2, h1: 3.4 },
     { x: 10.2, w: 5.2, d: 5.8, floors: 2, h1: 3.1, stained: 1 },
   ];
-  for (let i = 0; i < south.length; i++)
+  for (let i = 0; i < south.length; i++) {
     shopHouse(t, { ...south[i], z: 19.6, facing: -1, seed: 41 + i * 23 });
+    yield;
+  }
 
   // stepped gables at every party wall: the street's skyline
   for (const row of [
@@ -2006,6 +2056,7 @@ function buildStreet(t) {
         hA = (a.h1 ?? 3.4) + ((a.floors ?? 2) - 1) * 2.62,
         hB = (b.h1 ?? 3.4) + ((b.floors ?? 2) - 1) * 2.62;
       addHorseHeadGable(t, (a.x + a.w / 2 + b.x - b.w / 2) / 2 + 0.02, row.z, Math.max(a.d, b.d) * 0.92, Math.max(hA, hB), 0.95, i % 3 === 1);
+      yield;
     }
 
   // kerbs along the lane
@@ -2503,6 +2554,25 @@ function buildFarTown(t) {
     // wall left the wall's top face sticking out past the eaves on both sides, and
     // from above the whole village read as slabs hovering over white boxes.
     addRoof(F, { w, d: dep, y: h, rise: 1.55 + rnd() * 0.5, inset: 0.3, lift: 0.3, sag: 0.05, seed: rnd() * 9 });
+    // 门窗：这些远景屋原来只是「盒子 + 屋顶」，没有门也没有窗，走近一看像没盖完。
+    // 朝镇子的一面（局部 -z）补一扇门 + 门两侧的花窗；矮屋只放窗不放门。
+    {
+      const fz = -dep / 2,
+        dw = Math.min(1.05, w * 0.3),
+        dh = Math.min(2.0, h - 1.1),
+        dx = (rnd() - 0.5) * Math.max(0, w - dw - 1.2);
+      if (dh > 1.2) {
+        const dxo = dx - dw / 2 - 0.1;
+        F.box("timber", dw + 0.18, dh + 0.14, 0.1, dxo + (dw + 0.18) / 2, (dh + 0.14) / 2, fz - 0.03, { cast: false });
+        F.box("interior_dark", dw, dh, 0.05, dxo + (dw + 0.18) / 2, dh / 2, fz - 0.09, { cast: false, recv: false });
+      }
+      // 窗：门两侧能放几扇放几扇，窗高不超过层高
+      const wy = Math.min(1.55 + 0.35 * rnd(), Math.max(1.2, h - 0.9)),
+        wh = Math.min(1.05, Math.max(0.6, h - wy - 0.35)),
+        ww = Math.min(0.95, Math.max(0.6, w * 0.22));
+      for (const wx of [dx - dw / 2 - ww / 2 - 0.35, dx + dw / 2 + ww / 2 + 0.35])
+        if (Math.abs(wx) + ww / 2 < w / 2 - 0.25 && wh > 0.55) addWindow(F, wx, wy, ww, wh, fz, -1);
+    }
   }
   // far bank houses across the canal: proper shop houses turned to face the water
   for (let i = 0; i < 9; i++) {

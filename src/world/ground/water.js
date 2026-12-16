@@ -72,7 +72,7 @@ const IR = Db.map(
 `);
 
 const zR = `
-uniform float uTime; uniform sampler2D uDetail, uDetailN; uniform vec3 uHazeA, uHazeB, uSunDirW;
+uniform float uTime; uniform sampler2D uDetail, uDetailN; uniform vec3 uHazeA, uHazeB, uSunDirW, uZen, uHor, uHorAway;
 varying vec3 vGWorld; varying float vSAmp;
 float gRough; vec2 gNxz; float gOcc; float gSDist; float gSpark;
 `;
@@ -115,22 +115,31 @@ const DR = `
   // 把它的权重压到很低，靠 B 的两层旋转采样 + 下面的谐波涌浪撑住水面。
   // 大尺度交给解析谐波（真方向浪、无平铺），法线贴图只留一点点细碎。
   vec2 slopeA = vec2(nA.x * 0.015, nA.y * 0.02 + (nB.y + nB2.y) * 0.02) * (0.5 + 0.8 * speed);
+  // 解析谐波没有 mipmap：波长只有 7–10 m，80 m 外每像素跨好几周，就会在远海上
+  // 叠成一条条同心"指纹"般的摩尔纹。按距离把它们压掉，让贴图法线自己随 mip 消融。
+  float farFade = 1.0 - 0.94 * smoothstep(40.0, 220.0, sd);
   slopeA += vec2(
     0.020 * cos(dz * 0.9 + sxz.x * 0.23 + uTime * 1.3),
     0.026 * cos(sxz.x * 0.62 - dz * 0.17 + uTime * 1.7)
-  );
+  ) * farFade;
   slopeA += vec2(
     0.010 * cos(dz * 1.7 - sxz.x * 0.41 + uTime * 2.3),
     0.012 * cos(sxz.x * 1.15 + dz * 0.33 + uTime * 2.9)
   ) * nearB;
   vec2 slopeB = vec2(nC.x * 0.03, nC.y * 0.08) * nearB;
-  gNxz = slopeA + slopeB;
+  // 远海：uDetailN 那张带环形特征的贴图在掠射角下仍读成一圈圈弧纹。
+  // 50 m 外把整层法线扰动压掉，远海归于平静（雾本来就盖住了）。
+  float nFade = 1.0 - 0.96 * smoothstep(50.0, 230.0, sd);
+  gNxz = (slopeA + slopeB) * nFade;
   // a swell that travels downstream, so the surface reads as moving water even
   // when the camera is still
   // nB 是那张带环形特征的程序化法线；把它乘 4.0 塞进 sin 的相位，等于让涌浪每跨过
   // 一道环就整周期翻转一次 —— swell 再驱动 sheen / gOcc / gRough / gSpark，
   // 最终在水面上画出一圈圈同心等高线。这就是"同心环"的真凶。
-  float swell = sin(dz * 0.62 + uTime * (1.1 + 1.6 * speed) + nB.y * 0.35) * 0.5 + 0.5;
+  // 远处的涌浪会变成一道道平行明暗带（swell 驱动 sheen/gOcc/gSpark，而这一段在
+  // 80m 外仍占满屏）；按距离把振幅收回 0.5，中远景就只剩均匀水色。
+  float swellFade = 1.0 - smoothstep(70.0, 260.0, sd);
+  float swell = mix(0.5, sin(dz * 0.62 + uTime * (1.1 + 1.6 * speed) + nB.y * 0.35) * 0.5 + 0.5, swellFade);
   gNxz.y += (swell - 0.5) * 0.02;
   // ---- foam: bank line, pier wakes, and streaks in the throat
   vec4 fn = texture2D(uDetail, vec2(sxz.x * 0.17, dz * 0.075) + vec2(0.0, -ft * 0.30));
@@ -166,9 +175,15 @@ const DR = `
 const LR = `
 {
   vec3 sdir = normalize(vGWorld - cameraPosition);
-  float toSun = pow(max(dot(normalize(sdir.xz + vec2(1e-5)), normalize(uSunDirW.xz)), 0.0), 3.0);
-  vec3 hz = mix(uHazeA, uHazeB, toSun);
-  outgoingLight = mix(outgoingLight, hz, smoothstep(220.0, 860.0, gSDist) * 0.8);
+  // 和 sky.js 的 horizonColor(d) 用同一套公式（同一组 uHor/uHorAway、同样的 1.15/1.25/1.9
+  // 抬升和地平雾带），远海水面才会和天空无缝接上；以前是 *0.85 / *0.8 的近似色，水天之间
+  // 会切出一条硬直线。
+  float ts = clamp(dot(normalize(sdir.xz + vec2(1e-5)), normalize(uSunDirW.xz)) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 hz = mix(uHorAway, uHorAway * 1.15 + vec3(0.010, 0.014, 0.020), smoothstep(0.15, 0.8, ts));
+  hz = mix(hz, uHor * vec3(1.25, 1.18, 1.12), pow(ts, 5.0));
+  hz = mix(hz, uHor * vec3(1.9, 1.75, 1.6), pow(ts, 22.0));
+  hz += vec3(0.050, 0.036, 0.024) * (1.0 - 0.7 * ts);
+  outgoingLight = mix(outgoingLight, hz, smoothstep(220.0, 860.0, gSDist));
 }
 `;
 
@@ -194,8 +209,8 @@ function kb(i, e) {
   let t = WORLD_BOUNDS.seaY,
     // 240 段是为压制掠射角插值条带才加上去的；环纹真因是 uDetail 泡沫之后（见第 23 轮），
     // 这里退回 150 段：省约 6 万三角形，且该密度下条带已不可辨。
-    n = gv(16.35, 880, 0.75, 1.045, 150),
-    s = gv(48, 880, 0.9, 1.085, 120),
+    n = gv(16.35, 2000, 0.75, 1.045, 170),
+    s = gv(48, 2000, 0.9, 1.085, 140),
     r = clampZ(
       s
         .map((M) => -M)
@@ -230,14 +245,14 @@ function kb(i, e) {
       ((u[f++] = H), (u[f++] = t), (u[f++] = O));
     h.push(z, z + 2, z + 1, z + 1, z + 2, z + 3);
   };
-  (p(-880, -ZFAR, 16.35, ZFAR), p(-880, ZFAR, 16.35, ZFAR + 1));
+  (p(-2000, -ZFAR, 16.35, ZFAR), p(-2000, ZFAR, 16.35, ZFAR + 1));
   const d = new BufferGeometry();
   d.setAttribute("position", new BufferAttribute(u, 3));
   const v = new Float32Array(u.length);
   for (let M = 1; M < v.length; M += 3) v[M] = 1;
   (d.setAttribute("normal", new BufferAttribute(v, 3)),
     d.setIndex(h),
-    (d.boundingSphere = new Sphere(new Vector3(0, t, 0), 1300)));
+    (d.boundingSphere = new Sphere(new Vector3(0, t, 0), 2800)));
   const g = SKY_COLORS.horizonAway.clone().multiplyScalar(0.85),
     x = SKY_COLORS.horizon.clone().multiplyScalar(0.8),
     y = {
@@ -259,6 +274,12 @@ function kb(i, e) {
       uSunDirW: {
         value: SUN_LIGHT.dir.clone(),
       },
+      // 远海的地平线要和天空完全同色，否则水天交界会切出一条硬直线。
+      // 这三个 uniform 名字必须叫 uZen/uHor/uHorAway —— daycycle.js 就是靠它们
+      // 把水面的雾色跟着昼夜一起换的。
+      uZen: { value: SKY_COLORS.zenith.clone() },
+      uHor: { value: SKY_COLORS.horizon.clone() },
+      uHorAway: { value: SKY_COLORS.horizonAway.clone() },
     },
     b = new MeshStandardMaterial({
       color: 16777215,

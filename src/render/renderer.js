@@ -507,7 +507,7 @@ async function createRenderer(context) {
         n.shadowMap.needsUpdate = !0;
         context.bootProgress && (await context.bootProgress("采集环境反射", 0.94));
         try {
-          K();
+          await K();
         } catch (ie) {
           console.error(
             "[render] interior probe failed: " + ((ie && ie.stack) || ie),
@@ -634,7 +634,10 @@ async function createRenderer(context) {
       },
     },
     Q = null;
-  function K() {
+  // 启动屏分帧用：等一帧（rAF 回调运行前浏览器会先做一次样式/绘制提交），
+  // 这样 await 期间启动屏的动画和进度条能真的画出来。
+  const yieldFrame = () => new Promise((res) => requestAnimationFrame(() => res()));
+  async function K() {
     const ie = context.level && context.level.interiorBoxes;
     if (!ie || !ie.length) return;
     const F = ie[0],
@@ -666,9 +669,12 @@ async function createRenderer(context) {
         (n.toneMapping = $),
         n.setRenderTarget(null));
     }
+    // 立方体 6 面 + 阴影已经是最重的一段（软渲染下一眼能等十几秒），先让一帧。
+    await yieldFrame();
     (Q.out && Q.out.dispose(),
       (Q.out = Q.pmrem.fromCubemap(Q.cubeRT.texture)),
       (N.interiorEnv = Q.out.texture));
+    await yieldFrame();
     // 室内 IBL 换成 three.js 官方 RoomEnvironment：拿夜空天空盒当室内环境会把
     // 店里所有墙面染成冷蓝，换成中性影棚才正常。失败则保留原来的天空盒结果。
     try {
@@ -680,6 +686,7 @@ async function createRenderer(context) {
     } catch (__e) {
       console.warn("[env] RoomEnvironment failed, keep sky env", __e);
     }
+    await yieldFrame();
     let ue = 0,
       me = new Set();
     (r.traverse((ee) => {

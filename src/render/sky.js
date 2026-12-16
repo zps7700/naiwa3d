@@ -142,12 +142,15 @@ void main(){
   col += moonV * pow(s, 5200.0) * 2.2 * veil * uMoon * (1.0 - uEnv);
 
   // ---- below the horizon: fog over water, lit from the town ----
+  // 地平线处必须和上半球连续：d.y=0 时上半球是 hc + 暖雾带 + 月亮光晕，
+  // 原来这里直接跳成 hc*0.86 + 0.02，水天之间就切出一条硬直线（远海尽头更明显）。
   if (d.y < 0.0) {
     float t = clamp(-d.y * 4.0, 0.0, 1.0);
     vec3 low = mix(hc * 0.86 + vec3(0.020, 0.018, 0.016), vec3(0.012, 0.016, 0.022), uEnv);
     low += vec3(0.050, 0.034, 0.022) * exp(d.y * 7.0);
     low += uSunCol * pow(s, 40.0) * 0.35;
-    col = mix(hc + uSunCol * pow(s, 40.0) * 0.7, low, smoothstep(0.0, 1.0, t));
+    vec3 seam = hc + vec3(0.050, 0.036, 0.024) * (1.0 - 0.7 * ts) + uSunCol * pow(s, 40.0) * 0.7;
+    col = mix(seam, low, smoothstep(0.0, 1.0, t));
   }
   col = mix(col, min(col, vec3(6.0)), uEnv);
   gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);

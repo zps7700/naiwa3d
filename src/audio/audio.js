@@ -1252,6 +1252,41 @@ function u_(i, e, t) {
     }),
     ln("ui:click", () => ze("ui_click")),
     ln("ui:hover", () => ze("ui_hover")),
+    // ---- 本轮补的事件音（之前这些事件一个声音都没有）----
+    ln("ammo:refill", () => ze("pickup_ping", { gain: 0.8, jitter: 0.06 })),
+    ln("special:refill", () => ze("pickup_ping", { gain: 0.8, pitch: 1.15, jitter: 0.05 })),
+    ln("special:granted", () => ze("pickup_ping", { gain: 0.9, pitch: 0.92, jitter: 0.02 })),
+    ln("ammo:respawn", (te) => ze("pickup_ping", { pos: Hn(te && te.pos), gain: 0.45, pitch: 0.75, jitter: 0.1 })),
+    ln("weapon:throw", (te) => ze("throw_whoosh", { pos: Hn(te && te.pos), gain: 0.85, jitter: 0.08 })),
+    ln("aoe:explode", (te) => ze("explosion", { pos: Hn(te && te.pos), gain: 1, jitter: 0.05 })),
+    ln("weapon:explosion", (te) => ze("explosion", { pos: Hn(te && te.pos), gain: 0.95, jitter: 0.05 })),
+    ln("enemy:hit", (te) =>
+      ze("hit_thud", {
+        pos: Hn((te && (te.point || (te.enemy && te.enemy.pos))) || null),
+        gain: 0.65,
+        jitter: 0.14,
+      }),
+    ),
+    ln("player:hitEnemy", (te) =>
+      ze("hit_confirm", {
+        gain: te && te.killed ? 0.85 : 0.6,
+        pitch: te && te.weak ? 1.15 : 1,
+        jitter: 0.05,
+      }),
+    ),
+    ln("weapon:slot", () => ze("slot_swap", { gain: 0.55, jitter: 0.08 })),
+    ln("special:equip", () => ze("slot_swap", { gain: 0.55, pitch: 1.2, jitter: 0.06 })),
+    ln("match:start", () => ze("match_start", { gain: 0.9, jitter: 0 })),
+    ln("match:over", () => ze("match_over", { gain: 0.9, jitter: 0 })),
+    ln("match:tower", () => ze("tower_bell", { gain: 0.85, jitter: 0.02 })),
+    ln("player:rescued", () => ze("rescue_chime", { gain: 0.9, jitter: 0 })),
+    ln("radio:line", () => ze("radio_beep", { gain: 0.5, jitter: 0.02 })),
+    ln("match:clock", (te) => {
+      const he = +(te && te.left);
+      he > 0 &&
+        he <= 10 &&
+        ze("clock_tick", { gain: 0.35, pitch: 1 + (10 - he) * 0.02, jitter: 0 });
+    }),
     ln("game:state", (te) => {
       const he = ee;
       if (((ee = te.state || ee), ee === "playing" && he !== "paused")) {

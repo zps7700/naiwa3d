@@ -405,7 +405,9 @@ function batchStaticMeshes(
       (r.castShadow ? "c" : "n") +
       (r.receiveShadow ? "r" : "n") +
       ":" +
-      r.layers.mask;
+      r.layers.mask +
+      ":" +
+      r.renderOrder;
     n.has(c) ||
       n.set(c, {
         mat: r.material,
@@ -413,6 +415,7 @@ function batchStaticMeshes(
         cast: r.castShadow,
         recv: r.receiveShadow,
         layers: r.layers.mask,
+        order: r.renderOrder,
       });
     const u = r.geometry.clone();
     (u.applyMatrix4(r.matrixWorld), n.get(c).geos.push(u));
@@ -426,6 +429,7 @@ function batchStaticMeshes(
     ((a.castShadow = r.cast && e),
       (a.receiveShadow = r.recv && t),
       (a.layers.mask = r.layers),
+      (a.renderOrder = r.order),
       o.add(a));
   }
   for (const r of s) {

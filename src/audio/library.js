@@ -45,6 +45,17 @@ import {
   x8,
   y8,
   z8,
+  npPickup,
+  npWhoosh,
+  npConfirm,
+  npThud,
+  npMatchStart,
+  npMatchOver,
+  npBell,
+  npClack,
+  npBeep,
+  npRescue,
+  npTick,
 } from "./synthesis.js";
 import {
   $8,
@@ -609,6 +620,18 @@ const Go = {
     peak: 0.9,
     ir: 1,
   },
+  // ---- 本轮新增：对局/装备事件音效 ----
+  pickup_ping: { gen: npPickup, n: 2, sr: ki, peak: 0.55, bus: "near", max: 3, pri: 6 },
+  throw_whoosh: { gen: npWhoosh, n: 3, sr: pl, peak: 0.55, bus: "world", max: 4, pri: 6 },
+  hit_confirm: { gen: npConfirm, n: 2, sr: ki, peak: 0.5, bus: "dry", max: 4, pri: 8 },
+  hit_thud: { gen: npThud, n: 3, sr: pl, peak: 0.6, bus: "world", max: 5, pri: 7 },
+  match_start: { gen: npMatchStart, n: 1, sr: pl, peak: 0.7, bus: "dry", max: 1, pri: 9, boot: 0 },
+  match_over: { gen: npMatchOver, n: 1, sr: pl, peak: 0.7, bus: "dry", max: 1, pri: 9 },
+  tower_bell: { gen: npBell, n: 1, sr: pl, peak: 0.6, bus: "dry", max: 2, pri: 8 },
+  slot_swap: { gen: npClack, n: 2, sr: pl, peak: 0.45, bus: "near", max: 3, pri: 6 },
+  radio_beep: { gen: npBeep, n: 1, sr: pl, peak: 0.45, bus: "dry", max: 2, pri: 7 },
+  rescue_chime: { gen: npRescue, n: 1, sr: pl, peak: 0.6, bus: "dry", max: 1, pri: 9 },
+  clock_tick: { gen: npTick, n: 1, sr: pl, peak: 0.4, bus: "dry", max: 2, pri: 7 },
 };
 
 const i_ = {

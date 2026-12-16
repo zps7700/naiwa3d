@@ -197,11 +197,11 @@ function roofSlopeTiled(p) {
   const pitch = p.pitch ?? 0.26,
     span = Math.max(p.x1 - p.x0, 0.001),
     // v2 性能轮：行 10→8、每垄采样 1.6→1.25（瓦垄凹凸仍在，三角形再降一档）
-    n = p.n ?? Math.max(8, Math.ceil(p.pitch ? 8 : 10)),
+    n = p.n ?? Math.max(6, Math.ceil(p.pitch ? 6 : 8)),
     // 列数原来按"每垄 4 个采样点"给（span/pitch*4），一块 5 m 的坡面就是 77 列 × 11 行，
     // 瓦垄的起伏全靠这些顶点撑出来 —— 196 万三角形里屋面占大头就是这里。
     // 收到每垄 1.6 个采样点，配合略大的 amp，垄沟还在，三角形掉到四成左右。
-    m = Math.max(6, Math.round((span / pitch) * 1.25)),
+    m = Math.max(6, Math.round((span / pitch) * 1.0)),
     amp = p.tileAmp ?? 0.016,
     pos = [],
     uv = [],

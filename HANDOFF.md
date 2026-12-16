@@ -205,6 +205,15 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 - 距 v2 目标 ≤1.6M 还差 ~10 万三角、calls 仍无解（大头在阴影/后处理 pass，不在可见 mesh 上）。下一步：`frog-ally`/`lulu` 角色模型减面，
   或按距离给屋顶换低模 LOD；calls 要专门一轮动阴影更新或后处理合批。
 
+
+### 2026-12-16 夜 三：三角形达标（≤1.6M）
+
+- `town.js roofSlopeTiled`：行数 `8~10 → 6~8`；每垄采样 `*1.25 → *1.0`（再次收网格，瓦垄凹凸靠同 mesh 的 cos 起伏与瓦面贴图）。
+- `level.js`：合批后的 `level-merged` 里 `material.name === "stone_kerb"` 的 mesh 关 `castShadow`（贴地石沿，影子几乎不可辨，原本每帧 ~3.9 万三角进阴影 pass）。
+- `p-draws2.js`（q=high、白天、spec-p1）：**tris 1,593,520 ≤ 1.6M ✓（基线 1,863,088，−14.5%）**；calls 345（目标 ≤300，未达）；visible 152、programs 163、lights 19；check ✓ build 567 ms ✓。
+- 截图 `D:\Downloads\naiserve\rperf5\p1.jpg`：水榭攒尖顶、远屋顶轮廓、翼角/宝顶正常，无破面。
+- calls 剩余差距（345 vs 300）在阴影/后处理 pass：下一步研究 `shadowMap.needsUpdate` 节流或后处理合批。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

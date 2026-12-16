@@ -226,6 +226,10 @@ async function createLevel(context) {
   });
   merged.updateMatrixWorld(true);
   merged.matrixWorldAutoUpdate = false;
+  // 石沿（stone_kerb）是贴地的小件，几乎投不出可辨的影子，却占 ~3.9 万三角每帧进阴影 pass；关掉投影。
+  merged.traverse((o) => {
+    if (o.isMesh && o.material && o.material.name === "stone_kerb") o.castShadow = false;
+  });
   for (const node of [relayA, relayB, relayC]) {
     for (let i = node.children.length - 1; i >= 0; i--) node.remove(node.children[i]);
     t.dynRoot.add(node);

@@ -659,7 +659,7 @@ const l1 = {
   // reads as soil rather than as a dark puddle on the paving
   soil_bed: Nt("concrete", {
     tint: 0,
-    color: 2365970,
+    color: 5916208,
     rough: 1.35,
     wet: [0.0, 1.0, 0.6, 0.0],
     macro: [0.3, 0.22, 0.3, 0.7],

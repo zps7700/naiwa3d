@@ -249,8 +249,7 @@ function buildBambooGrove(context, runs, seed) {
     quad = new PlaneGeometry(1, 1),
     culmGeo = new CylinderGeometry(0.62, 1, 1, 4, 1, true),
     beds = new Batch(),
-    disc = new CircleGeometry(1, 16).rotateX(-Math.PI / 2),
-    mound = new ConeGeometry(1, 1, 16, 1, true),
+    tileGeo = new BoxGeometry(1, 1, 1),
     bedSpots = [];
 
   // 落点避让：以前只按 run 矩形随机撒点，不看周围有没有房子/围墙/栏杆 ——
@@ -273,7 +272,7 @@ function buildBambooGrove(context, runs, seed) {
       let x = run.x0 + rnd() * (run.x1 - run.x0),
         z = run.z0 + rnd() * (run.z1 - run.z0),
         h = run.h0 + rnd() * (run.h1 - run.h0),
-        n = 5 + ((rnd() * 4) | 0);
+        n = 8 + ((rnd() * 5) | 0);
       // 被挡住就重摇位置（最多 24 次），仍然挡住就跳过这一棵
       let tries = 0;
       while (!spotClear(x, z, clear) && ++tries < 24) {
@@ -288,7 +287,7 @@ function buildBambooGrove(context, runs, seed) {
         let ox = (rnd() - 0.5) * 1.5,
           oz = (rnd() - 0.5) * 1.5,
           hh = h * (0.82 + rnd() * 0.3),
-          rr = 0.022 + rnd() * 0.016,
+          rr = 0.013 + rnd() * 0.012,
           lean = (rnd() - 0.5) * 0.16,
           lean2 = (rnd() - 0.5) * 0.16;
         // the cylinder pivot is at its centre, so shift by half the height
@@ -302,22 +301,23 @@ function buildBambooGrove(context, runs, seed) {
           culms.add(culmGeo, mat(nx, ny, nz, lean2, 0, -lean, rr * 2.7, hh * 0.014, rr * 2.7));
         }
         // leaf sprays along the top half of each culm
-        let sprays = 7 + ((rnd() * 3) | 0);
+        let sprays = 11 + ((rnd() * 4) | 0);
         for (let sIdx = 0; sIdx < sprays; sIdx++) {
           let f = 0.5 + (sIdx / sprays) * 0.45 + rnd() * 0.08,
             ly = hh * f,
             lx = x + ox + lean * ly,
             lz = z + oz + lean2 * ly,
-            sz = 0.62 + rnd() * 0.42,
+            sz = 0.40 + rnd() * 0.30,
             ra = rnd() * Math.PI;
           leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra, 0, sz * 1.35, sz, 1));
           leaves.add(quad, mat(lx, ly, lz, (rnd() - 0.5) * 0.5, ra + Math.PI / 2, 0, sz * 1.35, sz, 1));
         }
       }
-      let br = 1.7 + rnd() * 1.0;
-      bedSpots.push([x, z, br]);
-      beds.add(disc, mat(x, 0.09, z, 0, rnd() * PI, 0, br, 1, br));
-      beds.add(mound, mat(x, 0.06, z, 0, rnd() * PI, 0, br * 0.9, 0.3, br * 0.9));
+      // 泥土地砖：不再做凸起的池沿/圆台（街面上就是一块突兀的底座）。
+      // 直接把竹丛脚下那一块铺地换成土色方砖：与地砖同一朝向、同一平面，只高 4 cm，
+      // 看上去就是"石铺装里留出来的一格泥土"。
+      bedSpots.push([x, z, 0.92]);
+      beds.add(tileGeo, mat(x, 0.02, z, 0, 0, 0, 1.86, 0.04, 1.86));
     }
   }
 
@@ -344,7 +344,7 @@ function buildBambooGrove(context, runs, seed) {
     side: DoubleSide,
     roughness: 0.88,
     metalness: 0,
-    color: 0x7f9459,
+    color: 0x8aa45f,
   });
   leafMat.name = "bamboo_leaf";
   let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });

@@ -165,6 +165,20 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
   截图 `D:\Downloads\naiserve\rbq\`（q1-overview / q2-quay-south / q3-quay-north / q5-rail-side）、
   `rbq2\spawn-front.jpg`（出生点正前方就有一丛竹）。check ✓ build 568 ms ✓。
 
+
+### 2026-12-16 夜：竹丛地脚改「土色地砖」+ 竹竿细化
+
+用户反馈「竹子做的有点差劲 / 一大坨底座很丑 / 先别用底座了，把竹子脚下的地砖换成泥土颜色」。
+
+- `townscape.js buildBambooGrove`：删掉黑色大圆盘 + 土锥（后改的青石圆沿也删了）；
+  改为**与铺地同朝向、同平面的 1.86×1.86 m 方形土色地砖**（BoxGeometry 1.86×0.04×1.86，中心 y=0.02），
+  就是「石铺装里留出来的一格泥土」，没有凸起底座。
+- `catalog.js soil_bed`：`color 0x241A12 → 0x5A4630`（近黑 → 暖土褐）。
+- 竹竿：每丛 `5~8` 根 → `8~12` 根；半径 `0.022~0.038` → `0.013~0.025`（细一半以上）；
+  叶簇：每竿 `7~9` → `11~14` 片，单片 `0.62~1.04 m` → `0.40~0.70 m`，叶色 `0x7f9459 → 0x8aa45f`。
+- 验收：`rbq6/spawn-front.jpg`（q=low、白天、出生点朝东）、局部放大 `crop-bamboo2.png`；
+  `check` ✓ `build` 580 ms ✓；截图时软件光栅启动较慢（120 s 才进入游戏），待机后正常。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

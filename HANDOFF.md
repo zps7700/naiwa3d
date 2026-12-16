@@ -218,6 +218,24 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 - shots（q=high、白天、no-hurt）D:\Downloads\naiserve\rroof1\：r1-roofup（檐下仰视：瓦垄/瓦当/滴水板整齐，无破面）、r2-roofup2、r3-street（街面看两间铺子的屋顶轮廓与檐口线正常，共 3 张，STATE ready:true errs:[]）。收网格（行 6~8、每垄 1 点）未见可见回归。
 - 本轮无代码改动。calls 345：renderer.info.autoReset=false，统计的是整帧所有 pass 的累加（阴影/后处理），阴影每帧刷新是作者注释里明确保留的（曾试 1/6 帧导致发飘）；要再降需专门做后处理合批，留待下轮。
 
+
+### 2026-12-16 夜：每帧渲染构成实测（pass 级探针）
+
+`p-draws2.js` 读到的 `calls 345 / tris 1.59M` 只是**半个帧**（`info.autoReset=false`，读的时机落在两段渲染之间）。
+用 `D:\Downloads\naiserve\p-passbreak.js` 包住 `renderer.render` 逐次读取 `info.render` 差值，结果（q=high、day、水榭机位、稳态帧）：
+
+| 段 | calls | tris | 说明 |
+|---|---|---|---|
+| 主渲染 `n.render(r, a)` | 158 | 753,710 | 含阴影 pass |
+| 湿路面平面反射 `render.renderWorld(n, s)` | 204 | 1,067,388 | **占总 calls 53%、三角 59%** |
+| 后处理（`Mesh`+`OrthographicCamera` ×26 个 quad） | 26 | 26 | bloom/AO/调色… |
+| **合计** | **388** | **1,821,124** | 上一处报的 345/1.59M 是读数时机问题 |
+
+反射 pass 在 `src/world/ground/asphalt.js` 的 `v()`（`d.pass`）：相机在水面下 0.3 m 以上触发，把主相机镜像后
+`render.renderWorld(n, s)`，渲染目标 = 主分辨率 × `quality.planar`；`config.js` 里 low/test = 0（关）、
+medium/high = 0.5、ultra = 1。它每帧和主渲染同几何（不含 layer 1 的枪与阴影），所以 `high` 上约一半的
+draw call 与三角形都花在这张 640×360 的模糊倒影图上。下一轮对这里下手（降 planar / 隔帧 / 反射里剔小物件）。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

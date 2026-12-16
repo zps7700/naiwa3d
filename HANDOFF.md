@@ -144,6 +144,16 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 注：软渲染 + 反复重开 Chrome 时，偶尔会在 4%「唤醒渲染器」处出现 44–105 秒的间隔（WebGL 上下文建立等待），
 与本次改动无关（改造前也出现过一次 105 s）；`npm run check`、`npm test`、`npm run build` 均通过。
 
+### 2026-12-16 用户实机反馈 U1–U3
+
+| 编号 | 现象 | 根因 | 修法 |
+|---|---|---|---|
+| U1 | 竹竿从石栏/房屋/远景村里穿出 | 竹丛落点只在 run 矩形里随机撒，不看周围物件；滨水三簇贴在 x≈15.9 的石栏上 | `townscape.js`：落点遇碰撞盒/远景村占位就重摇（最多24次），放不下跳过；`CLEAR=2.9`（竹冠外伸+出檐）；`farTownRects` 由 `buildFarTown` 登记；北排退到 z -22.5..-16.8、南排 26.7..36；滨水三簇撤掉。结果 **70 丛在 / 10 丛跳过** |
+| U2 | 铺子前后两个门 | `shopHouse` 后墙留了后门洞 + 后门扇 | 去掉后门：后墙外壳/内衬/台基/碰撞全部改实墙，删 `doorSet` 后门与 `backZ`。`G.doors` **40 → 20** |
+| U3 | 南排铺子上层露出桌椅木板（悬空） | `furnish` 里 `zf` 随 facing 变号，但 `-zf+…`/`zf-…` 偏移没跟着翻 → facing=-1 的陈设跑到墙外 | `interior.js` 新增 `sg = zf<0 ? -1 : 1`，17 处偏移乘 `sg`（内柱/柜台/内衬/踢脚/地缝/二层矮桌卷席等） |
+
+截图：`D:\Downloads\naiserve\ru1\`（u3-spawn-right / u3-south-row-up / u3-south-row-2 / u1-*）；三闸门：check ✓、test ✓、build 646ms ✓。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

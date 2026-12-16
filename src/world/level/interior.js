@@ -533,6 +533,10 @@ export function furnish(t, F, o) {
     // 3 cm 的"后墙内衬"糊在临街门洞上，从街上看到的就是一块米色平板。
     zf = ((o.facing ?? 1) * d) / 2,
     y0 = o.y0 ?? 0,
+    // sg = 「朝街」方向的符号。zf 会随 facing 变号，凡是拿 -zf / zf 当基准的偏移
+    // 都要乘 sg 才朝屋内：不乘的话 facing=-1 的南排铺子，二层矮桌、卷席、
+    // 柜台、内衬墙全都跑到墙外/门前半空（街上看就是悬空的桌椅木板）。
+    sg = zf < 0 ? -1 : 1,
     M = (m) => m;
   const colLocal = (m, x0, x1, ya, yb, z0, z1, op) => {
     const a = F.world(x0, z0),
@@ -556,7 +560,7 @@ export function furnish(t, F, o) {
     for (const cz of [-1, 1]) {
       // 楼梯已撤掉，四角内柱都立起来
       const px = cx * (w / 2 - 0.52),
-        pz = cz * (zf - 0.52);
+        pz = cz * (zf - sg * 0.52);
       box("lacquer_red", 0.22, h1 - 0.12, 0.22, px, y0 + (h1 - 0.12) / 2, pz);
       box("stone_kerb", 0.34, 0.14, 0.34, px, y0 + 0.07, pz);
       colLocal("lacquer_red", px - 0.16, px + 0.16, y0, y0 + h1, pz - 0.16, pz + 0.16);
@@ -565,7 +569,7 @@ export function furnish(t, F, o) {
   // 柜台：靠后墙，右端停在楼梯口之前（楼梯在 x>0 那一侧）
   const cw = 2.3,
     cx = -w / 4,
-    cz0 = -zf + 0.58;
+    cz0 = -zf + sg * 0.58;
   box("timber", cw, 0.86, 0.58, cx, y0 + 0.43, cz0);
   box("stone_paving", cw + 0.14, 0.09, 0.7, cx, y0 + 0.9, cz0, { cast: false });
   for (const s of [-1, 1]) box("timber", 0.5, 0.5, 0.62, cx + s * 0.72, y0 + 0.25, cz0);
@@ -597,7 +601,7 @@ export function furnish(t, F, o) {
   // 吊灯：三盏（两盏中间 + 一盏靠门），夜里室内有层次而不是一盏顶光
   for (const s of [-1, 1, 0]) {
     const lx = s === 0 ? 0 : (s * w) / 4,
-      lz = s === 0 ? zf - 1.0 : 0,
+      lz = s === 0 ? zf - sg * 1.0 : 0,
       ly = y0 + h1 - 0.66;
     box("timber", 0.03, 0.5, 0.03, lx, ly + 0.28, lz, { cast: false });
     box("window_paper", 0.26, 0.3, 0.26, lx, ly, lz);
@@ -618,13 +622,13 @@ export function furnish(t, F, o) {
   // 站在店里能看到外墙的脏和蓝。贴一层 3 cm 的干净内衬，只做不朝街的三面。
   // 内衬要比净空略微"做大"一点（+0.18 m），否则外壳墙会从内衬边上露出一条
   // ——从店里看就是一块突如其来的深蓝墙板。多出来的部分藏在外壳墙的厚度里。
-  box("plaster_clean", w + 0.18, h1 + 0.06, 0.03, 0, y0 + (h1 + 0.06) / 2, -zf + 0.02, { cast: false });
+  box("plaster_clean", w + 0.18, h1 + 0.06, 0.03, 0, y0 + (h1 + 0.06) / 2, -zf + sg * 0.02, { cast: false });
   for (const s2 of [-1, 1])
     box("plaster_clean", 0.03, h1 + 0.06, d + 0.18, s2 * (w / 2 - 0.02), y0 + (h1 + 0.06) / 2, 0, { cast: false });
 
   // 踢脚线：墙地交接原来是一刀切，加一圈 9 cm 木踢脚才像屋子
   for (const s of [-1, 1]) {
-    box("timber", w - 0.26, 0.09, 0.03, 0, y0 + 0.045, s * (zf - 0.13), { cast: false });
+    box("timber", w - 0.26, 0.09, 0.03, 0, y0 + 0.045, s * (zf - sg * 0.13), { cast: false });
     box("timber", 0.03, 0.09, d - 0.26, s * (w / 2 - 0.13), y0 + 0.045, 0, { cast: false });
   }
 
@@ -643,26 +647,26 @@ export function furnish(t, F, o) {
   }
   // 背光面（左墙）再补一处低位暖光：它只吃环境光，光靠半高灯位压不住冷灰
   {
-    const pl = F.world(-(w / 2 - 0.5), -zf + 1.6);
+    const pl = F.world(-(w / 2 - 0.5), -zf + sg * 1.6);
     t.G.lanternSpots && t.G.lanternSpots.push([pl[0], y0 + 1.15, pl[1]]);
   }
 
   // 门内侧反弹光：门洞进来的冷白天光把迎光墙染成薄荷绿，靠一处低位暖光位中和
   {
-    const pd = F.world(0, zf - 1.15);
+    const pd = F.world(0, zf - sg * 1.15);
     t.G.lanternSpots && t.G.lanternSpots.push([pd[0], y0 + 1.25, pd[1]]);
   }
 
   // 地缝：几道深色板缝，房间才不像一块整板
   for (let i = 1; i < 5; i++)
-    box("timber", w - 0.5, 0.012, 0.03, 0, y0 + 0.045, -zf + 0.35 + (i * (d - 0.9)) / 5, {
+    box("timber", w - 0.5, 0.012, 0.03, 0, y0 + 0.045, -zf + sg * (0.35 + (i * (d - 0.9)) / 5), {
       cast: false,
     });
 
   // 二层楼梯井栏杆：不做会直接从洞口掉下去。
   // 横杆必须顶到两侧山墙（原先收到 zf-0.6，末端悬在墙面前 0.6 m 的空中）。
   const ry2 = y0 + h1,
-    rz = zf - 0.14;
+    rz = zf - sg * 0.14;
   for (const s of [-1, 1]) {
     box("timber_red", 0.07, 0.9, 0.07, sx - 0.72, ry2 + 0.45, s * rz, { cast: false });
     // 中柱：长栏杆不加柱会明显下垂
@@ -686,19 +690,19 @@ export function furnish(t, F, o) {
   if ((o.floors ?? 2) > 1) {
     const fy = ry2 + 0.02;
     // 两只货箱（叠放）
-    box("timber", 0.72, 0.56, 0.6, -w / 4, fy + 0.28, -zf + 0.9);
-    box("timber", 0.66, 0.5, 0.56, -w / 4 + 0.02, fy + 0.81, -zf + 0.92, { cast: false });
+    box("timber", 0.72, 0.56, 0.6, -w / 4, fy + 0.28, -zf + sg * 0.9);
+    box("timber", 0.66, 0.5, 0.56, -w / 4 + 0.02, fy + 0.81, -zf + sg * 0.92, { cast: false });
     // 矮桌 + 桌面上的陶罐
-    box("timber_red", 1.15, 0.08, 0.66, -w / 4 + 0.1, fy + 0.62, zf - 1.4);
+    box("timber_red", 1.15, 0.08, 0.66, -w / 4 + 0.1, fy + 0.62, zf - sg * 1.4);
     for (const cx of [-0.42, 0.42])
       for (const cz of [-0.24, 0.24])
-        box("timber", 0.08, 0.6, 0.08, -w / 4 + 0.1 + cx, fy + 0.3, zf - 1.4 + cz, { cast: false });
-    box("stone_kerb", 0.18, 0.26, 0.18, -w / 4 + 0.24, fy + 0.79, zf - 1.32, { cast: false });
+        box("timber", 0.08, 0.6, 0.08, -w / 4 + 0.1 + cx, fy + 0.3, zf - sg * 1.4 + cz, { cast: false });
+    box("stone_kerb", 0.18, 0.26, 0.18, -w / 4 + 0.24, fy + 0.79, zf - sg * 1.32, { cast: false });
     // 卷起的席子靠在左墙
     for (let i = 0; i < 3; i++)
-      box("timber", 0.16, 0.16, 1.5, -w / 2 + 0.24 + i * 0.17, fy + 0.1, -zf + 2.4, { cast: false });
+      box("timber", 0.16, 0.16, 1.5, -w / 2 + 0.24 + i * 0.17, fy + 0.1, -zf + sg * 2.4, { cast: false });
     // 地面防滑：靠窗一块席纹地面
-    box("tarp", 1.6, 0.02, 1.2, w / 4, fy + 0.012, zf - 1.6, { cast: false });
+    box("tarp", 1.6, 0.02, 1.2, w / 4, fy + 0.012, zf - sg * 1.6, { cast: false });
   }
 }
 

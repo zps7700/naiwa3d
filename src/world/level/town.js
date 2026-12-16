@@ -504,13 +504,12 @@ function shopHouse(t, lot) {
     winW = Math.min(1.3, bay - 0.55),
     winH = 1.32,
     winY = 1.12,
-    backZ = -w / 2 + 1.35,
     upperFloorY = h1;
   // 台基四片，前后留门洞
   wallX(F, { x0: -w / 2 - 0.15, x1: w / 2 + 0.15, z: zf + 0.15, h: 0.62, mat: "stone_wall",
     openings: [{ c: 0, w: doorW + 0.3, y0: 0, h: 0.62 }] });
-  wallX(F, { x0: -w / 2 - 0.15, x1: w / 2 + 0.15, z: -zf - 0.15, h: 0.62, mat: "stone_wall",
-    openings: [{ c: backZ, w: doorW + 0.3, y0: 0, h: 0.62 }] });
+  // 后沿不再留门洞：铺子只留临街一道门（用户要求：不要把屋子做成前后两个门）
+  wallX(F, { x0: -w / 2 - 0.15, x1: w / 2 + 0.15, z: -zf - 0.15, h: 0.62, mat: "stone_wall" });
   wallZ(F, { x: -w / 2 - 0.15, z0: -zf - 0.3, z1: zf + 0.3, h: 0.62, mat: "stone_wall" });
   wallZ(F, { x: w / 2 + 0.15, z0: -zf - 0.3, z1: zf + 0.3, h: 0.62, mat: "stone_wall" });
   F.box("stone_kerb", w + 0.42, 0.08, d + 0.42, 0, 0.04, 0, { cast: false });
@@ -562,8 +561,7 @@ function shopHouse(t, lot) {
   // 门前不做踏跺，也不再???找平???：那???0.02 厚的板原来放???y=0.012???
   // 比街面铺装顶面（0.16）低 15 cm，等于在门口挖了一道暗槽???
   // 街面本身已经与室内地坪齐平，直接推门进去即可???
-  wallX(F, { x0: -w / 2, x1: w / 2, z: -zf, h, mat: shellMat,
-    openings: [{ c: backZ, w: doorW, y0: 0, h: doorH }] });
+  wallX(F, { x0: -w / 2, x1: w / 2, z: -zf, h, mat: shellMat });
   wallZ(F, { x: -w / 2, z0: -zf, z1: zf, h, mat: shellMat });
   wallZ(F, { x: w / 2, z0: -zf, z1: zf, h, mat: shellMat });
   // 铺子之间留了 0.7 m 间距，两片山墙之间会透出一条竖直暗缝。各向外???0.3 m
@@ -583,7 +581,6 @@ function shopHouse(t, lot) {
     h: h - 0.1,
     y0: 0.02,
     mat: innerMat,
-    openings: [{ c: backZ, w: doorW, y0: 0, h: doorH }],
   });
   // 室内抹灰内皮：三面各???2 cm 细颗粒抹灰，屋里近看不再是大块墨渍???
   // 必须凸出墙内表面 1 cm，否则和墙皮共面直接 z-fighting???
@@ -602,8 +599,7 @@ function shopHouse(t, lot) {
   const ht = 0.28;
   wallCol(-w / 2, zf - ht / 2, -doorW / 2, zf + ht / 2, 0, h, shellMat);
   wallCol(doorW / 2, zf - ht / 2, w / 2, zf + ht / 2, 0, h, shellMat);
-  wallCol(-w / 2, -zf - ht / 2, backZ - doorW / 2, -zf + ht / 2, 0, h, shellMat);
-  wallCol(backZ + doorW / 2, -zf - ht / 2, w / 2, -zf + ht / 2, 0, h, shellMat);
+  wallCol(-w / 2, -zf - ht / 2, w / 2, -zf + ht / 2, 0, h, shellMat);
   wallCol(-w / 2 - ht / 2, -zf, -w / 2 + ht / 2, zf, 0, h, shellMat);
   wallCol(w / 2 - ht / 2, -zf, w / 2 + ht / 2, zf, 0, h, shellMat);
   // 室内地坪
@@ -648,7 +644,6 @@ function shopHouse(t, lot) {
   //   });
   // ---- 门与可开???----
   doorSet(t, F, { lx: 0, lz: zf, dir: facing, w: doorW, h: doorH, mat: "timber_red" });
-  doorSet(t, F, { lx: backZ, lz: -zf, dir: -facing, w: doorW, h: doorH, mat: "timber_red" });
   // ---- 室内陈设 ----
   furnish(t, F, { w, d, h1, sx, y0: 0, floors, facing });
   // 60% 的铺子点灯、40% 打烊（窗纸暗）。整条街不再是清一色的亮灯箱。
@@ -2547,6 +2542,8 @@ function buildFarTown(t) {
       dep = 3 + rnd() * 3.5;
     if (x > 36 || x < -40) continue;
     t.box("plaster_stained", w, h, dep, x, h / 2, z, { cast: false });
+    // 远景村 40 间占位（含出檐 0.7 m）：townscape 的竹丛落点要避开它们
+    (t.G.farTownRects || (t.G.farTownRects = [])).push([x - w / 2 - 0.7, x + w / 2 + 0.7, z - dep / 2 - 0.7, z + dep / 2 + 0.7]);
     const F = localFrame(t, x, 0, z, 0);
     // far town silhouette: at 17 degrees of pitch these read as flat lids with a
     // bar on top, so the pitch is pushed to something a roof can be seen through.

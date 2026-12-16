@@ -253,12 +253,35 @@ function buildBambooGrove(context, runs, seed) {
     mound = new ConeGeometry(1, 1, 16, 1, true),
     bedSpots = [];
 
+  // 落点避让：以前只按 run 矩形随机撒点，不看周围有没有房子/围墙/栏杆 ——
+  // 于是竹竿从远景村屋身、南排屋脊、滨水石栏里穿出来。
+  // 现在按「碰撞盒（屋体/栏杆等，台基低盒跳过）」+「远景村屋占位 farTownRects」逐棵试位，放不下就不放。
+  const blockers = [];
+  for (const b of (context.physics && context.physics.boxes) || [])
+    if (b.max.y > 0.25) blockers.push([b.min.x, b.max.x, b.min.z, b.max.z]);
+  for (const r of context.farTownRects || []) blockers.push(r);
+  const CLEAR = 2.9; // 一丛竹子最大水平外伸（竿偏 ±0.75 + 斜竿 ≈0.7 + 叶簇 ≈0.7）+ 屋檐 0.7
+  const spotClear = (x, z) => {
+    for (const b of blockers) if (x + CLEAR > b[0] && x - CLEAR < b[1] && z + CLEAR > b[2] && z - CLEAR < b[3]) return false;
+    return true;
+  };
+  let skipped = 0;
   for (let run of runs) {
     for (let i = 0; i < run.count; i++) {
       let x = run.x0 + rnd() * (run.x1 - run.x0),
         z = run.z0 + rnd() * (run.z1 - run.z0),
         h = run.h0 + rnd() * (run.h1 - run.h0),
         n = 5 + ((rnd() * 4) | 0);
+      // 被挡住就重摇位置（最多 24 次），仍然挡住就跳过这一棵
+      let tries = 0;
+      while (!spotClear(x, z) && ++tries < 24) {
+        x = run.x0 + rnd() * (run.x1 - run.x0);
+        z = run.z0 + rnd() * (run.z1 - run.z0);
+      }
+      if (!spotClear(x, z)) {
+        skipped++;
+        continue;
+      }
       for (let k = 0; k < n; k++) {
         let ox = (rnd() - 0.5) * 1.5,
           oz = (rnd() - 0.5) * 1.5,
@@ -296,6 +319,12 @@ function buildBambooGrove(context, runs, seed) {
     }
   }
 
+  let root = new Group();
+  root.name = "bamboo-grove";
+  root.userData.clumps = bedSpots.length;
+  root.userData.skipped = skipped;
+  context.bambooStats = { clumps: bedSpots.length, skipped };
+  if (!bedSpots.length) return root;
   let bedMesh = createMesh(beds.geometry(), context.mats.get("soil_bed"), { cast: false, recv: true });
   bedMesh.name = "bamboo_beds";
   bedMesh.renderOrder = 1;
@@ -319,8 +348,6 @@ function buildBambooGrove(context, runs, seed) {
   let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
   leafMesh.name = "bamboo_leaves";
 
-  let root = new Group();
-  root.name = "bamboo-grove";
   root.add(culmMesh);
   root.add(leafMesh);
   return root;
@@ -627,20 +654,17 @@ export function createTownscapeBackdrop(context) {
   let grove = buildBambooGrove(
     context,
     [
-      // behind the north row
-      { x0: -44, x1: -2, z0: -21, z1: -14, count: 30, h0: 6.6, h1: 9.2 },
-      // behind the south row
-      { x0: -44, x1: 16, z0: 24, z1: 34, count: 34, h0: 6.6, h1: 9.2 },
+      // behind the north row（外墙背沿 z≈-13.1、出檐到 -13.8；离檐口再留 2.9 m）
+      { x0: -44, x1: -2, z0: -22.5, z1: -16.8, count: 30, h0: 6.6, h1: 9.2 },
+      // behind the south row（外墙背沿 23.0、出檐 23.7 → z0 26.7；远景村屋再靠 farTownRects 避让）
+      { x0: -44, x1: 16, z0: 26.7, z1: 36, count: 34, h0: 6.6, h1: 9.2 },
       // far bank, across the canal
       { x0: 38, x1: 51.5, z0: -46, z1: -22, count: 0, h0: 6.2, h1: 8.6 }, { x0: 38, x1: 51.5, z0: -2, z1: 46, count: 0, h0: 6.2, h1: 8.6 },
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
-      // the near quay: a low grove right behind the west bank railing, so the
-      // canal edge is not a bare strip of stone. Kept short (4.2~6.0 m) on
-      // purpose: tall bamboo here would wall off the water from the street.
-      { x0: 14.4, x1: 15.8, z0: -25.5, z1: -15.5, count: 4, h0: 3.4, h1: 4.6 },
-      { x0: 14.4, x1: 15.8, z0: -8.5, z1: -1.5, count: 3, h0: 3.4, h1: 4.4 },
-      { x0: 14.4, x1: 15.8, z0: 5.5, z1: 14.5, count: 4, h0: 3.4, h1: 4.6 },
+      // 滨水三簇已撤：原来撒在 x 14.4..15.8，紧贴 x≈15.9 的石栏（栏墙 0.56 高），
+      // 竹冠半径 1.5~2.2 m 整个盖过栏墙、竹竿从墙里穿出来；而且 z -8.5..-1.5 那一簇
+      // 正压着桥台（stone_kerb 踏步）与引道。要恢复得另找一块离栏杆 2.9 m 的空地。
     ],
     7,
   );

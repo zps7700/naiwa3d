@@ -154,6 +154,17 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 
 截图：`D:\Downloads\naiserve\ru1\`（u3-spawn-right / u3-south-row-up / u3-south-row-2 / u1-*）；三闸门：check ✓、test ✓、build 646ms ✓。
 
+
+### 2026-12-16 晚：滨水竹丛恢复（用户：看不到竹子了）
+
+- 上一轮把滨水三簇全撤后，出生点正前方（望东）看不到竹子了。恢复为矮竹（3.4~4.6 m）并西移 2 m：
+  `townscape.js` 新增第三个参数 `run.clear`（矮竹不进屋檐，按自身冠幅留距），三簇用 `clear: 2.2`：
+  x 12.4..13.5 / z -25.5..-16.0（4 丛）、-9.5..-4.6（3 丛，避开桥头 z -2.7..4.5）、5.5..14.5（4 丛）。
+  离石栏外沿（x≈15.79）仍留 2.2 m 余量、落点继续走碰撞过滤。
+- 探针 `bambooStats`：**78 丛在 / 13 丛跳过**（原 70/10，新增 11 个落点里 8 个站住）。
+  截图 `D:\Downloads\naiserve\rbq\`（q1-overview / q2-quay-south / q3-quay-north / q5-rail-side）、
+  `rbq2\spawn-front.jpg`（出生点正前方就有一丛竹）。check ✓ build 568 ms ✓。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

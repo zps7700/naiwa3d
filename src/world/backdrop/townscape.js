@@ -261,12 +261,14 @@ function buildBambooGrove(context, runs, seed) {
     if (b.max.y > 0.25) blockers.push([b.min.x, b.max.x, b.min.z, b.max.z]);
   for (const r of context.farTownRects || []) blockers.push(r);
   const CLEAR = 2.9; // 一丛竹子最大水平外伸（竿偏 ±0.75 + 斜竿 ≈0.7 + 叶簇 ≈0.7）+ 屋檐 0.7
-  const spotClear = (x, z) => {
-    for (const b of blockers) if (x + CLEAR > b[0] && x - CLEAR < b[1] && z + CLEAR > b[2] && z - CLEAR < b[3]) return false;
+  const spotClear = (x, z, r) => {
+    for (const b of blockers) if (x + r > b[0] && x - r < b[1] && z + r > b[2] && z - r < b[3]) return false;
     return true;
   };
   let skipped = 0;
   for (let run of runs) {
+    // 矮竹（滨水那几簇）不进屋檐，只需按自己的冠幅留距，可由 run.clear 单独指定
+    const clear = run.clear ?? CLEAR;
     for (let i = 0; i < run.count; i++) {
       let x = run.x0 + rnd() * (run.x1 - run.x0),
         z = run.z0 + rnd() * (run.z1 - run.z0),
@@ -274,11 +276,11 @@ function buildBambooGrove(context, runs, seed) {
         n = 5 + ((rnd() * 4) | 0);
       // 被挡住就重摇位置（最多 24 次），仍然挡住就跳过这一棵
       let tries = 0;
-      while (!spotClear(x, z) && ++tries < 24) {
+      while (!spotClear(x, z, clear) && ++tries < 24) {
         x = run.x0 + rnd() * (run.x1 - run.x0);
         z = run.z0 + rnd() * (run.z1 - run.z0);
       }
-      if (!spotClear(x, z)) {
+      if (!spotClear(x, z, clear)) {
         skipped++;
         continue;
       }
@@ -662,9 +664,13 @@ export function createTownscapeBackdrop(context) {
       { x0: 38, x1: 51.5, z0: -46, z1: -22, count: 0, h0: 6.2, h1: 8.6 }, { x0: 38, x1: 51.5, z0: -2, z1: 46, count: 0, h0: 6.2, h1: 8.6 },
       // west rim, closes the street at the vanishing point
       { x0: -54, x1: -44, z0: -22, z1: 26, count: 16, h0: 6.2, h1: 8.6 },
-      // 滨水三簇已撤：原来撒在 x 14.4..15.8，紧贴 x≈15.9 的石栏（栏墙 0.56 高），
-      // 竹冠半径 1.5~2.2 m 整个盖过栏墙、竹竿从墙里穿出来；而且 z -8.5..-1.5 那一簇
-      // 正压着桥台（stone_kerb 踏步）与引道。要恢复得另找一块离栏杆 2.9 m 的空地。
+      // 滨水三簇（恢复，2026-12-16 晚）：原来撒在 x 14.4..15.8，紧贴 x≈15.9 的石栏，
+      // 竹冠盖过栏墙 → 竹竿穿石栏。现改成矮竹（3.4~4.6 m）、西移 2 m 到 x 12.4..13.5，
+      // clear 2.2：冠幅最大约 2.2 m，离石栏外沿 15.79 仍有余量；桥头 z -2.7..4.5 是桥面
+      // 与桥台，中间那簇改到桥北 z -9.5..-4.6。落点仍走碰撞过滤，挡住就跳过。
+      { x0: 12.4, x1: 13.5, z0: -25.5, z1: -16.0, count: 4, h0: 3.4, h1: 4.6, clear: 2.2 },
+      { x0: 12.4, x1: 13.5, z0: -9.5, z1: -4.6, count: 3, h0: 3.4, h1: 4.4, clear: 2.2 },
+      { x0: 12.4, x1: 13.5, z0: 5.5, z1: 14.5, count: 4, h0: 3.4, h1: 4.6, clear: 2.2 },
     ],
     7,
   );

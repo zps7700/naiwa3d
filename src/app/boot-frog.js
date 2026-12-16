@@ -74,7 +74,8 @@ export function mountBootFrog(canvas, host) {
     stopped = !1,
     ready = !1,
     t = 0,
-    last = performance.now();
+    last = performance.now(),
+    lastDraw = -1e9;
 
   function waitRig() {
     if (stopped) return;
@@ -91,7 +92,7 @@ export function mountBootFrog(canvas, host) {
   function resize() {
     const w = Math.max(1, canvas.clientWidth || 300),
       h = Math.max(1, canvas.clientHeight || 340),
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     (renderer.setPixelRatio(dpr), renderer.setSize(w, h, !1));
     (camera.aspect = w / h), camera.updateProjectionMatrix();
   }
@@ -109,6 +110,11 @@ export function mountBootFrog(canvas, host) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     if (!ready) return;
+    // 半身像只是启动屏的装饰：呼吸/转头都是极慢的待机动作，30fps 封顶足够。
+    // 启动阶段主线程正在烘材质、编译着色器，这里每帧再多画一个带 5 灯 + MSAA
+    // 的独立 WebGL 场景，会和主渲染抢 GPU/CPU —— 限到 ~15fps 并把 DPR 压到 1.25。
+    if (now - lastDraw < 66) return;
+    lastDraw = now;
     t += dt;
     // 极小幅度的呼吸与转头：标准待机，不是乱晃。
     pivot.rotation.y = Math.PI + 0.08 + Math.sin(t * 0.34) * 0.045;
@@ -121,10 +127,15 @@ export function mountBootFrog(canvas, host) {
     stopped = !0;
     cancelAnimationFrame(raf);
     ro && ro.disconnect();
-    try {
-      renderer.dispose();
-      renderer.forceContextLoss && renderer.forceContextLoss();
-    } catch {}
+    // 延后释放：启动层淡出的同一帧玩家已经开始看游戏，这时 forceContextLoss
+    // 会让 GPU 进程回收第二个上下文、把刚进游戏的第一帧卡住。
+    // 停帧之后上下文已不再绘制，等 1.5 秒再回收，避开头几帧。
+    setTimeout(() => {
+      try {
+        renderer.dispose();
+        renderer.forceContextLoss && renderer.forceContextLoss();
+      } catch {}
+    }, 1500);
   }
 
   raf = requestAnimationFrame(frame);

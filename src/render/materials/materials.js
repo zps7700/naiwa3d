@@ -395,16 +395,19 @@ async function createMaterials(context) {
   async function prebake(report) {
     const names = Object.keys(l1),
       N = names.length;
+    // 进度从 0.12 一路走到 0.42：这一段是启动最久的一步（74 套材质逐个烘 MRT），
+    // 以前只占 0.02 的进度条，看起来像卡在 13% 不动。
+    // 让出频率从 8 ms 收紧到 3 ms：单帧最多只烘一小段，启动屏动画不被长任务压住。
     const pause = (msg, i) =>
       report
-        ? Promise.resolve(report(msg, 0.12 + 0.02 * (i / N)))
+        ? Promise.resolve(report(msg, 0.12 + 0.3 * (i / N)))
         : new Promise((r) => requestAnimationFrame(() => r()));
     let last = performance.now();
     for (let i = 0; i < N; i++) {
       try {
         w(names[i]);
       } catch (e) {}
-      if (performance.now() - last > 8) {
+      if (performance.now() - last > 3) {
         await pause("调配涂料、锈迹与雨水 " + (i + 1) + "/" + N, i + 1);
         last = performance.now();
       }

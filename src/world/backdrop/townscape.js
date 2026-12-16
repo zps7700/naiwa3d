@@ -294,7 +294,7 @@ function buildBambooGrove(context, runs, seed) {
         culms.add(culmGeo, mat(x + ox + lean * hh * 0.5, hh / 2, z + oz + lean2 * hh * 0.5, lean2, 0, -lean, rr * 2, hh, rr * 2));
         // 竹节：同一根竹竿上每隔 0.13h 套一圈微鼓的短环（同一 batch、同一材质，
         // 只靠加粗和明暗读出来）。没有节，整丛就是一把绿色圆棍。
-        for (let nd = 0.18; nd < 0.94; nd += 0.20) {
+        for (let nd = 0.18; nd < 0.94; nd += 0.27) {
           let ny = hh * nd,
             nx = x + ox + lean * ny,
             nz = z + oz + lean2 * ny;
@@ -347,7 +347,8 @@ function buildBambooGrove(context, runs, seed) {
     color: 0x8aa45f,
   });
   leafMat.name = "bamboo_leaf";
-  let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: true, recv: false });
+  // 叶簇是 alphaTest 的交叉片，进阴影 pass 既费 depth 采样又只投出一团糊影，投影关掉
+  let leafMesh = createMesh(leaves.geometry(), leafMat, { cast: false, recv: false });
   leafMesh.name = "bamboo_leaves";
 
   root.add(culmMesh);

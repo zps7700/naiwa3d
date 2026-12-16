@@ -179,6 +179,22 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 - 验收：`rbq6/spawn-front.jpg`（q=low、白天、出生点朝东）、局部放大 `crop-bamboo2.png`；
   `check` ✓ `build` 580 ms ✓；截图时软件光栅启动较慢（120 s 才进入游戏），待机后正常。
 
+
+### 2026-12-16 夜：性能（竹叶不投影 / 竹节减半）—— 部分达成
+
+按 v2 提示词 §6 先测后改，q=high、白天、spec-p1 机位、`p-draws2.js`：
+
+| 指标 | 改前 | 改后 | 目标 |
+|---|---|---|---|
+| renderer calls | 351 | 352 | ≤300 |
+| renderer triangles | 1,863,088 | **1,806,184（−56,904，−3.1%）** | ≤1.6M |
+
+- `townscape.js`：`bamboo_leaves` 的 `castShadow` 改 `false`（alphaTest 交叉片进阴影 pass 费采样、投影还是一团糊影）；
+  竹节环间距 `0.20 → 0.27`（每竿 4 环 → 3 环）。
+- 现状：calls 的大头不在可见 mesh（156 个）而在阴影/后处理 pass；tris 大头是 `roof_tile` 125k、`timber` 84k
+  与角色模型（`Material.001` 55k、frog-ally 5 件共 54k）。下一步：屋顶 `n` 行数/列数再收一档、或按距离换 LOD；
+  calls 需要动阴影更新频率或合批后处理 pass，风险较高，留待专门一轮。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

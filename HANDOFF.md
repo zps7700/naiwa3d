@@ -214,6 +214,10 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 - 截图 `D:\Downloads\naiserve\rperf5\p1.jpg`：水榭攒尖顶、远屋顶轮廓、翼角/宝顶正常，无破面。
 - calls 剩余差距（345 vs 300）在阴影/后处理 pass：下一步研究 `shadowMap.needsUpdate` 节流或后处理合批。
 
+### 2026-12-16 夜 四：屋顶收网格后的近景验收
+- shots（q=high、白天、no-hurt）D:\Downloads\naiserve\rroof1\：r1-roofup（檐下仰视：瓦垄/瓦当/滴水板整齐，无破面）、r2-roofup2、r3-street（街面看两间铺子的屋顶轮廓与檐口线正常，共 3 张，STATE ready:true errs:[]）。收网格（行 6~8、每垄 1 点）未见可见回归。
+- 本轮无代码改动。calls 345：renderer.info.autoReset=false，统计的是整帧所有 pass 的累加（阴影/后处理），阴影每帧刷新是作者注释里明确保留的（曾试 1/6 帧导致发飘）；要再降需专门做后处理合批，留待下轮。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

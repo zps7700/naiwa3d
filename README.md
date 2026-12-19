@@ -18,14 +18,19 @@ Three.js + Vite，全部材质由 GLSL 程序化生成、零位图贴图；单�
 ## 画面预览
 
 <p align="center">
-  <img src="docs/images/pavilion.jpg" alt="水榭与望江楼（q=high，白天实机）" width="49%">
-  <img src="docs/images/street.jpg" alt="长街店铺与匾额（q=high，白天实机）" width="49%">
-  <br><sub>左：水榭与望江楼　|　右：长街店铺与匾额（q=high 实机截图，已隐藏 HUD）</sub>
+  <img src="docs/images/street.jpg" alt="雨夜长街：灯笼暖光、金色灯柱与湿润的石板路" width="100%">
+  <br><sub>雨夜长街 · 灯笼暖光映在湿石板上，远处是待点亮的灯阵（q=high 实机截图）</sub>
 </p>
 
 <p align="center">
-  <img src="docs/images/roof-eaves.jpg" alt="檐下仰视：瓦垄、匾额与花格窗" width="76%">
-  <br><sub>檐下仰视：瓦垄、滴水、匾额与花格窗——近景细节全部由程序化材质与高度场法线实时计算</sub>
+  <img src="docs/images/pavilion.jpg" alt="水榭：攒尖顶、朱红柱与彩画梁" width="49%">
+  <img src="docs/images/tower.jpg" alt="望江楼：飞檐翘角与环绕灯笼" width="49%">
+  <br><sub>左：水榭的攒尖顶、朱红柱与彩画梁　|　右：望江楼的飞檐与灯火（q=high 实机截图）</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/overview.jpg" alt="月渡雨巷俯瞰：水榭、望江楼、石拱桥与沿河街巷" width="100%">
+  <br><sub>月渡雨巷 · 俯瞰水榭、望江楼、石拱桥与沿河铺面（q=high 实机截图，已隐藏 HUD）</sub>
 </p>
 
 ## 游戏亮点

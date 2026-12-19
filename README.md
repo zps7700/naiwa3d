@@ -1,10 +1,40 @@
 # 奶蛙突击 · 月渡雨巷
 
-雨巷江南水乡的第一人称 / 第三人称射击小游戏：点亮三座失落灯阵，打开月渡码头的闸门，撤上逃生船。
-Three.js + Vite，单机模式纯前端离线可玩；联机模式附带零依赖的 Node 房间服务器。
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="《奶蛙突击》游戏封面：奶蛙与噜噜" width="860">
+</p>
 
+<p align="center"><b>雨夜江南水乡的第一人称 / 第三人称射击小游戏</b><br>
+点亮三座失落灯阵 → 打开月渡码头的闸门 → 撤上逃生船</p>
+
+Three.js + Vite，全部材质由 GLSL 程序化生成、零位图贴图；单机模式纯前端离线可玩，联机模式附带零依赖的 Node 房间服务器。
+
+## 立即开玩
+
+- **在线试玩（VibeHub）**：https://gamesvibe.app/play/KhJ0zlJhoWdsSl-giVNFc
 - **在线试玩（GitHub Pages）**：https://zps7700.github.io/naiwa3d/
-- **在线试玩（VibeHub）**：https://naiwa-frog-49458.app.workbuddy.host/?sharecode=5FO5ERKEBP
+- **源码仓库**：https://github.com/zps7700/naiwa3d
+
+## 画面预览
+
+<p align="center">
+  <img src="docs/images/pavilion.jpg" alt="水榭与望江楼（q=high，白天实机）" width="49%">
+  <img src="docs/images/street.jpg" alt="长街店铺与匾额（q=high，白天实机）" width="49%">
+  <br><sub>左：水榭与望江楼　|　右：长街店铺与匾额（q=high 实机截图，已隐藏 HUD）</sub>
+</p>
+
+<p align="center">
+  <img src="docs/images/roof-eaves.jpg" alt="檐下仰视：瓦垄、匾额与花格窗" width="76%">
+  <br><sub>檐下仰视：瓦垄、滴水、匾额与花格窗——近景细节全部由程序化材质与高度场法线实时计算</sub>
+</p>
+
+## 游戏亮点
+
+- **十分钟一局**：点亮三座失落灯阵，解锁榴弹炮、激光炮等奖励，打开月渡码头的闸门撤离；击杀、占点、被击杀都有实时计分。
+- **第一 / 第三人称随时切换**（`T` 键）：第三人称可以清楚看到奶蛙的行走与奔跑姿态。
+- **会呼吸的雨夜水乡**：青瓦白墙、朱红栏杆、花格窗与宫灯；水面有岸线泡沫、雨滴涟漪与实时倒影，湿石板会反光，灯笼照亮街巷。
+- **无贴图的美术**：石缝、木纹、抹灰斑驳、瓦面、水波、雨雾与空气透视全部由着色器算出，画质分档可调并支持自动降档。
+- **可联机对战**：内置 WebSocket 房间服务器，支持建房 / 输入房间码加入，每局战绩落盘并提供只读数据接口。
 
 ## 着色器一览
 
@@ -47,8 +77,10 @@ src/
   combat/       武器与命中判定
   audio/        程序化音效
   ui/           菜单与 HUD
+server/         联机房间服务器与 JSON 落盘存储
 tools/          推送与发布脚本、离线启动器
-docs/           巡检分区台账与设计说明
+docs/           巡检分区台账、设计说明与 README 配图（docs/images/）
+media-src/      平台封面与游戏截图原图
 ```
 
 ## 操作
@@ -62,6 +94,13 @@ docs/           巡检分区台账与设计说明
 - 物理接口的向量参数必须是 `THREE.Vector3`（传数组会被静默忽略）
 - 新增可碰撞构件由 `localFrame.box()` 按白名单 `COL_MATS` 自动登记 AABB
 - 改完跑三闸门：`eslint` 0 error、`npm test` 全绿、`npm run build` 通过
+
+## 文档
+
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)：开发与模块约定
+- [`docs/VALIDATION.md`](docs/VALIDATION.md)：验证方法与记录
+- [`docs/CREDITS.md`](docs/CREDITS.md)：原创作品改造说明
+- [`HANDOFF.md`](HANDOFF.md)：当前进度、性能数据与待办
 
 ## 许可
 

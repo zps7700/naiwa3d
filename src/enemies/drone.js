@@ -674,33 +674,48 @@ function createDrone(i, e, t, n) {
       const I = s.physics.raycast(Io, Po, 0.75 + m.speed * 0.12);
       m.blocked = !!I;
     } else m.speed <= 0.3 && (m.blocked = !1);
-    (((me.isWalkable && !me.isWalkable($, ue)) ||
+    if (
+      (me.isWalkable && !me.isWalkable($, ue)) ||
       (m.blocked && !Q) ||
-      (m.blocked && Q && m.esT < 0.3)) &&
-      (m.blocked
-        ? (($ = m.pos.x + m.push.x * T),
-          (ue = m.pos.z + m.push.z * T),
-          (m.yawRate += (m.phase > 3.14 ? 1 : -1) * 4 * T))
-        : me.isWalkable($, m.pos.z)
-          ? (ue = m.pos.z)
-          : me.isWalkable(m.pos.x, ue)
-            ? ($ = m.pos.x)
-            : (($ = m.pos.x), (ue = m.pos.z)),
-      (m.speed *= 0.6),
-      (m.stuckT += T),
-      m.stuckT > 0.5 &&
-        ((m.stuckT = 0),
-        (m.planT = 0),
-        m.mode === "engage" && m.es === "move"
-          ? w()
-          : m.mode === "patrol" && (m.hasGoal = !1))),
-      (m.pos.x = $),
-      (m.pos.z = ue),
-      (m.pos.y +=
-        (s.physics.groundHeight($, ue, m.pos.y + 0.6) - m.pos.y) *
-        (1 - Math.exp(-12 * T))),
-      H(T),
-      (m.crouch += (N - m.crouch) * (1 - Math.exp(-12 * T))));
+      (m.blocked && Q && m.esT < 0.3)
+    ) {
+      if (m.blocked) {
+        $ = m.pos.x + m.push.x * T;
+        ue = m.pos.z + m.push.z * T;
+        m.yawRate += (m.phase > 3.14 ? 1 : -1) * 4 * T;
+      } else if (me.isWalkable($, m.pos.z)) {
+        ue = m.pos.z;
+      } else if (me.isWalkable(m.pos.x, ue)) {
+        $ = m.pos.x;
+      } else {
+        $ = m.pos.x;
+        ue = m.pos.z;
+      }
+      m.speed *= 0.6;
+      m.stuckT += T;
+      if (m.stuckT > 0.5) {
+        m.stuckT = 0;
+        m.planT = 0;
+        if (m.mode === "engage" && m.es === "move") w();
+        else if (m.mode === "patrol") m.hasGoal = !1;
+      }
+    }
+    const prevX = m.pos.x,
+      prevZ = m.pos.z;
+    ((m.pos.x = $), (m.pos.z = ue));
+    // 严密物理推离：即使处于群聚挤推或突刺(lunge)状态，也绝不穿墙/穿栏杆/穿摊位或掉进运河。
+    s.physics &&
+      s.physics.resolveCircle &&
+      s.physics.resolveCircle(m.pos, 0.46, 1.4);
+    const gh = s.physics.groundHeight(m.pos.x, m.pos.z, m.pos.y + 0.6);
+    if (gh < -0.5) {
+      m.pos.x = prevX;
+      m.pos.z = prevZ;
+    } else {
+      m.pos.y += (gh - m.pos.y) * (1 - Math.exp(-12 * T));
+    }
+    H(T);
+    m.crouch += (N - m.crouch) * (1 - Math.exp(-12 * T));
     let ee = Math.cos(m.yaw),
       B = Math.sin(m.yaw),
       P = 0,

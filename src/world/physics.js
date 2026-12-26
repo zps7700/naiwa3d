@@ -1,16 +1,16 @@
 import { Vector3 } from "../vendor/three-r180.js";
 import { WORLD_BOUNDS } from "../core/config.js";
 
-// 抬腿高度（能直接迈上去的台阶高差）。
-// 原来是 0.42，而店铺门前的台明是 0.6 m —— 于是整排店铺门口都成了"空气墙"，
-// 玩家看着是平地却迈不上去。抬到 0.72，正好越过 0.6 m 台明，同时仍挡得住 0.9 m 以上的墙。
-const u1 = 0.72;
+// 抬腿高度（能直接迈上去的台阶高差）：0.38 m 可轻松跨过 0.14 m 路缘、0.16 m 铺面门槛、
+// 0.18 m 石台踏步与桥面斜坡，同时严密挡住 0.50 m+ 井栏/花池/石桌与 0.56~0.78 m 运河石矮墙，
+// 彻底修复原先 0.72 m 导致玩家直接跨过运河驳岸护栏掉进河里、无视掩体穿模的问题。
+const u1 = 0.38;
 
 const Ls = 0.5;
 
 const Ya = -40;
 
-const EA = 31;
+const EA = 40;
 
 const ol = -32;
 
@@ -249,7 +249,7 @@ function createPhysics(context) {
           T = _.y;
         for (let K = 0; K < U; K++) {
           ((_.x += O / U), (_.z += q / U));
-          for (let ie = 0; ie < 3; ie++) {
+          for (let ie = 0; ie < 4; ie++) {
             let F = !1;
             for (let X = 0; X < e.length; X++) {
               const ne = e[X];
@@ -340,6 +340,57 @@ function createPhysics(context) {
           H
         );
       },
+      // 通用水平圆形碰撞推离：供友军奶蛙、地面敌人与玩家角色互推后二次校验使用，
+      // 保证任何角色在突刺、受挤或脱困状态下都不会穿进墙体、柱子、摊位或护栏。
+      resolveCircle(_, w = 0.42, S = 1.75, stepH = u1) {
+        let hit = !1;
+        for (let ie = 0; ie < 4; ie++) {
+          let F = !1;
+          for (let X = 0; X < e.length; X++) {
+            const ne = e[X];
+            if (
+              ne.bulletOnly ||
+              ne.navOnly ||
+              ne.max.y <= _.y + stepH ||
+              ne.min.y >= _.y + S
+            )
+              continue;
+            const re = Math.max(ne.min.x, Math.min(ne.max.x, _.x)),
+              $ = Math.max(ne.min.z, Math.min(ne.max.z, _.z)),
+              ue = _.x - re,
+              me = _.z - $,
+              ee = ue * ue + me * me;
+            if (ee < w * w) {
+              if (ee > 1e-10) {
+                const B = Math.sqrt(ee),
+                  P = w - B;
+                ((_.x += (ue / B) * P), (_.z += (me / B) * P));
+              } else {
+                const B = _.x - ne.min.x,
+                  P = ne.max.x - _.x,
+                  V = _.z - ne.min.z,
+                  Y = ne.max.z - _.z,
+                  L = Math.min(B, P, V, Y);
+                L === B
+                  ? (_.x = ne.min.x - w)
+                  : L === P
+                    ? (_.x = ne.max.x + w)
+                    : L === V
+                      ? (_.z = ne.min.z - w)
+                      : (_.z = ne.max.z + w);
+              }
+              ((F = !0), (hit = !0));
+            }
+          }
+          if (!F) break;
+        }
+        const I = o.bounds;
+        if (I) {
+          _.x = Math.max(I.min.x + w, Math.min(I.max.x - w, _.x));
+          _.z = Math.max(I.min.z + w, Math.min(I.max.z - w, _.z));
+        }
+        return hit;
+      },
       nav: {
         cell: Ls,
         isWalkable(_, M) {
@@ -422,13 +473,17 @@ function createPhysics(context) {
         for (let H = M; H <= E; H++) n[z * qt + H] = 1;
     }
     for (let _ = 0; _ < Qs; _++)
-      for (let M = 0; M < qt; M++)
-        (Ya + (M + 0.5) * Ls > WORLD_BOUNDS.quayX - yf ||
+      for (let M = 0; M < qt; M++) {
+        const wx = Ya + (M + 0.5) * Ls;
+        // 运河水域（x ∈ 15.85..30.65）标为不可通行，两岸陆地（西岸 -40..15.85、东岸 30.65..39.1）完整纳入导航网格。
+        ((wx > 16.35 - yf && wx < 30.15 + yf) ||
+          wx > 39.2 ||
           M === 0 ||
           _ === 0 ||
           M === qt - 1 ||
           _ === Qs - 1) &&
           (n[_ * qt + M] = 1);
+      }
   }
   function l(_, M) {
     const E = Math.floor((_ - Ya) / Ls),

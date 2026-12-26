@@ -258,6 +258,7 @@ function createPlayer(context) {
     // 第一人称开火 / 近战 / 投掷时，第三人称身体同步做一拍动作反馈。
     const pulse = (kind) => viewBody && viewBody.pulse && viewBody.pulse(kind);
     (context.events.on("weapon:fire", () => pulse("fire")),
+      context.events.on("special:fire", () => pulse("fire")),
       context.events.on("weapon:melee", () => pulse("melee")),
       context.events.on("weapon:throw", () => pulse("throw")));
     return viewBody;
@@ -449,6 +450,39 @@ function createPlayer(context) {
           l,
         ) || {};
     R.onGround || (C.vel.y -= PLAYER_MOVEMENT.gravity * F * 0.5);
+    // 玩家与友军奶蛙、地面敌人之间的实体胶囊分离：杜绝走进角色身体内部看到空心穿模，
+    // 分离后立即走 resolveCircle，保证绝不会被敌人挤穿墙体。
+    let pushedByChar = !1;
+    const sepFrom = (ox, oy, oz, minR, maxDy) => {
+      if (Math.abs(oy - C.pos.y) > maxDy) return;
+      const dx = C.pos.x - ox,
+        dz = C.pos.z - oz,
+        d2 = dx * dx + dz * dz;
+      if (d2 < minR * minR) {
+        const d = Math.sqrt(d2),
+          nx = d > 1e-4 ? dx / d : Math.cos(C.yaw),
+          nz = d > 1e-4 ? dz / d : -Math.sin(C.yaw),
+          push = minR - d;
+        C.pos.x += nx * push * 0.85;
+        C.pos.z += nz * push * 0.85;
+        const vn = C.vel.x * nx + C.vel.z * nz;
+        vn < 0 && ((C.vel.x -= nx * vn), (C.vel.z -= nz * vn));
+        pushedByChar = !0;
+      }
+    };
+    const allies = (context.allies && context.allies.list) || [];
+    for (let i = 0; i < allies.length; i++) {
+      const a = allies[i];
+      a && a.hp > 0 && a.mover && sepFrom(a.mover.pos.x, a.mover.pos.y, a.mover.pos.z, 0.76, 1.55);
+    }
+    const enemies = (context.enemies && context.enemies.list) || [];
+    for (let i = 0; i < enemies.length; i++) {
+      const en = enemies[i];
+      en && en.alive && en.type !== "gull" && en.pos && sepFrom(en.pos.x, en.pos.y, en.pos.z, 0.8, 1.35);
+    }
+    if (pushedByChar && context.physics && context.physics.resolveCircle) {
+      context.physics.resolveCircle(C.pos, PLAYER_DIMENSIONS.radius, o);
+    }
     const I = context.physics.bounds;
     if (
       (I &&
@@ -472,16 +506,16 @@ function createPlayer(context) {
       }
       ((c = 0),
         (u = 0),
-        C.pos.x <= WORLD_BOUNDS.quayX - 1.2 && C.pos.y > -0.5 && D.copy(C.pos));
+        (C.pos.x <= 15.6 || C.pos.x >= 30.8) && C.pos.y > -0.25 && D.copy(C.pos));
     } else ((c += F), (u = Math.max(u, -C.vel.y)));
+    // 落水救援：运河河底即为 seaY(-1.6)，原先阈值 seaY-2.2(-3.8) 永远无法触发导致玩家困死水底穿模。
     ((l = C.onGround),
-      C.pos.y < WORLD_BOUNDS.seaY - 2.2 &&
+      C.pos.y < WORLD_BOUNDS.seaY + 0.35 &&
         (C.pos.copy(D),
         C.vel.set(0, 0, 0),
         (C.onGround = !0),
         (l = !0),
         (_ = 0.6),
-        (C.yaw += Math.PI),
         C.damage(12, null),
         context.events.emit("player:rescued", {})),
       (C.speed = Math.hypot(C.vel.x, C.vel.z)));
@@ -620,21 +654,31 @@ function createPlayer(context) {
         Math.abs(e.fov - H) > 0.01 &&
           ((e.fov = H), e.updateProjectionMatrix()));
     }
-    // third-person boom: pull the camera back along the view axis, shortening
-    // it when a wall is in the way so the shot never ends up inside geometry.
+    // third-person boom: 5 点视锥触须射线防穿墙，杜绝拐角/檐下/廊柱切进几何体内。
     viewBlend = F > 0 ? damp(viewBlend, C.view ? 1 : 0, VIEW.blend, F) : C.view;
     if (viewBlend > 0.002) {
       let Z = VIEW.dist;
       viewBack.copy(C.forward).multiplyScalar(-1);
+      const rx = ue,
+        rz = -$;
       try {
-        const J = context.physics.raycast(viewPivot.copy(C.eye), viewBack, Z + 0.4);
-        J && J.dist < Z && (Z = Math.max(0.35, J.dist - 0.3));
+        for (const [ox, oy] of [
+          [0, 0],
+          [0.2, 0],
+          [-0.2, 0],
+          [0, 0.18],
+          [0, -0.14],
+        ]) {
+          viewPivot.set(C.eye.x + rx * ox, C.eye.y + oy, C.eye.z + rz * ox);
+          const J = context.physics.raycast(viewPivot, viewBack, Z + 0.45);
+          J && J.dist - 0.32 < Z && (Z = Math.max(0.32, J.dist - 0.32));
+        }
       } catch {}
       (Z *= viewBlend,
         (viewBoom = Z),
         e.position.copy(C.eye).addScaledVector(viewBack, Z),
         (e.position.y += VIEW.lift * viewBlend),
-        e.position.y < C.pos.y + 0.4 && (e.position.y = C.pos.y + 0.4));
+        e.position.y < C.pos.y + 0.42 && (e.position.y = C.pos.y + 0.42));
     }
     syncViewBody(F);
   }

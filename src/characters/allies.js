@@ -155,7 +155,9 @@ export function createAllies(context) {
     }
     m.escape = Math.max(0, m.escape - dt);
 
-    // 当前位置本身已在网格外时不拦截，让它能走出来
+    const prevX = m.pos.x,
+      prevZ = m.pos.z;
+    // 当前位置本身已在网格外时不拦截，让它能走出来；但最终一律走物理 resolveCircle 严防穿墙穿柱。
     const loose = m.escape > 0 || !walkable(m.pos.x, m.pos.z);
     if (!loose && (!walkable(nx, nz) || m.blocked)) {
       if (walkable(nx, m.pos.z)) nz = m.pos.z;
@@ -164,11 +166,41 @@ export function createAllies(context) {
       m.speed *= 0.9;
     }
 
-    (m.pos.x = nx),
-      (m.pos.z = nz),
-      m.push.multiplyScalar(Math.exp(-5 * dt)),
-      (m.pos.y = groundAt(m.pos.x, m.pos.z, m.pos.y)),
-      (m.phase += m.speed * dt * 2.4);
+    (m.pos.x = nx), (m.pos.z = nz);
+    // 与玩家及地面敌人保持实体间距，避免互相穿进模型内部
+    const p = context.player;
+    if (p && p.alive && Math.abs(p.pos.y - m.pos.y) < 1.5) {
+      const dx = m.pos.x - p.pos.x,
+        dz = m.pos.z - p.pos.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.85 && d > 1e-4) {
+        m.pos.x += (dx / d) * (0.85 - d) * 0.5;
+        m.pos.z += (dz / d) * (0.85 - d) * 0.5;
+      }
+    }
+    const es = (context.enemies && context.enemies.list) || [];
+    for (let i = 0; i < es.length; i++) {
+      const e = es[i];
+      if (!e || !e.alive || e.type === "gull" || !e.pos) continue;
+      const dx = m.pos.x - e.pos.x,
+        dz = m.pos.z - e.pos.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.9 && d > 1e-4) {
+        m.pos.x += (dx / d) * (0.9 - d) * 0.5;
+        m.pos.z += (dz / d) * (0.9 - d) * 0.5;
+      }
+    }
+    context.physics &&
+      context.physics.resolveCircle &&
+      context.physics.resolveCircle(m.pos, 0.44, 1.75);
+    const nextY = groundAt(m.pos.x, m.pos.z, m.pos.y);
+    if (nextY < -0.5) {
+      m.pos.x = prevX;
+      m.pos.z = prevZ;
+    } else {
+      m.pos.y = nextY;
+    }
+    (m.push.multiplyScalar(Math.exp(-5 * dt)), (m.phase += m.speed * dt * 2.4));
   }
 
   function spawn() {
@@ -202,7 +234,11 @@ export function createAllies(context) {
       (context.level && context.level.playerStart && context.level.playerStart.pos) ||
       new Vector3();
     const a = spawn();
-    a.mover.pos.set(p.x, groundAt(p.x, p.z + 3, p.y), p.z + 3);
+    a.mover.pos.set(p.x, groundAt(p.x, p.z + 2.4, p.y), p.z + 2.4);
+    context.physics &&
+      context.physics.resolveCircle &&
+      context.physics.resolveCircle(a.mover.pos, 0.48, 1.75);
+    a.mover.pos.y = groundAt(a.mover.pos.x, a.mover.pos.z, a.mover.pos.y);
     a.mover.yaw = Math.atan2(
       (context.player && -Math.sin(context.player.yaw || 0)) || 0,
       (context.player && -Math.cos(context.player.yaw || 0)) || -1,
@@ -267,7 +303,11 @@ export function createAllies(context) {
     a.hp = a.maxHp;
     a.target = null;
     a.cool = 0.6;
-    m.pos.set(p.x, groundAt(p.x, p.z + 3, p.y), p.z + 3);
+    m.pos.set(p.x, groundAt(p.x, p.z + 2.4, p.y), p.z + 2.4);
+    context.physics &&
+      context.physics.resolveCircle &&
+      context.physics.resolveCircle(m.pos, 0.48, 1.75);
+    m.pos.y = groundAt(m.pos.x, m.pos.z, m.pos.y);
     m.yaw = Math.atan2(
       (context.player && -Math.sin(context.player.yaw || 0)) || 0,
       (context.player && -Math.cos(context.player.yaw || 0)) || -1,

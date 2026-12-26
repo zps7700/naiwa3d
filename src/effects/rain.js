@@ -72,11 +72,17 @@ export function createRain(context) {
   // 屋里的雨：优先检查室内包围盒（集市大厅 + 所有临街/对岸铺面 OBB），再辅以向上射线探测
   // 屋顶/楼板碰撞体（修复原代码误传数组被 physics.raycast 静默忽略及无碰撞屋面漏雨问题）。
   let frame = 0,
-    under = false;
+    under = false,
+    lastPx = 1e9,
+    lastPy = 1e9,
+    lastPz = 1e9;
   const rayOrig = new Vector3(),
     rayUp = new Vector3(0, 1, 0);
   const probeRoof = () => {
     const c = context.camera.position;
+    lastPx = c.x;
+    lastPy = c.y;
+    lastPz = c.z;
     let covered = false;
     const boxes = (context.level && context.level.interiorBoxes) || [];
     for (let i = 0; i < boxes.length; i++) {
@@ -138,10 +144,13 @@ export function createRain(context) {
     update(p) {
       const rawDt = typeof p === "number" ? p : p && typeof p.dt === "number" ? p.dt : 0.016;
       const dt = Math.min(0.05, Math.max(0, rawDt));
-      if (frame++ % 8 === 0) probeRoof();
+      const cam = context.camera.position;
+      const dx = cam.x - lastPx,
+        dy = cam.y - lastPy,
+        dz = cam.z - lastPz;
+      if (frame++ % 4 === 0 || dx * dx + dy * dy + dz * dz > 0.09) probeRoof();
       mesh.visible = !under;
       if (under) return;
-      const cam = context.camera.position;
       const n = activeCount();
       for (let i = 0; i < n; i++) {
         const d = drops[i];

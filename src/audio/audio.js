@@ -1350,28 +1350,33 @@ function u_(i, e, t) {
                 De[6],
               ))));
     }
-    const ge = i.level && i.level.interiorBoxes;
-    if (Array.isArray(ge) && ge.length) {
-      let De = 0;
-      for (let it = 0; it < ge.length; it++) {
-        const gt = ge[it];
-        if (
-          gt &&
-          gt.min &&
-          gt.max &&
-          re.x > gt.min.x &&
-          re.x < gt.max.x &&
-          re.y > gt.min.y - 0.5 &&
-          re.y < gt.max.y &&
-          re.z > gt.min.z &&
-          re.z < gt.max.z
-        ) {
-          De = 1;
-          break;
+    // 室内外声场切换：优先复用 rain.underRoof（已涵盖集市大厅、全部 14 间临街/对岸铺面 OBB
+    // 与向上屋顶射线），并过滤掉河道水槽盒（max.y <= 2），避免贴近河面误触发闷音。
+    let De = i.rain && i.rain.underRoof ? 1 : 0;
+    if (!De) {
+      const ge = i.level && i.level.interiorBoxes;
+      if (Array.isArray(ge) && ge.length) {
+        for (let it = 0; it < ge.length; it++) {
+          const gt = ge[it];
+          if (
+            gt &&
+            gt.min &&
+            gt.max &&
+            gt.max.y > 2.0 &&
+            re.x > gt.min.x &&
+            re.x < gt.max.x &&
+            re.y > gt.min.y - 0.5 &&
+            re.y < gt.max.y &&
+            re.z > gt.min.z &&
+            re.z < gt.max.z
+          ) {
+            De = 1;
+            break;
+          }
         }
       }
-      B = De;
     }
+    B = De;
     const ye = (De) => 1 - Math.exp(-te * De);
     if (
       ((P += (B - P) * ye(3)),

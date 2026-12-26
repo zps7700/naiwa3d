@@ -147,9 +147,9 @@ async function createLevel(context) {
   await reportStage("build town", 0.2);
 
   // --- objectives -----------------------------------------------------------
-  const relayA = t.place("relay_node", TOWN_PLAN.relays[0].x, TOWN_PLAN.relays[0].z, 0.35, { seed: 1 }, 0);
-  const relayB = t.place("relay_node", TOWN_PLAN.relays[1].x, TOWN_PLAN.relays[1].z, ts * 0.9, { seed: 2 }, no.FLOOR);
-  const relayC = t.place("relay_node", TOWN_PLAN.relays[2].x, TOWN_PLAN.relays[2].z, -0.2, { seed: 3 }, 0);
+  const relayA = t.place("relay_node", TOWN_PLAN.relays[0].x, TOWN_PLAN.relays[0].z, 0.35, { seed: 1 }, TOWN_PLAN.relays[0].y || 0);
+  const relayB = t.place("relay_node", TOWN_PLAN.relays[1].x, TOWN_PLAN.relays[1].z, ts * 0.9, { seed: 2 }, TOWN_PLAN.relays[1].y || 0.14);
+  const relayC = t.place("relay_node", TOWN_PLAN.relays[2].x, TOWN_PLAN.relays[2].z, -0.2, { seed: 3 }, TOWN_PLAN.relays[2].y || 0.34);
 
   // --- ground dressing ------------------------------------------------------
   const nav = context.physics.nav;
@@ -247,9 +247,9 @@ async function createLevel(context) {
   const playerStart = { pos: mt(TOWN_PLAN.playerStart.x, 0, TOWN_PLAN.playerStart.z), yaw: -ts };
 
   const objectives = [
-    { id: "relay_a", label: "Uplink Relay A \u00b7 Lantern Street", zone: "yard", pos: mt(TOWN_PLAN.relays[0].x, 0, TOWN_PLAN.relays[0].z), object: relayA },
-    { id: "relay_b", label: "Uplink Relay B \u00b7 Market Hall", zone: "shed", pos: mt(TOWN_PLAN.relays[1].x, no.FLOOR, TOWN_PLAN.relays[1].z), object: relayB },
-    { id: "relay_c", label: "Uplink Relay C \u00b7 Ferry Landing", zone: "quay", pos: mt(TOWN_PLAN.relays[2].x, 0, TOWN_PLAN.relays[2].z), object: relayC },
+    { id: "relay_a", label: "Uplink Relay A \u00b7 Lantern Street", zone: "yard", pos: mt(TOWN_PLAN.relays[0].x, TOWN_PLAN.relays[0].y || 0, TOWN_PLAN.relays[0].z), object: relayA },
+    { id: "relay_b", label: "Uplink Relay B \u00b7 Market Hall", zone: "shed", pos: mt(TOWN_PLAN.relays[1].x, TOWN_PLAN.relays[1].y || 0.14, TOWN_PLAN.relays[1].z), object: relayB },
+    { id: "relay_c", label: "Uplink Relay C \u00b7 Ferry Landing", zone: "quay", pos: mt(TOWN_PLAN.relays[2].x, TOWN_PLAN.relays[2].y || 0.34, TOWN_PLAN.relays[2].z), object: relayC },
   ];
 
   const interiorBoxes = [

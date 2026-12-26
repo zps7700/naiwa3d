@@ -808,16 +808,8 @@ function shopHouse(t, lot) {
     }
     F.box("roof_ridge", 0.2, 0.24, d * 0.3, x, h + 0.42, 0);
   }
-  // ---- collisions: rotate the footprint for the water-facing rows
-  {
-    const quarter = Math.abs(Math.sin(ry)) > 0.5,
-      cw = quarter ? d + 0.24 : w + 0.24,
-      cd = quarter ? w + 0.24 : d + 0.24;
-    // back wall + party walls instead of one solid block
-  colBox(t, x, h / 2, z - facing * (cd / 2 - 0.2), cw, h, 0.4, "concrete");
-  colBox(t, x - cw / 2 + 0.2, h / 2, z, 0.4, h, cd, "concrete");
-  colBox(t, x + cw / 2 - 0.2, h / 2, z, 0.4, h, cd, "concrete");
-  }
+  // 前后左右四面墙碰撞已由上方 wallCol 按 localFrame 精确旋转注册（并留出门洞）；
+  // 原先此处残留的未旋转 colBox 会把东岸 6 间旋转 90° 的铺子前门彻底封死成空气墙，现已移除。
   t.placed.push({ name: "shophouse", x, y: 0, z, yaw: ry, w, d, h: h + 2.3 });
   return F;
 }
@@ -1407,15 +1399,14 @@ function buildTower(t) {
     by = 0.86 + h1 + 0.11;
   for (const sz of [-1, 1]) {
     xunZhangRail(F, { x0: -bw + 0.1, x1: bw - 0.1, z: sz * bd, y: by, h: 0.94, post: 1.05 });
-    // 栏杆没有碰撞体，玩家能直接从栏杆穿进水里。碰撞必须写在循环体**里面**，
-    // 而且要放在这里：colBox 是 town.js 的顶层自由函数，classical.js 里拿不到。
+    // F 旋转了 PI/2：局部 X 沿世界 Z、局部 Z 沿世界 X，碰撞盒尺寸必须对应互换，杜绝 90° 错位穿模。
     const rc = F.world(0, sz * bd);
-    colBox(t, rc[0], by + 0.47, rc[1], (bw - 0.1) * 2, 0.94, 0.30, "timber_red", { y0: by });
+    colBox(t, rc[0], by + 0.47, rc[1], 0.3, 0.94, (bw - 0.1) * 2, "timber_red", { y0: by });
   }
   for (const sx of [-1, 1]) {
     xunZhangRail(F, { x0: -bd + 0.1, x1: bd - 0.1, z: sx * bw, y: by, h: 0.94, post: 1.05, along: "z" });
-    const rc2 = F.world(0, sx * bw);
-    colBox(t, rc2[0], by + 0.47, rc2[1], 0.30, 0.94, (bd - 0.1) * 2, "timber_red", { y0: by });
+    const rc2 = F.world(sx * bw, 0);
+    colBox(t, rc2[0], by + 0.47, rc2[1], (bd - 0.1) * 2, 0.94, 0.3, "timber_red", { y0: by });
   }
   // upper hall, narrower so the balcony reads
   F.box("plaster", w - 1.4, h2, d - 1.4, 0, 0.86 + h1 + 0.11 + h2 / 2, 0);
@@ -1446,7 +1437,8 @@ function buildTower(t) {
   const skirtEave = 0.86 + h1 - 0.84 + 1.27 * 0.55;
   for (const sx of [-1, 1])
     addLantern(t, x + sx * 3.9, 0, z, 1.25, sx > 0, { top: skirtEave, hang: 0.34 });
-  colBox(t, x, (0.86 + h1 + h2) / 2, z, w + 0.6, h1 + h2 + 0.9, d + 0.6, "concrete", { y0: 0 });
+  // 望江楼 F 旋转了 PI/2：世界 X 跨度为 d+0.9，世界 Z 跨度为 w+0.9（原先 w/d 写反造成两侧空气墙、两侧穿墙）。
+  colBox(t, x, (0.86 + h1 + h2) / 2, z, d + 0.9, h1 + h2 + 0.9, w + 0.9, "concrete", { y0: 0 });
 }
 
 // ---------------------------------------------------------------------------
@@ -1491,9 +1483,11 @@ function buildCorridor(t) {
     hangLuo(F, { x0, x1, y: colH - 0.3, z: -(hw - 0.1), h: 0.38 });
   }
   xunZhangRail(F, { x0: -LEN / 2 + 0.1, x1: LEN / 2 - 0.1, z: -(hw - 0.1), y: 0, h: 0.86, post: bayW / 2 });
-  {
-    const rc3 = F.world(0, -(hw - 0.1));
-    colBox(t, rc3[0], 0.43, rc3[1], LEN - 0.2, 0.86, 0.30, "timber_red", { y0: 0 });
+  // 东岸长廊临水栏杆碰撞已由下方 colBox(30.95, ..., 0.16, 0.9, 17.2) 精确注册；
+  // 原先此处误把 LEN(17.2) 填进世界 X 宽，导致一道 17m 空气墙横穿整条运河，现已删除并补齐街侧 6 根廊柱碰撞。
+  for (const px of posts) {
+    const pc = F.world(px, hw - 0.12);
+    colBox(t, pc[0], colH / 2, pc[1], 0.36, colH, 0.36, "lacquer_red", { y0: 0 });
   }
   // bench facing the water
   F.box("timber", LEN - 0.6, 0.12, 0.46, 0, 0.55, -(hw - 0.5));
@@ -1571,8 +1565,13 @@ function buildTerrace(t) {
     t.cyl("timber", 0.075, 2.9, x0 + 1.0, 1.45, z0 + dz, { seg: 7 });
     t.box("timber", 0.86, 0.08, 0.08, x0 + 0.66, 2.9, z0 + dz, { cast: false });
     addLantern(t, x0 + 0.36, 0, z0 + dz, 1.05, dz < 2, { top: 2.9 });
+    colBox(t, x0 + 1.0, 1.45, z0 + dz, 0.24, 2.9, 0.24, "timber", { y0: 0 });
   }
-  colBox(t, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, x1 - x0 + 0.3, h, z1 - z0 + 0.3, "concrete", { y0: 0 });
+  colBox(t, (x0 + x1) / 2, h / 2, (z0 + z1) / 2, x1 - x0, h, z1 - z0, "concrete", { y0: 0 });
+  // 补齐石台三面石栏杆实体碰撞（北侧 z0、南侧 z1、东侧 x1），保留西侧下桥台阶畅通，杜绝穿栏杆。
+  colBox(t, (x0 + x1) / 2, h + 0.52, z0 + 0.15, x1 - x0 + 0.2, 1.05, 0.3, "stone_kerb", { y0: h });
+  colBox(t, (x0 + x1) / 2, h + 0.52, z1 - 0.15, x1 - x0 + 0.2, 1.05, 0.3, "stone_kerb", { y0: h });
+  colBox(t, x1 - 0.15, h + 0.52, (z0 + z1) / 2, 0.3, 1.05, z1 - z0, "stone_kerb", { y0: h });
 }
 
 
@@ -2130,14 +2129,16 @@ function buildMarketHall(t) {
     ridge = 7.6,
     w = x1 - x0,
     d = z1 - z0;
-  // raised stone floor
+  // raised stone floor + 实体踏步碰撞（0.14m 低于 0.38m 抬腿高度，玩家/友军/B灯塔平稳落脚不陷地）
   t.slab("stone_paving", x0 - 0.6, 0, z0 - 0.6, x1 + 0.6, 0.14, z1 + 0.6, { bevel: 0.02 });
+  colBox(t, cx, 0.07, cz, w + 1.2, 0.14, d + 1.2, "stone_paving", { y0: 0 });
   // rows of columns along both long sides, plus interior columns
   for (let i = 0; i <= 4; i++) {
     const z = z0 + 0.9 + (i / 4) * (d - 1.8);
     for (const x of [x0 + 0.35, cx, x1 - 0.35]) {
       t.box("stone_wall", 0.46, 0.38, 0.46, x, 0.19, z, { bevel: 0.03 });
       t.box("timber_red", 0.34, eave, 0.34, x, eave / 2, z, { bevel: 0.02 });
+      colBox(t, x, eave / 2, z, 0.48, eave, 0.48, "timber_red", { y0: 0 });
     }
     // cross beam + tie rod
     t.box("timber_red", w, 0.3, 0.26, cx, eave - 0.15, z);
@@ -2152,6 +2153,7 @@ function buildMarketHall(t) {
     t.box("plaster", w, eave, 0.4, cx, eave / 2, zz);
     t.box("interior_dark", 4.2, 3.4, 0.5, cx, 1.7, zz, { cast: false, recv: false });
     t.box("window_paper", 3.8, 3.0, 0.03, cx, 1.7, zz - side * 0.16, { cast: false, recv: false });
+    colBox(t, cx, eave / 2, zz, w, eave, 0.46, "plaster", { y0: 0 });
   }
   // the roof shell is a single-sided surface, so from inside the hall you look
   // straight through it into the sky. Give the market a boarded ceiling with
@@ -2195,6 +2197,7 @@ function buildMarketHall(t) {
   for (const side of [-1, 1]) {
     const zz = side > 0 ? z1 - 1.6 : z0 + 1.6;
     t.cyl("timber_red", 0.11, 2.6, cx + side * 1.2, 1.3, zz, { seg: 8 });
+    colBox(t, cx + side * 1.2, 1.3, zz, 0.28, 2.6, 0.28, "timber_red", { y0: 0 });
     // 灯笼原来就挂在柱子正上方（同一???x/z），柱顶从灯身收口处戳出来一截，
     // 看上去就???灯笼上插了根小木???。改成柱子挑一条横臂，灯笼挂在臂端???
     // 离柱???0.6 m，柱顶留在臂后面???
@@ -2253,6 +2256,7 @@ function buildCanal(t) {
     if (Math.abs(z - BR.cz) < 5.5) continue; // leave the bridge landing clear
     if (Math.abs(z + 13.2) < 5.4) continue; // 水榭连廊（z=-13.2）两侧各 5 m 清空灯柱
     t.cyl("timber", 0.07, 2.5, 15.9, 1.25, z, { seg: 7 });
+    colBox(t, 15.9, 1.25, z, 0.24, 2.5, 0.24, "timber", { y0: 0 });
     // 横臂要伸得比灯身半径更长，否则臂端压在灯帽上、灯柱紧贴灯身轮廓，
     // 看上去就???灯笼被灯柱穿???。臂 1.15 m???4.80..15.95），灯挂 14.90???
     // 灯身外缘 14.69，离柱轴 1.0 m???
@@ -2531,6 +2535,7 @@ function buildGate(t) {
     t.box("stone_wall", 1.0, h, 1.0, cx, h / 2, z, { bevel: 0.05 });
     t.box("stone_kerb", 1.7, 0.4, 1.7, cx, 0.2, z, { bevel: 0.04 });
     t.box("stone_kerb", 1.4, 0.2, 1.4, cx, h - 0.1, z, { bevel: 0.03 });
+    colBox(t, cx, h / 2, z, 1.4, h, 1.4, "stone_wall", { y0: 0 });
   }
   t.box("stone_wall", 1.0, 0.75, w - 0.4, cx, h - 0.9, cz, { bevel: 0.04 });
   t.box("timber_red", 0.8, 0.4, w - 1.0, cx, h - 1.45, cz, { bevel: 0.02 });
@@ -2632,6 +2637,7 @@ function buildLamps(t) {
     const [x, z] = spots[i];
     // stone foot, square timber post, carved bracket arm and a hanging lantern
     t.box("stone_kerb", 0.52, 0.26, 0.52, x, 0.13, z, { bevel: 0.03 });
+    colBox(t, x, 1.8, z, 0.54, 3.6, 0.54, "stone_kerb", { y0: 0 });
     t.box("stone_kerb", 0.42, 0.14, 0.42, x, 0.32, z, { bevel: 0.02 });
     t.box("timber_red", 0.17, 3.3, 0.17, x, 2.0, z, { bevel: 0.02 });
     // bracket: a diagonal brace up to a short cross arm
@@ -2650,7 +2656,9 @@ export const TOWN_PLAN = {
   extraction: { x: 33.4, z: 9.0 },
   relays: [
     { id: "relay_a", x: -1.0, z: 8.2, y: 0 },
-    { id: "relay_b", x: 5.6, z: -20.6, y: 0.14 },
-    { id: "relay_c", x: 32.4, z: 10.0, y: 0.16 },
+    // 集市中继点避开中轴红柱(5.7,-20.7)与 4 号货摊(4.6,-21.2)，稳落于 0.14m 石台面正中。
+    { id: "relay_b", x: 5.7, z: -18.6, y: 0.14 },
+    // 东岸石台中继点齐平石台面 y=0.34（原先 y=0 导致底座深陷石台 34cm 穿模）。
+    { id: "relay_c", x: 32.4, z: 10.0, y: 0.34 },
   ],
 };

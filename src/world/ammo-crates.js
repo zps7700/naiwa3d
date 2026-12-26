@@ -122,12 +122,25 @@ function pickPositions(context) {
     s && s.type !== "air" && push(s.pos, "spawn");
   // 在已知点之间插值补点，保证「充足」；同时按最小间距去重。
   const out = [];
-  const take = (p) => {
-    // 出生点 4.5 m 内不摆箱子：否则玩家一落地就站在箱子上，
-    // 补给提示常驻屏幕中央，还会把角色脚下的地环误看成黑洞。
+  const phys = context.physics;
+  const nav = phys && phys.nav;
+  const relays = lv.objectives || [];
+  const take = (raw) => {
+    const p = raw.clone();
+    // 推离墙体/柱子/灯塔，避免补给箱嵌入建筑物或与任务灯塔穿模，并严密贴合所在地面高度。
+    if (phys && phys.resolveCircle) phys.resolveCircle(p, 0.65, 1.2, 0.38);
+    if (nav && nav.isWalkable && !nav.isWalkable(p.x, p.z)) return !1;
+    if (p.x > 15.8 && p.x < 30.6) return !1;
     if (Math.hypot(p.x - home.x, p.z - home.z) < 4.5) return !1;
+    for (const r of relays)
+      if (r && r.pos && Math.hypot(r.pos.x - p.x, r.pos.z - p.z) < 2.1) return !1;
     for (const q of out)
       if (Math.hypot(q.x - p.x, q.z - p.z) < 5.5) return !1;
+    if (phys && phys.groundHeight) {
+      const gy = phys.groundHeight(p.x, p.z, 2.0);
+      if (gy < -0.4) return !1;
+      p.y = gy;
+    }
     return (out.push(p), !0);
   };
   for (const p of pts) take(p.pos);
@@ -139,10 +152,10 @@ function pickPositions(context) {
       if (take(p) && out.length >= CRATE_COUNT) break;
     }
   }
-  // 兜底：围绕出生点环形撒点（仍在 4.5 m 之外）
-  for (let i = 0; out.length < CRATE_COUNT; i++) {
-    const a = (i / CRATE_COUNT) * Math.PI * 2,
-      r = 9 + (i % 3) * 6;
+  // 兜底：围绕出生点多圈探测合法可通行点（带迭代上限防止阻塞）
+  for (let i = 0; i < 84 && out.length < CRATE_COUNT; i++) {
+    const a = (i / 14) * Math.PI * 2 + Math.floor(i / 14) * 0.25,
+      r = 6.5 + (i % 6) * 4.2;
     take(new Vector3(home.x + Math.cos(a) * r, 0, home.z + Math.sin(a) * r));
   }
   return out.slice(0, CRATE_COUNT);
@@ -173,7 +186,7 @@ export function createAmmoCrates(context) {
       s = visible ? 1 : 0;
     for (let k = 0; k < PARTS.length; k++) {
       const part = PARTS[k];
-      dummy.position.set(c.pos.x, part.y, c.pos.z);
+      dummy.position.set(c.pos.x, c.pos.y + part.y, c.pos.z);
       dummy.rotation.set(part.rx || 0, part.ry || 0, 0);
       dummy.scale.setScalar(s);
       dummy.updateMatrix();

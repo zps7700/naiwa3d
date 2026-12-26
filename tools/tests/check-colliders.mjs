@@ -8,9 +8,10 @@
 //
 // 用法：node check-colliders.mjs [文件...]   默认扫 src/world/level/*.js
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const LEVEL_DIR = "D:/Downloads/naiwa-review/app/src/world/level";
+const LEVEL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../src/world/level");
 
 function findCalls(src, name) {
   const out = [];

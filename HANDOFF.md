@@ -263,6 +263,22 @@ draw call 与三角形都花在这张 640×360 的模糊倒影图上。下一轮
 - **终极实机验收（`r-gem-art2`，q=high、1280×720、Intel UHD D3D11）**：
   - 全 14 渲染机位 `calls` 稳定 **246–294**（初始基线 **348–362**），`tris` **1.37M**（基线 **1.58M**），平面反射 **90 calls / 481k tris**（基线 **137 / 630k**），`consoleErrors: []`，`introFrames: 10, maxGapMs: 260.7`（零数秒冻结）；四闸门 `npm run check` / `npm test`（6 组）/ `eslint .` / `npm run build`（668 ms）全绿。
 
+### 2026-12-27 特殊装备重塑与人物/任务点全图防穿模专项
+
+- **特殊装备与副武器全面重塑（零外链位图、全合批保性能）**：
+  - `special-weapons.js` / `projectiles.js` / `loadout-gear.js` / `frog-gear.js`：
+    - **MGL-6 旋转榴弹炮**：重构为真沿 Z 轴旋转的 6 发黄铜 40mm 弹巢（可见黄铜弹壳与红铜引信，每枪脆响旋转 60°）、皮卡汀尼导轨、发光琥珀全息反射瞄具与散热护套，静态部件经 `batchStaticMeshes` 合批（49 → 12 mesh）；发射流线型 40mm 铜头弹丸并修复过河空中误爆。
+    - **「天穹」穿透脉冲激光炮**：重构为镂空晶核舱 + 双反向旋转陀螺约束环 + 双平行电磁加速轨道与等离子导槽（静态部件合批 36 → 10 mesh）；实现真正的多目标瞬发贯穿判定（主目标 95 伤 + 沿线余敌 88 伤），升级为从真实枪口出膛的双层菲涅尔等离子光束、落点扩展冲击环与动态电弧闪光。
+    - **「灵盾」抗伤能量护甲**：修复 `p.view !== 1` 反向可见性 bug（改为仅第三人称 `p.view === 1` 环绕角色显示，彻底解决第一人称糊屏、第三人称不可见的问题），升级为六边形蜂巢菲涅尔能量盾着色器并在 `absorb()` 受击时亮起金青色波纹脉冲。
+    - **战术短刃（近战槽）**：重塑为带血槽、刀背/刃口材质对比、黄铜护手与配重尾锤的战术短刃，并调整第一人称构图高度使其清晰可见且不遮挡准心。
+  - `weapon.js` / `synthesis.js` / `library.js` / `audio.js`：为近战/投掷/特殊装备全部 3 个副槽补齐步态晃动、鼠标滞后、起跳落地惯性、冲刺倾斜与平滑切枪动画；为特殊武器槽开放右键精确瞄准（ADS）、重型弹簧后坐、`specialMuzzleWorld()` 真实枪口投影及射速冷却；新增 `grenade_launch` / `laser_fire` / `shield_hit` 3 套专属 WebAudio 合成音效并接入 `special:fire` / `special:armorHit`（彻底告别特殊武器无声开火）。
+- **人物与任务点全图碰撞防穿模修复**：
+  - `physics.js` / `player.js` / `allies.js` / `drone.js`：抬腿高度 `u1` 由 `0.72 → 0.38`（仍平稳上下 0.14–0.18m 街沿/踏步/拱桥，彻底拦截 0.56–0.78m 运河护栏与掩体翻越）；新增零 GC `resolveCircle` 供友军与敌怪每帧（含逃生/推挤/突进）及出生点强制防穿墙与拒水回退；补全玩家与友军/地面敌怪的实体胶囊防穿体分离；将不可达的落水救援线由 `seaY - 2.2 (-3.8)` 修正为 `seaY + 0.35 (-1.25)` 并支持东西两岸安全点记录；第三人称防穿墙机位升级为 5 点视锥触须射线；导航网格 `EA` 扩展至东岸 `x=40`（同时封锁运河水域）。
+  - `town.js` / `level.js` / `ammo-crates.js`：删除 `shopHouse` 未旋转的重复外墙碰撞（恢复东岸 6 间商铺门洞自由进出）、删除 `buildCorridor` 90° 误算生成的 17.2m 横河空气墙并补齐廊柱碰撞、修复 `buildTower` 90° 宽高互换错位；补齐石台三面石栏、集市大厅 0.14m 台基/15 根红柱/两端实墙、西牌坊石柱、14 根街灯与河岸灯柱的实体碰撞；将 **B 灯塔** 从集市柱位/摊位重迭陷地处移至开阔中庭 `(5.7, 0.14, -18.6)`，将 **C 灯塔** 抬升至东岸石台顶面 `y = 0.34`；弹药箱落点强制校验 `resolveCircle`、`isWalkable`、距灯塔 `≥ 2.1m` 与真实 `groundHeight` 贴地。
+- **实机与自动化验收（`r-gem-spec`，q=high、1280×720、Intel UHD D3D11）**：
+  - 全部 6 视角真机截图验收通过：榴弹炮 1P **258 calls**、激光炮贯穿光束 1P **263 calls**、第三人称六边形护盾 **265 calls**（`vis1p: false, vis3p: true`）、战术短刃 1P **291 calls**、集市 B 灯塔 **219 calls**、石台 C 灯塔 **242 calls**；10 项实机碰撞/救援/落点/音效探针全部命中（`quayEast/terraceRail/hallNorthWall/gatePillar` 均稳拦截，`corridorEntry/eastDoor` 畅通无空气墙，`rescuedTo: [4,0,12.6]`，三座灯塔与 `groundHeight` 0 / 0.14 / 0.34 零误差，14 个弹药箱 `badCrates: []`，`audioOk: true`，`consoleErrors: []`）。
+  - 五闸门全绿：`npm run check` ✓、`npm test`（新增 `test-physics-special.mjs`，7 组全过）✓、`npm run check:colliders`（`SOLID 合计 0 处`）✓、`eslint .` ✓、`npm run build` ✓。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

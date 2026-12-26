@@ -16,7 +16,7 @@
     "mp": "node server/mp-server.mjs",
     "lan": "node server/standalone.mjs",
     "lan:build": "vite build && node server/standalone.mjs",
-    "test": "node tools/tests/test-materials.mjs && node tools/tests/test-roof.mjs && node tools/tests/test-store.mjs && node tools/tests/test-match-rules.mjs && node tools/tests/test-math.mjs && node tools/tests/test-daycycle.mjs",
+    "test": "node tools/tests/test-materials.mjs && node tools/tests/test-roof.mjs && node tools/tests/test-store.mjs && node tools/tests/test-match-rules.mjs && node tools/tests/test-math.mjs && node tools/tests/test-daycycle.mjs && node tools/tests/test-physics-special.mjs",
     "check:colliders": "node tools/tests/check-colliders.mjs",
     "api": "node server/mp-server.mjs"
   },

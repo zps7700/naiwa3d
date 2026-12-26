@@ -2493,6 +2493,7 @@ vObjP = position; vONrm = normal; vWNrm = normalize(mat3(modelMatrix) * normal);
     <div><dt>近战重击</dt><dd><kbd>F</kbd></dd></div>
     <div><dt>点亮灯塔 / 补给</dt><dd>长按 <kbd>E</kbd> · 灯塔解锁特殊武器，金色光柱是弹药箱</dd></div>
     <div><dt>跳跃 / 冲刺 / 蹲下</dt><dd><kbd>空格</kbd> / <kbd>Shift</kbd> / <kbd>C</kbd></dd></div>
+    <div><dt>昼夜切换 / 性能面板</dt><dd><kbd>F9</kbd> 切时段 · <kbd>F8</kbd> 帧率与渲染统计</dd></div>
     <div><dt>暂停</dt><dd><kbd>Esc</kbd> 或 <kbd>P</kbd></dd></div>
   </dl>`,cy=`
   <dl class="keys">
@@ -2508,7 +2509,7 @@ vObjP = position; vONrm = normal; vWNrm = normalize(mat3(modelMatrix) * normal);
 
     <section class="m-screen m-title" data-s="title" aria-label="奶蛙突击">
       <div class="m-title-main">
-        <div class="m-eyebrow"><span class="m-tag">B4</span><span>奶蛙突击小队</span><span class="m-dim">盐线港区 · 05:42</span></div>
+        <div class="m-eyebrow"><span class="m-tag">B4</span><span>奶蛙突击小队</span><span class="m-dim">月渡雨巷 · 05:42</span></div>
         <h1 class="m-word">奶蛙突击</h1>
         <p class="m-premise">10 分钟限时对抗 · 击杀 +100 / 被击杀 -60 · 点亮灯塔解锁榴弹炮、激光炮、抗伤护甲。时间到，得分最高者获胜。</p>
         <div class="m-rulebar">
@@ -2526,7 +2527,7 @@ vObjP = position; vONrm = normal; vWNrm = normalize(mat3(modelMatrix) * normal);
       <aside class="m-legend" aria-label="快速操作">
         <div class="lg-slot"><em>装备切换</em><span><kbd>1</kbd> 主武器</span><span><kbd>2</kbd> 近战</span><span><kbd>3</kbd> 投掷</span><span><kbd>4</kbd> 特殊</span><span><kbd>Q</kbd>/滚轮 循环</span><span><kbd>G</kbd> 切特殊</span></div>
         <div><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span><kbd>鼠标</kbd> 视角</span><span><kbd>左键</kbd> 射击</span><span><kbd>右键</kbd> 瞄准</span><span><kbd>R</kbd> 换弹 / 切变体</span></div>
-        <div><span><kbd>E</kbd> 灯塔 / 弹药箱</span><span><kbd>F</kbd> 近战</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>T</kbd> 切视角</span><span><kbd>Esc</kbd> 暂停</span></div>
+        <div><span><kbd>E</kbd> 灯塔 / 弹药箱</span><span><kbd>F</kbd> 近战</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>T</kbd> 切视角</span><span><kbd>F9</kbd> 昼夜</span><span><kbd>F8</kbd> 性能</span><span><kbd>Esc</kbd> 暂停</span></div>
         <div class="lg-touch"><em>触控</em><span>左拇指移动</span><span>右拇指视角</span><span>射击 · 瞄准 · 换弹 · 跳跃 均在屏幕上</span></div>
       </aside>
     </section>

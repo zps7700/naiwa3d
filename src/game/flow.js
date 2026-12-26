@@ -187,6 +187,16 @@ function createGameFlow(context) {
     len: 1,
     t: 0,
   };
+  const resCam = {
+    active: !1,
+    reason: "time",
+    blend: 0,
+    pathT: 0,
+    startPos: new Vector3(),
+    startLook: new Vector3(),
+    curPos: new Vector3(),
+    curLook: new Vector3(),
+  };
   function w() {
     const P = (s && s.cinematicPath) || [];
     if (
@@ -253,6 +263,47 @@ function createGameFlow(context) {
         1 - smoothstep(0, 1.8, E.t),
         smoothstep(V - 1.6, V, E.t),
       )));
+  }
+  function beginResultCam(reason) {
+    const Z = context.camera;
+    resCam.active = !0;
+    resCam.reason = reason || "time";
+    resCam.blend = 0;
+    resCam.pathT = 0;
+    if (Z) {
+      resCam.startPos.copy(Z.position);
+      Z.getWorldDirection(resCam.startLook).multiplyScalar(12).add(Z.position);
+    }
+  }
+  function stepResultCam(P) {
+    if (!resCam.active) return;
+    const Z = context.camera;
+    if (!Z) return;
+    resCam.blend = Math.min(1, resCam.blend + P / 1.35);
+    resCam.pathT += P;
+    const J = (context.time && context.time.t) || 0,
+      k = resCam.blend * resCam.blend * (3 - 2 * resCam.blend),
+      // 围绕灯火水榭、石拱桥与运河灯影做缓慢往复移镜，取代旧版冻结黑屏
+      sway = 0.5 - 0.5 * Math.cos(resCam.pathT * 0.14);
+    b.set(
+      27.4 + (16.8 - 27.4) * sway + Math.sin(J * 0.25) * 0.12,
+      5.3 + (4.4 - 5.3) * sway + Math.sin(J * 0.33 + 1.2) * 0.06,
+      -5.6 + (6.6 - -5.6) * sway + Math.cos(J * 0.21) * 0.12,
+    );
+    m.set(
+      21.8 + (24.6 - 21.8) * sway,
+      4.2 + (2.6 - 4.2) * sway,
+      -12.4 + (-3.2 - -12.4) * sway,
+    );
+    resCam.curPos.lerpVectors(resCam.startPos, b, k);
+    resCam.curLook.lerpVectors(resCam.startLook, m, k);
+    Z.position.copy(resCam.curPos);
+    Z.lookAt(resCam.curLook);
+    Z.rotation.z += Math.sin(J * 0.18) * 0.004 * k;
+    if (!context.params.fov && Math.abs(Z.fov - 54) > 0.02) {
+      Z.fov = damp(Z.fov, 54, 4, P);
+      Z.updateProjectionMatrix();
+    }
   }
   function H() {
     (a(context.enemies, "clear"),
@@ -716,6 +767,8 @@ function createGameFlow(context) {
     if (_.state !== "playing" && _.state !== "paused") return;
     ((n.invulnerable = !0),
       (n.enabled = !1),
+      a(context.weapon, "setVisible", !1),
+      beginResultCam(reason),
       r.setGameplay && r.setGameplay(!1),
       r.exitLock(),
       o.setPrompt && o.setPrompt(null),
@@ -868,8 +921,16 @@ function createGameFlow(context) {
       case "complete":
       case "result":
         return (
-          (e.fade = damp(e.fade || 0, 0.72, 0.9, P)),
-          (e.saturation = damp(e.saturation ?? 1, t * 0.7, 1, P)),
+          stepResultCam(P),
+          (e.fade = damp(e.fade || 0, 0.06, 2.5, P)),
+          (e.damage = damp(e.damage || 0, 0, 3.5, P)),
+          (e.lowHealth = damp(e.lowHealth || 0, 0, 3.5, P)),
+          (e.saturation = damp(
+            e.saturation ?? 1,
+            t * (resCam.reason === "dead" ? 0.78 : 0.94),
+            1.6,
+            P,
+          )),
           u > 0.85 && a(context.audio, "setIntensity", 0.15),
           !1
         );

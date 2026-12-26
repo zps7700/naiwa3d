@@ -37,10 +37,10 @@ const PLAYER_MOVEMENT = {
   regenDelay: 4,
   regenRate: 25,
   recoilKeep: 0.35,
-  recoilApply: 34,
-  recoilRecover: 6.5,
-  recoilHold: 0.09,
-  shakeDecay: 1.7,
+  recoilApply: 38,
+  recoilRecover: 8.2,
+  recoilHold: 0.07,
+  shakeDecay: 2.0,
   shakePitch: 0.03,
   shakeYaw: 0.03,
   shakeRoll: 0.045,
@@ -82,6 +82,8 @@ function createPlayer(context) {
     w = 0,
     S = 0,
     z = 0,
+    flinchRoll = 0,
+    hitPop = 0,
     H = PLAYER_DIMENSIONS.fov,
     O = 0,
     q = "concrete",
@@ -164,6 +166,8 @@ function createPlayer(context) {
           (w = 0),
           (S = 0),
           (z = 0),
+          (flinchRoll = 0),
+          (hitPop = 0),
           (C.hurtPulse = 0),
           D.copy(C.pos));
         const ne = t();
@@ -180,8 +184,20 @@ function createPlayer(context) {
               : F),
           (C.health = Math.max(0, C.health - F)),
           (E = 0),
-          (w = Math.min(1, w + 0.35 + F / 40)),
-          C.addShake(0.22 + F / 70),
+          (w = Math.min(0.82, w + 0.24 + F / 55)),
+          (() => {
+            // 受击方向微倾：根据来弹方向与视角右轴点积给出瞬时侧倾，提供直观空间受击反馈
+            if (X && Number.isFinite(X.x) && Number.isFinite(X.z)) {
+              const dx = X.x - C.pos.x,
+                dz = X.z - C.pos.z,
+                dl = Math.hypot(dx, dz) || 1;
+              const rx = Math.cos(C.yaw),
+                rz = -Math.sin(C.yaw);
+              const side = (dx * rx + dz * rz) / dl;
+              flinchRoll = clamp(flinchRoll - side * (0.035 + F * 0.0012), -0.075, 0.075);
+            }
+          })(),
+          C.addShake(0.18 + F / 75),
           context.events.emit("player:hit", {
             amount: F,
             fromPos: X,
@@ -223,6 +239,12 @@ function createPlayer(context) {
       ne = F.size || 1,
       re = saturate(1 - X / (14 + ne * 10)) * (0.35 + 0.35 * ne);
     re > 0.01 && C.addShake(re);
+  });
+  // 命中弱点或击杀时的瞬时手感回弹（极轻微 FOV 冲击，不眩晕、增强确认感）
+  context.events.on("player:hitEnemy", (F) => {
+    if (!F) return;
+    if (F.killed) hitPop = Math.min(2.0, hitPop + 1.4);
+    else if (F.weak || F.part === "weak") hitPop = Math.min(1.4, hitPop + 0.7);
   });
   // ---- third-person view: lazy milk-frog body + boom behind the head
   const VIEW = { dist: 2.9, lift: 0.16, blend: 9, minBody: 1.55 };
@@ -554,6 +576,8 @@ function createPlayer(context) {
         (b = damp(b, x, PLAYER_MOVEMENT.recoilApply, F)),
         (m = damp(m, y, PLAYER_MOVEMENT.recoilApply, F)),
         (_ = Math.max(0, _ - PLAYER_MOVEMENT.shakeDecay * F)),
+        (flinchRoll = damp(flinchRoll, 0, 12, F)),
+        (hitPop = damp(hitPop, 0, 16, F)),
         (M += F));
     }
     const $ = Math.sin(C.yaw),
@@ -581,16 +605,17 @@ function createPlayer(context) {
       e.rotation.set(
         me + V + re + g.x * 0.12,
         ee + Y,
-        v + L + ne + p * 0.35,
+        v + L + ne + flinchRoll + p * 0.35,
         "YXZ",
       ),
       !context.params || !context.params.fov)
     ) {
-      const Z = lerp(
-        C.baseFov + (C.sprinting ? PLAYER_MOVEMENT.fovSprint : 0),
-        PLAYER_MOVEMENT.fovAds,
-        C.ads,
-      );
+      const Z =
+        lerp(
+          C.baseFov + (C.sprinting ? PLAYER_MOVEMENT.fovSprint : 0),
+          PLAYER_MOVEMENT.fovAds,
+          C.ads,
+        ) + hitPop;
       ((H = F > 0 ? damp(H, Z, C.ads > 0.02 && C.ads < 0.98 ? 30 : 7, F) : Z),
         Math.abs(e.fov - H) > 0.01 &&
           ((e.fov = H), e.updateProjectionMatrix()));
@@ -614,7 +639,7 @@ function createPlayer(context) {
     syncViewBody(F);
   }
   function ie(F) {
-    ((w = Math.max(0, w - F * 1.9)), (C.hurtPulse = w));
+    ((w = Math.max(0, w - F * 2.85)), (C.hurtPulse = w));
     const X = C.alive ? smoothstep(0.55, 0.12, C.health / C.maxHealth) : 1;
     S = damp(S, X, 4, F);
     const ne = t();

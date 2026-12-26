@@ -256,12 +256,52 @@ export function createAllies(context) {
     context.events.emit("ally:fire", { pos: muzzleW, target });
   }
 
-  function update(dt) {
-    if (!context.game || context.game.state === "title") {
-      for (let i = 0; i < list.length; i++) {
-        list[i].frog.group.visible = !1;
-        list[i].bar.sprite.visible = !1;
+  function resetAlly() {
+    if (!list.length) return;
+    const p =
+      (context.player && context.player.pos) ||
+      (context.level && context.level.playerStart && context.level.playerStart.pos) ||
+      new Vector3();
+    const a = list[0],
+      m = a.mover;
+    a.hp = a.maxHp;
+    a.target = null;
+    a.cool = 0.6;
+    m.pos.set(p.x, groundAt(p.x, p.z + 3, p.y), p.z + 3);
+    m.yaw = Math.atan2(
+      (context.player && -Math.sin(context.player.yaw || 0)) || 0,
+      (context.player && -Math.cos(context.player.yaw || 0)) || -1,
+    );
+    m.speed = 0;
+    m.hasGoal = !1;
+    m.path = null;
+    m.push.set(0, 0, 0);
+    a.frog.group.visible = !0;
+  }
+
+  function setVisibleAll(vis) {
+    for (let i = 0; i < list.length; i++) {
+      list[i].frog.group.visible = vis;
+      list[i].bar.sprite.visible = vis;
+      list[i].tag.sprite.visible = vis;
+    }
+  }
+
+  context.events &&
+    context.events.on &&
+    context.events.on("game:state", ({ state, prev }) => {
+      if (state === "title" || state === "result") {
+        setVisibleAll(!1);
+        return;
       }
+      if (state === "intro" || (state === "playing" && (prev === "title" || prev === "result"))) {
+        resetAlly();
+      }
+    });
+
+  function update(dt) {
+    if (!context.game || context.game.state === "title" || context.game.state === "result") {
+      setVisibleAll(!1);
       return;
     }
     spawnAll();
@@ -269,6 +309,7 @@ export function createAllies(context) {
     if (!p || !p.pos) return;
     const a = list[0],
       m = a.mover;
+    a.frog.group.visible = a.hp > 0;
 
     a.target = nearestEnemy(m.pos, ALLY.fireRange + 8);
 

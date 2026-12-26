@@ -6,8 +6,13 @@
 //
 // 用法：node test-roof.mjs
 import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const TOWN = "D:/Downloads/naiwa-review/app/src/world/level/town.js";
+const TOWN = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../src/world/level/town.js",
+);
 const src = readFileSync(TOWN, "utf8");
 
 // 注释里出现撇号（"the roof's own underside"）会被当成字符串起始，配对就崩了。

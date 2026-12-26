@@ -4,7 +4,8 @@ import { fmtClock } from "../game/match-rules.js";
 
 const CSS = `
 .cfr{position:fixed;inset:0;z-index:120;display:none;color:#eaf2f5;font-family:'Barlow Condensed','Rajdhani',system-ui,sans-serif;
-  background:radial-gradient(120% 90% at 50% 12%,rgba(24,34,40,.93),rgba(6,9,12,.98) 70%);
+  background:radial-gradient(120% 95% at 50% 18%,rgba(10,16,24,.18),rgba(6,10,16,.44) 80%);
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   overflow:auto;opacity:0;transition:opacity .45s ease}
 .cfr.on{display:block;opacity:1}
 .cfr::before{content:"";position:absolute;inset:0;pointer-events:none;
@@ -101,7 +102,7 @@ export function createResultScreen(context) {
   root.innerHTML = `
     <div class="cfr-wrap">
       <div class="cfr-head cfr-in">
-        <div><div class="cfr-k">SALTLINE · 战后结算</div><h1 class="cfr-title" data-f="title">战斗结束</h1>
+        <div><div class="cfr-k">奶蛙突击 · 月渡雨巷 · 战后结算</div><h1 class="cfr-title" data-f="title">战斗结束</h1>
           <div class="cfr-k" data-f="sub" style="margin-top:8px"></div></div>
         <div class="cfr-badge"><div class="g" data-f="grade">S</div><div class="gl" data-f="gradelabel">评级</div></div>
       </div>

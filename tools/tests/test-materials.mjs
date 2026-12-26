@@ -15,8 +15,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = "D:/Downloads/naiwa-review/app/src";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../src");
 const verbose = process.argv.includes("--verbose");
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");

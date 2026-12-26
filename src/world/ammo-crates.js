@@ -10,6 +10,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
+  ShaderMaterial,
   TorusGeometry,
   Vector3,
   AdditiveBlending,
@@ -27,21 +28,56 @@ const MAT = {
   lid: new MeshStandardMaterial({ color: 0x26302c, roughness: 0.55, metalness: 0.55 }),
   band: new MeshStandardMaterial({ color: 0xb9884a, roughness: 0.4, metalness: 0.7 }),
   glow: new MeshBasicMaterial({
-    color: 0xffd27a,
+    color: 0xffbf5e,
     transparent: !0,
-    opacity: 0.85,
+    opacity: 0.62,
     blending: AdditiveBlending,
     depthWrite: !1,
     toneMapped: !1,
   }),
-  beam: new MeshBasicMaterial({
-    color: 0xffc46b,
+  // 柔雾渐隐金辉气柱：顶端与圆柱边缘按视角菲涅尔自然化入雨雾，避免街景出现生硬黄色锥柱
+  beam: new ShaderMaterial({
+    name: "ammo-crate-aura",
     transparent: !0,
-    opacity: 0.14,
-    side: DoubleSide,
     depthWrite: !1,
+    side: DoubleSide,
     blending: AdditiveBlending,
-    toneMapped: !1,
+    uniforms: {
+      uTime: { value: 0 },
+      uAlpha: { value: 0.24 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNrm;
+      varying vec3 vView;
+      void main() {
+        vUv = uv;
+        vec4 lp = vec4(position, 1.0);
+        vec3 ln = normal;
+        #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp;
+          ln = mat3(instanceMatrix) * ln;
+        #endif
+        vec4 mv = modelViewMatrix * lp;
+        vNrm = normalize(normalMatrix * ln + vec3(0.0, 0.0, 1e-6));
+        vView = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAlpha;
+      varying vec2 vUv;
+      varying vec3 vNrm;
+      varying vec3 vView;
+      void main() {
+        float vFade = smoothstep(0.0, 0.12, vUv.y) * pow(1.0 - vUv.y, 1.45);
+        float edge = pow(abs(dot(normalize(vNrm), normalize(vView))), 1.15);
+        float wisp = 0.84 + 0.16 * sin(vUv.y * 14.0 - uTime * 2.4 + vUv.x * 6.28318);
+        float a = vFade * edge * wisp * uAlpha;
+        if (a < 0.003) discard;
+        vec3 col = mix(vec3(1.0, 0.72, 0.28), vec3(1.0, 0.88, 0.56), (1.0 - vUv.y) * 0.65);
+        gl_FragColor = vec4(col * a, a);
+      }`,
   }),
 };
 
@@ -56,12 +92,12 @@ const GEO = {
       p: [0, 0.455, 0],
       r: [0, Math.PI / 2, 0],
     }),
-    transformGeometry(new TorusGeometry(0.46, 0.022, 6, 24), {
+    transformGeometry(new TorusGeometry(0.46, 0.018, 6, 24), {
       p: [0, 0.04, 0],
       r: [Math.PI / 2, 0, 0],
     }),
   ]),
-  beam: new CylinderGeometry(0.1, 0.28, 3.2, 8, 1, !0),
+  beam: new CylinderGeometry(0.06, 0.25, 2.05, 12, 1, !0),
 };
 
 // 每个零件一份 InstancedMesh：姿态在初始化时写入实例矩阵，拾取 / 刷新时
@@ -71,7 +107,7 @@ const PARTS = [
   { name: "lid", geo: GEO.lid, mat: MAT.lid, y: 0.45 },
   { name: "band", geo: GEO.band, mat: MAT.band, y: 0.3 },
   { name: "glowTrim", geo: GEO.glowTrim, mat: MAT.glow, y: 0 },
-  { name: "beam", geo: GEO.beam, mat: MAT.beam, y: 1.6 },
+  { name: "beam", geo: GEO.beam, mat: MAT.beam, y: 1.08 },
 ];
 
 function pickPositions(context) {
@@ -200,8 +236,9 @@ export function createAmmoCrates(context) {
     }
     // 共享材质的整体脉动：0 额外 draw call，也不用每帧改实例矩阵。
     const t = (context.time && context.time.t) || 0;
-    ((MAT.beam.opacity = 0.1 + 0.05 * (0.5 + 0.5 * Math.sin(t * 2.1))),
-      (MAT.glow.opacity = 0.72 + 0.16 * Math.sin(t * 2.7)));
+    ((MAT.beam.uniforms.uTime.value = t),
+      (MAT.beam.uniforms.uAlpha.value = 0.36 + 0.10 * (0.5 + 0.5 * Math.sin(t * 2.1))),
+      (MAT.glow.opacity = 0.60 + 0.14 * Math.sin(t * 2.7)));
     // HUD 只在「最近箱子」变化时写 DOM，避免每帧 textContent / classList 抖动。
     if (near !== lastNear) {
       lastNear = near;

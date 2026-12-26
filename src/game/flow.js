@@ -7,8 +7,8 @@ import { createMenus } from "../ui/menus.js";
 import { MATCH_SECONDS, fmtClock } from "./match-rules.js";
 
 const GAME_FLOW = {
-  introSeconds: 3.5,
-  retryIntroSeconds: 1.3,
+  introSeconds: 2.5,
+  retryIntroSeconds: 1.1,
   interactRange: 2.2,
   interactFacing: 0.45,
   cutSeconds: 2.4,
@@ -305,7 +305,61 @@ function createGameFlow(context) {
       Z.updateProjectionMatrix();
     }
   }
-  function H() {
+  const introCam = {
+    fromPos: new Vector3(),
+    toPos: new Vector3(),
+    lookAt: new Vector3(),
+    curPos: new Vector3(),
+    weaponShown: !1,
+    patrolQueue: [],
+  };
+  function beginIntroCam() {
+    const start = (s && s.playerStart) || { pos: n.pos, yaw: n.yaw || 0 };
+    const px = start.pos.x,
+      py = start.pos.y + 1.68,
+      pz = start.pos.z,
+      yaw = start.yaw || 0;
+    const fx = -Math.sin(yaw),
+      fz = -Math.cos(yaw);
+    introCam.toPos.set(px, py, pz);
+    // 开场推镜：从出生点后上方 1.55m 处缓缓落入第一人称视点，取代生硬黑屏瞬切。
+    introCam.fromPos.set(px - fx * 1.55, py + 0.48, pz - fz * 1.55);
+    introCam.lookAt.set(px + fx * 14, py - 0.15, pz + fz * 14);
+    introCam.weaponShown = !1;
+    const Z = context.camera;
+    if (Z) {
+      Z.position.copy(introCam.fromPos);
+      Z.lookAt(introCam.lookAt);
+      if (!context.params.fov) {
+        Z.fov = 62;
+        Z.updateProjectionMatrix();
+      }
+    }
+  }
+  function stepIntroCam(dt) {
+    const Z = context.camera;
+    if (!Z) return;
+    const prog = smoothstep(0.08, Math.max(0.5, h - 0.12), u);
+    introCam.curPos.lerpVectors(introCam.fromPos, introCam.toPos, prog);
+    Z.position.copy(introCam.curPos);
+    Z.lookAt(introCam.lookAt);
+    if (!context.params.fov) {
+      const targetFov = 62 + (74 - 62) * prog;
+      if (Math.abs(Z.fov - targetFov) > 0.02) {
+        Z.fov = damp(Z.fov, targetFov, 8, dt);
+        Z.updateProjectionMatrix();
+      }
+    }
+    if (!introCam.weaponShown && u >= h - 0.5) {
+      introCam.weaponShown = !0;
+      a(context.weapon, "setVisible", !0);
+    }
+    while (introCam.patrolQueue.length && u >= introCam.patrolQueue[0].at) {
+      const job = introCam.patrolQueue.shift();
+      K(job.type, job.pos, { state: "patrol" });
+    }
+  }
+  function H(staggerPatrol = !1) {
     (a(context.enemies, "clear"),
       a(context.fx, "clear"),
       a(context.combat, "reset"),
@@ -349,7 +403,7 @@ function createGameFlow(context) {
       (e.flash = 0),
       q(),
       o.setRelays && o.setRelays(0, c.relays.length),
-      ie());
+      ie(staggerPatrol));
   }
   function O(P, V) {
     try {
@@ -378,21 +432,22 @@ function createGameFlow(context) {
       l.show("none"),
       l.locationCard(!1),
       a(context.audio, "setPaused", !1),
-      H(),
-      a(context.weapon, "setVisible", !0),
+      H(!P),
       (g = !1),
       P)
     ) {
-      ((e.fade = 0), T());
+      (a(context.weapon, "setVisible", !0), (e.fade = 0), T());
       return;
     }
-    ((h = V ? GAME_FLOW.retryIntroSeconds : GAME_FLOW.introSeconds),
+    (a(context.weapon, "setVisible", !1),
+      (h = V ? GAME_FLOW.retryIntroSeconds : GAME_FLOW.introSeconds),
       (f = V),
       (p = V),
       (n.enabled = !1),
       r.setGameplay && r.setGameplay(!1),
       o.show(!1),
       (e.fade = 1),
+      beginIntroCam(),
       a(context.audio, "setIntensity", 0.15),
       M("intro"));
   }
@@ -545,21 +600,24 @@ function createGameFlow(context) {
     }
     return L;
   }
-  function ie() {
+  function ie(staggered = !1) {
     const P = (s.playerStart && s.playerStart.pos) || n.pos;
+    introCam.patrolQueue.length = 0;
+    let idx = 0;
     for (const V of ["gull", "hound"])
-      for (let Y = 0; Y < GAME_FLOW.patrol[V]; Y++)
-        K(
-          V,
-          Q(V, {
-            minDist: 32,
-            from: P,
-            preferHidden: !0,
-          }),
-          {
-            state: "patrol",
-          },
-        );
+      for (let Y = 0; Y < GAME_FLOW.patrol[V]; Y++) {
+        const pos = Q(V, {
+          minDist: 32,
+          from: P,
+          preferHidden: !0,
+        });
+        if (staggered) {
+          introCam.patrolQueue.push({ type: V, pos, at: 0.12 + idx * 0.14 });
+        } else {
+          K(V, pos, { state: "patrol" });
+        }
+        idx++;
+      }
   }
   function F(P) {
     const V = GAME_FLOW.waves[Math.min(P, GAME_FLOW.waves.length - 1)],
@@ -837,17 +895,28 @@ function createGameFlow(context) {
     switch (((u += P), _.state)) {
       case "title":
         return (z(P), !1);
-      case "intro":
-        return (
-          (e.fade = 1 - smoothstep(0.25, Math.min(h, 2.6), u)),
-          !f && u > 0.5 && ((f = !0), l.locationCard(!0)),
-          !p && u > 1.3 && ((p = !0), o.radio && o.radio(_l.intro, 4.2)),
-          u > h - 0.6 &&
-            !o.root?.classList.contains("on") &&
-            (o.show(!0), o.setObjective(D())),
-          u >= h && (l.locationCard(!1), (e.fade = 0), T()),
-          !0
-        );
+      case "intro": {
+        const idt = Math.min(P, 0.033);
+        u = u - P + idt;
+        stepIntroCam(idt);
+        e.fade = 1 - smoothstep(0.15, Math.min(h, 1.9), u);
+        !f && u > 0.35 && ((f = !0), l.locationCard(!0));
+        !p && u > 0.95 && ((p = !0), o.radio && o.radio(_l.intro, 4.2));
+        u > h - 0.5 &&
+          !o.root?.classList.contains("on") &&
+          (o.show(!0), o.setObjective(D()));
+        if (u >= h) {
+          while (introCam.patrolQueue.length) {
+            const job = introCam.patrolQueue.shift();
+            K(job.type, job.pos, { state: "patrol" });
+          }
+          a(context.weapon, "setVisible", !0);
+          l.locationCard(!1);
+          e.fade = 0;
+          T();
+        }
+        return !1;
+      }
       case "playing": {
         if (
           ((c.time += P),

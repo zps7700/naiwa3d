@@ -171,7 +171,7 @@ function createMenus(context, e) {
       </div>
     </div>
 
-    <div class="loc-card" aria-hidden="true"><i></i><b>盐线港区 · 四号泊位 · 05:42</b><span>奶蛙突击小队 · 单兵行动，无人支援</span></div>
+    <div class="loc-card" aria-hidden="true"><i></i><b>月渡雨巷 · 灯火长街 · 05:42</b><span>奶蛙突击小队 · 协同突入，点亮三座灯塔</span></div>
   `),
     t.appendChild(s));
   let o = (U) => s.querySelector(U),

@@ -250,6 +250,19 @@ draw call 与三角形都花在这张 640×360 的模糊倒影图上。下一轮
 - **补充精修**：`rain.js` + `audio.js` 联动室内外雨声闷音（覆盖全部 14 间铺面，移动 >0.3 m 即刻触发并排除河道水槽误判）；`lanternpool.js` 改零分配 Top-K 筛选消除每帧 GC；`perfhud.js` 修复时段字段（`phase`）并支持 `F8` 实时开关；`daycycle.js` 按 `F9` 切时段增加中文播报与 `daycycle:phase` 事件。
 - **单测扩充与发布**：新增 `test-match-rules.mjs`、`test-math.mjs`、`test-daycycle.mjs` 三组单测并接入 `npm test`（共 6 组全绿）；`menus.js` / `README.md` 补全 `F8`/`F9` 快捷键与「月渡雨巷」场景文案；已同步 GitHub `master` / `main`（Pages）并通过官方 VibeHub CLI 更新线上作品 `3d-wWTW`（封面与 6 张截图保持原样）。
 
+### 2026-12-27 终极轮美术重塑与启动/进场丝滑化优化
+
+- **河道与江南水镇美术重塑（零外链位图、纯程序化）**：
+  - `water.js` / `ground.js` / `asphalt.js`：复用地面湿反射缓冲（0 额外 draw call），通过真实反射射线求交（`hRef = 0.28..1.45m`）修正 `y=-1.6` 河面投影错位，让水榭朱柱、石拱桥与暖灯清晰倒映；叠加 2 层扩散雨滴涟漪、Schlick 菲涅尔、深碧黛水渐变与拱桥洞暗部，压制镇外远海斜向条纹摩尔纹；将两岸 `apron` 与 `quaySkirt` 精确裁齐至南北码头 `z=±48`。
+  - `town.js` / `catalog.js`：驳岸石墙沿运河贯通至 `z=±47.6` 无缝衔接南北码头，补齐半岛东/南/北外围青石护岸消除俯瞰悬浮地坪穿帮；在 `catalog.js` 世界空间着色器中新增全场景滨水潮汐湿石与青苔带（`y < -0.25`，0 额外调用），并将 `stone_kerb` 由加法 `tint:1` 改乘算 `tint:0` 还原雨后古青石质感，柔化白墙直射高光。
+  - `townscape.js` / `sky.js` / `daycycle.js` / `postprocessing.js`：修复河雾片浮于甲板且线性 HDR 值过高导致运河泛白的问题（压回水面贴水薄雾 `y=-1.38..-0.88` + 线性色值）；新增 18 盏沿河漂流莲花河灯与贴水金色水波光晕（双 `InstancedMesh`，随 `daycycle` 自动明暗）；为 3 艘乌篷船增设船头渔火灯笼（合批 0 额外调用）；天际新增三层水墨远山（0 draw call）；增强「暮色渔火」霞光层次与夜景润色。
+  - `ammo-crates.js`：将街巷弹药箱生硬的黄色锥体光柱升级为顶端与边缘菲涅尔渐隐的柔雾金辉着色器气柱（0 额外调用），保留补给辨识度同时彻底净化古镇街景。
+- **启动与进场动画丝滑化**：
+  - `renderer.js` / `boot-screen.js` / `ui.css` / `runtime.js`：移除启动阶段冗余的 6 面 `CubeCamera` 烘培与二次 `PMREM` 覆盖（直接走 `RoomEnvironment`）；将启动屏透视网格动画由 CPU 重绘 `background-position` 改为 GPU 合成 `transform: translate3d`，淡出后暂停所有隐藏 CSS 动画，并在 92% 提前停掉第二 WebGL 奶蛙头像上下文；热缓存实机启动时间由 **68.1s–134.2s → 26.0s（提速 62%–81%）**，编译着色器程序数 **166 → 124**。
+  - `weapon.js` / `allies.js` / `enemies.js` / `flow.js` / `menus.js`：在 `onLevelReady` 异步预编译隐藏武器（layer 1）、预生成友军与巡逻敌怪骨骼着色器并静默预热首帧；首 4 帧钳制 `dt <= 0.025s`，开场 3 只巡逻怪按 `0.12s / 0.26s / 0.40s` 分帧唤醒；升级 2.5s 开场为平滑推进移镜（FOV `62°→74°`），并统一地区标题卡为「月渡雨巷 · 灯火长街」。
+- **终极实机验收（`r-gem-art2`，q=high、1280×720、Intel UHD D3D11）**：
+  - 全 14 渲染机位 `calls` 稳定 **246–294**（初始基线 **348–362**），`tris` **1.37M**（基线 **1.58M**），平面反射 **90 calls / 481k tris**（基线 **137 / 630k**），`consoleErrors: []`，`introFrames: 10, maxGapMs: 260.7`（零数秒冻结）；四闸门 `npm run check` / `npm test`（6 组）/ `eslint .` / `npm run build`（668 ms）全绿。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`

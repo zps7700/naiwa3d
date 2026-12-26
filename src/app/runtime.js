@@ -201,6 +201,7 @@ async function startGame() {
       ),
       await setBootProgress("淹没停机坪", 0.58),
       await initializeSystem("ground", "ground", () => createGround(context)),
+      context.daycycle && context.daycycle.refresh && context.daycycle.refresh(),
       context.ground.stub)
     ) {
       const h = createMesh(
@@ -434,9 +435,9 @@ async function startGame() {
         updateSystem("level", p),
         updateSystem("backdrop", p),
         updateSystem("mats", p),
-        updateSystem("daycycle", p)),
+        updateSystem("daycycle", p),
+        context.rain && context.rain.update(p)),
         (params.nodoor ? 0 : context.doorControls && context.doorControls.update(p)),
-  context.rain && context.rain.update(p),
         context.lanternPool && context.lanternPool.update(context.camera.position),
         context.perfHud && context.perfHud.update(p),
         updateSystem("audio", p),

@@ -169,7 +169,8 @@ void main(){
 
 const Z6 = `${Js}
 uniform sampler2D tColor, tDepth, tDepthHalf, tAO, tVol;
-uniform vec2 uHalfRes; uniform float uNear, uFar, uAoOn, uVolOn, uAoStrength;
+uniform vec2 uHalfRes; uniform float uNear, uFar, uAoOn, uVolOn, uAoStrength, uAerialAmt;
+uniform vec3 uFogTint;
 ${Og}
 void main(){
   vec3 col = max(texture2D(tColor, vUv).rgb, vec3(0.0));
@@ -197,12 +198,11 @@ void main(){
       col *= mix(vec3(a), vec3(1.0), vec3(0.0, 0.03, 0.07));      // faintly cool occlusion
     }
     if (uVolOn > 0.5) col = col * vol.a + vol.rgb;
-    // 空气透视：远景先去对比、再朝中性雾色抬一点。雾色由像素自身 luma 推出来，
-    // 所以白天/夜里/雨雾都不会冒出一条亮带；作用是把 20 m 外的物件压成一个浅灰层，
-    // 和近景拉开纵深（这是与 saltline-mp 观感差距里最直接的一条）。
-    float farz = clamp((z - 16.0) / 80.0, 0.0, 1.0);
+    // 远山含黛空气透视：按时段色相（冷黛蓝/晨金/晴岚/暮琥珀）柔化远景层次，替代原先纯灰纱
+    float farz = clamp((z - 18.0) / 88.0, 0.0, 1.0);
     float fl = luma(col);
-    col = mix(col, vec3(fl * 1.30 + 0.015), farz * 0.32);
+    vec3 hazeCol = vec3(fl * 1.06 + 0.006) * uFogTint;
+    col = mix(col, hazeCol, farz * uAerialAmt);
   }
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -545,15 +545,15 @@ ${fe}`,
       aoRadius: 0.9,
       aoIntensity: 1.6,
       aoStrength: 1.2,
-      bloom: 0.10,
+      bloom: 0.125,
       bloomMix: 0.8,
       dirt: 0.1,
       streak: 0.03,
       streakThreshold: 2.2,
       flare: 0.16,
-      key: 0.155,
+      key: 0.098,
       minExposure: 0.36,
-      maxExposure: 2,
+      maxExposure: 1.24,
       adaptTau: 1.5,
       agxMix: 0.35,
       ca: 0.0013,
@@ -562,6 +562,10 @@ ${fe}`,
       sharpen: 0.3,
       lookPower: 1.38,
       lookSat: 1.34,
+      fogColor: SKY_COLORS.fog.clone(),
+      fogTint: new Vector3(0.76, 0.92, 1.22),
+      aerialAmt: 0.28,
+      volFogScale: 1,
     },
     x = !1;
   try {
@@ -816,6 +820,12 @@ ${fe}`,
       },
       uAoStrength: {
         value: g.aoStrength,
+      },
+      uFogTint: {
+        value: g.fogTint,
+      },
+      uAerialAmt: {
+        value: g.aerialAmt,
       },
       ...E,
     }),
@@ -1154,12 +1164,10 @@ ${fe}`,
         (be.uFarZ.value = fe.far));
       const ut = le.intensity * g.volSunScale;
       be.uSunRad.value.set(le.color.r * ut, le.color.g * ut, le.color.b * ut);
+      be.uSigma.value = g.volSigma * (g.volFogScale || 1);
       const nn = g.volAmbient * (1 + ce * 1.5);
-      (be.uAmb.value.set(
-        SKY_COLORS.fog.r * nn,
-        SKY_COLORS.fog.g * nn,
-        SKY_COLORS.fog.b * nn,
-      ),
+      const fc = g.fogColor || SKY_COLORS.fog;
+      (be.uAmb.value.set(fc.r * nn, fc.g * nn, fc.b * nn),
         l(H, y.volA),
         (q.uniforms.tSrc.value = y.volA.texture),
         q.uniforms.uDir.value.set(ze, 0),
@@ -1177,13 +1185,23 @@ ${fe}`,
         (be.uFar.value = fe.far),
         (be.uAoOn.value = Ne ? 1 : 0),
         (be.uVolOn.value = dt ? 1 : 0),
+        (be.uAerialAmt.value = g.aerialAmt),
         l(U, y.scene));
     }
     let xe = y.scene.texture;
-    if (
-      (ie.multiplyMatrices(fe.projectionMatrix, fe.matrixWorldInverse),
-      ve.motionBlur && $ && R > 0)
-    ) {
+    ie.multiplyMatrices(fe.projectionMatrix, fe.matrixWorldInverse);
+    // 相机完全静止时不绑定全分辨率 HalfFloat RT 跑零位移 motion blur，移动/转动时全量生效。
+    let camMoved = !1;
+    if (ve.motionBlur && $ && R > 0) {
+      const aEl = ie.elements,
+        bEl = F.elements;
+      for (let bi = 0; bi < 16; bi++)
+        if (Math.abs(aEl[bi] - bEl[bi]) > 1e-5) {
+          camMoved = !0;
+          break;
+        }
+    }
+    if (camMoved) {
       const be = T.uniforms;
       ((be.tDepth.value = Fe),
         be.uInvViewProj.value.copy(X.copy(ie).invert()),
@@ -1193,11 +1211,12 @@ ${fe}`,
         l(T, y.motion),
         (xe = y.motion.texture));
     }
+    const bloomMips = ve.name === "ultra" ? b : 4;
     if ((F.copy(ie), ($ = !0), ve.bloom)) {
       let be = xe,
         Oe = M.w,
         pt = M.h;
-      for (let bt = 0; bt < b; bt++)
+      for (let bt = 0; bt < bloomMips; bt++)
         ((D.uniforms.tSrc.value = be),
           D.uniforms.uTexel.value.set(1 / Oe, 1 / pt),
           (D.uniforms.uFirst.value = bt === 0 ? 1 : 0),
@@ -1205,21 +1224,18 @@ ${fe}`,
           (be = y.down[bt].texture),
           (Oe = y.down[bt].width),
           (pt = y.down[bt].height));
-      let ut = y.down[b - 1];
-      for (let bt = b - 2; bt >= 0; bt--)
+      let ut = y.down[bloomMips - 1];
+      for (let bt = bloomMips - 2; bt >= 0; bt--)
         ((C.uniforms.tLow.value = ut.texture),
           (C.uniforms.tHigh.value = y.down[bt].texture),
           C.uniforms.uTexel.value.set(1 / ut.width, 1 / ut.height),
           l(C, y.up[bt]),
           (ut = y.up[bt]));
-      const nn = 1 / y.streakA.width;
+      // 单 Pass 宽步长水平条纹：把原先两趟串行 streak 合并为 1 趟（uStreak 仅 0.03，视觉等价）。
+      const nn = 1 / y.streakB.width;
       ((G.uniforms.tSrc.value = y.down[2].texture),
-        G.uniforms.uDir.value.set(nn * 1.5, 0),
+        G.uniforms.uDir.value.set(nn * 3.0, 0),
         (G.uniforms.uThreshold.value = g.streakThreshold),
-        l(G, y.streakA),
-        (G.uniforms.tSrc.value = y.streakA.texture),
-        G.uniforms.uDir.value.set(nn * 5, 0),
-        (G.uniforms.uThreshold.value = 0),
         l(G, y.streakB));
     }
     (ne
@@ -1238,7 +1254,7 @@ ${fe}`,
         Oe = y.adapt[m],
         pt = y.adapt[1 - m];
       ((be.tPrev.value = Oe.texture),
-        (be.tLum.value = ve.bloom ? y.down[b - 1].texture : xe),
+        (be.tLum.value = ve.bloom ? y.down[bloomMips - 1].texture : xe),
         (be.tDepth.value = Fe),
         be.uSunUv.value.set(Me, we),
         (be.uSunOn.value = Xe),
@@ -1337,6 +1353,8 @@ ${fe}`,
     applyQuality: ue,
     dispose: Y,
     materials: r,
+    volMaterial: H,
+    gradeMaterial: Q,
     rt: y,
     size: M,
     TUNE: g,

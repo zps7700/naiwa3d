@@ -97,41 +97,38 @@ void surf(vec2 uv){
   float prof = sin(cx * 3.14159265);
   float valley = 1.0 - smoothstep(0.10, 0.46, prof);
   float crown = smoothstep(0.55, 1.0, prof);
-  // course step: the lower tile's lip catches a highlight, above it drops into shade
-  float lip = smoothstep(0.0, 0.06, ry) * (1.0 - smoothstep(0.06, 0.30, ry));
-  float under = smoothstep(0.30, 0.62, ry);
+  // 瓦垄叠压错缝：每一排瓦沿下缘有清晰滴水唇缘与微阴影，近景不再是一片平滑弧面
+  float lip = smoothstep(0.0, 0.055, ry) * (1.0 - smoothstep(0.055, 0.24, ry));
+  float lapShadow = smoothstep(0.06, 0.0, ry) * 0.42;
+  float under = smoothstep(0.28, 0.64, ry);
   // per-tile jitter (warped / mossed tiles)
   vec3 tid = h3(vec2(floor(x), row), vec2(cols, rows), 21.0);
-  float wav = (fbm(uv * vec2(3.0, 5.0), vec2(8.0), 3, 23.0) - 0.5) * 0.10;
-  float sh = (tid.x - 0.5) * 0.24;
+  float wav = (fbm(uv * vec2(3.0, 5.0), vec2(8.0), 3, 23.0) - 0.5) * 0.11;
+  float sh = (tid.x - 0.5) * 0.28;
   float grime = fbm(uv * vec2(2.0, 4.0), vec2(5.0), 5, 24.0);
   // grain stays coarse on purpose: at 200..260 cycles per repeat the fine octave
   // aliased into a salt-and-pepper crust on every roof seen at a shallow angle
   float fine = fbm(uv, vec2(64.0, 72.0), 3, 25.0);
   float streak = fbm(uv * vec2(9.0, 1.6), vec2(24.0, 3.0), 4, 26.0);
 
-  // 青瓦 reads as a mid grey-blue under a wet sky. The old 0.285 base went almost
-  // black once the valley + under-course + AO multipliers stacked, and in wide
-  // shots every roof merged into one dark silhouette — which is most of why the
-  // pitched roof was impossible to read. Base raised, channel contrast kept.
-  vec3 base = L(0.375, 0.383, 0.395);                 // 青瓦: grey tile reads against the sky
-  vec3 c = base * (0.90 + 0.30 * prof) * (0.90 + 0.22 * tid.y + sh);
-  c *= 1.0 - valley * 0.42 - under * 0.17;
-  c *= 1.0 + lip * 0.34;
-  // rain streaks & lichen in the shaded channels
-  c *= 0.88 + 0.22 * streak;
-  float moss = smoothstep(0.52, 0.82, grime) * (0.35 + 0.65 * valley);
-  c = mix(c, L(0.14, 0.17, 0.12), moss * 0.55);
+  // 青瓦 reads as a mid grey-blue under a wet sky. Base raised, channel contrast kept.
+  vec3 base = mix(L(0.355, 0.370, 0.392), L(0.405, 0.408, 0.402), tid.z);
+  vec3 c = base * (0.88 + 0.32 * prof) * (0.88 + 0.24 * tid.y + sh);
+  c *= 1.0 - valley * 0.46 - under * 0.18 - lapShadow;
+  c *= 1.0 + lip * 0.38;
+  // rain streaks & lichen in the shaded channels and overlap ledges
+  c *= 0.87 + 0.24 * streak;
+  float moss = smoothstep(0.50, 0.80, grime + lapShadow * 0.35) * (0.38 + 0.62 * valley);
+  c = mix(c, L(0.13, 0.185, 0.115), moss * 0.62);
   // pale dust / lime wash on the crown of a few tiles
-  c = mix(c, L(0.34, 0.35, 0.34), smoothstep(0.86, 1.0, tid.z) * crown * 0.35);
-  c *= 0.97 + 0.06 * (fine - 0.5);
+  c = mix(c, L(0.35, 0.36, 0.35), smoothstep(0.84, 1.0, tid.z) * crown * 0.35);
+  c *= 0.96 + 0.08 * (fine - 0.5);
 
-  float h = 0.34 + prof * 0.46 - under * 0.10 + lip * 0.06 + wav;
-  // glazed grey tile is matte: keep the crown sheen weak, otherwise the slope
-  // breaks into specular streaks that read as crumpled foil at grazing angles
-  float rgh = 0.5 - crown * 0.06 + (fine - 0.5) * 0.09 + valley * 0.10 + moss * 0.2;
-  float ao = mix(0.55, 1.0, prof) * (1.0 - under * 0.18);
-  emit(c, 1.0, h, ao, clamp(rgh, 0.12, 0.8), 0.0);
+  float h = 0.32 + prof * 0.48 - under * 0.11 + lip * 0.09 - lapShadow * 0.16 + wav;
+  // glazed wet grey tile: crisp crown sheen catches moonlight, mossy valleys stay matte
+  float rgh = 0.46 - crown * 0.10 + (fine - 0.5) * 0.09 + valley * 0.12 + moss * 0.24;
+  float ao = mix(0.50, 1.0, prof) * (1.0 - under * 0.18 - lapShadow * 0.35);
+  emit(c, 1.0, h, clamp(ao, 0.35, 1.0), clamp(rgh, 0.12, 0.84), 0.0);
 }`;
 
 // ---------------------------------------------------------------------------
@@ -161,26 +158,32 @@ void surf(vec2 uv){
   // 4) 雨痕：纵向拉长（9:3）但被第二层断点切碎，两端让开墙脚/墙顶硬边
   float runF = fbm(vec2(p.x * 7.0, p.y * 1.3), vec2(9.0, 3.0), 3, 47.0);
   float runB = fbm(vec2(p.x * 9.0, p.y * 0.8), vec2(6.0, 2.0), 3, 48.0);
-  float run = smoothstep(0.60, 0.80, runF) * smoothstep(0.30, 0.62, runB)
-            * smoothstep(0.0, 0.10, p.y) * smoothstep(1.0, 0.86, p.y);
+  float run = smoothstep(0.57, 0.79, runF) * smoothstep(0.28, 0.60, runB)
+            * smoothstep(0.0, 0.10, p.y) * smoothstep(1.0, 0.85, p.y);
 
-  // 5) 墙脚返潮
-  float damp = smoothstep(0.16, 0.0, p.y) * smoothstep(0.34, 0.66, fbm(p, vec2(7.0, 12.0), 3, 49.0));
+  // 5) 细龟裂：老灰墙近景可见的稀疏发丝裂纹（只出现在局部干燥区，不显噪点）
+  vec2 cp = p + (vec2(fbm(p, vec2(4.0), 2, 50.0), fbm(p.yx, vec2(4.0), 2, 51.0)) - 0.5) * 0.09;
+  vec4 cr = vor(cp * 5.0, vec2(5.0), 52.0);
+  float crack = smoothstep(0.015, 0.003, cr.y - cr.x)
+              * smoothstep(0.52, 0.76, fbm(p, vec2(3.0), 2, 53.0));
 
-  // 暖米白（线性）。旧版 B 通道只比 R 低 5%，在青色天光下直接读成冷白；
-  // 但 B 压太低又会跑到土黄（实测 R-B 差 32，风格基准只要 18）。
-  // 这里取 R:B = 0.845:0.792，留一点暖，剩下的交给材质底色。
+  // 6) 墙脚返潮与微苔
+  float dampN = fbm(p, vec2(7.0, 12.0), 3, 49.0);
+  float damp = smoothstep(0.18, 0.0, p.y) * smoothstep(0.32, 0.66, dampN);
+
+  // 暖米白（线性）。这里取 R:B = 0.845:0.792，留一点暖，剩下的交给材质底色。
   vec3 lime = L(0.845, 0.818, 0.792);
-  lime *= 1.0 + (drift - 0.5) * 0.075;
-  lime *= 1.0 + (trowel - 0.5) * 0.055;
-  lime *= 1.0 + (grit - 0.5) * 0.070 + (grain - 0.5) * 0.045;
-  lime = mix(lime, L(0.70, 0.695, 0.665), run * 0.20);      // 雨痕压成暖灰
-  lime = mix(lime, L(0.52, 0.545, 0.50), damp * 0.30);      // 返潮灰绿
+  lime *= 1.0 + (drift - 0.5) * 0.085;
+  lime *= 1.0 + (trowel - 0.5) * 0.072;
+  lime *= 1.0 + (grit - 0.5) * 0.085 + (grain - 0.5) * 0.055;
+  lime = mix(lime, L(0.66, 0.655, 0.625), run * 0.26);       // 雨痕压成暖灰
+  lime = mix(lime, L(0.48, 0.515, 0.465), damp * 0.34);      // 墙脚返潮青灰
+  lime *= 1.0 - crack * 0.24;                                // 发丝龟裂暗缝
 
-  float h = 0.50 + (trowel - 0.5) * 0.10 + (grain - 0.5) * 0.05 - run * 0.03;
-  float rgh = 0.90 + (trowel - 0.5) * 0.06 - run * 0.05 - damp * 0.04;
-  float ao = 1.0 - damp * 0.12 - run * 0.04;
-  emit(lime, 1.0, h, clamp(ao, 0.6, 1.0), clamp(rgh, 0.60, 0.98), 0.0);
+  float h = 0.50 + (trowel - 0.5) * 0.14 + (grit - 0.5) * 0.06 + (grain - 0.5) * 0.05 - run * 0.035 - crack * 0.14;
+  float rgh = 0.90 + (trowel - 0.5) * 0.08 - run * 0.07 - damp * 0.06 + crack * 0.06;
+  float ao = 1.0 - damp * 0.14 - run * 0.05 - crack * 0.18;
+  emit(lime, 1.0, h, clamp(ao, 0.55, 1.0), clamp(rgh, 0.56, 0.98), 0.0);
 }`;
 
 export const WATER_TOWN_SURFACES = ["flagstone", "pantile", "limewash"];

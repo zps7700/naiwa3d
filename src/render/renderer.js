@@ -142,13 +142,12 @@ async function createRenderer(context) {
   // low moon every surface facing away from it collapsed to one flat value, so
   // roofs read as black cut-outs no matter how light the tile albedo was. A dim
   // cool fill costs one light and gives every plane a gradient again.
-  // 顶光/地面反光分离：没有 GI 时，垂直墙面靠这一盏半球光分出"上冷下暖"；
-  // 补光强度相应从 0.72 降到 0.42，避免整体发灰。
-  const hemi = new HemisphereLight(10273984, 6979912, 0.5);
+  // 顶光/地面反光分离：夜里上冷下暖（冷蓝夜空 + 暖灯地面反弹），强度由 daycycle 随昼夜联动。
+  const hemi = new HemisphereLight(0x3e5c90, 0x422e22, 0.28);
   hemi.position.set(0, 1, 0);
   r.add(hemi);
 
-  const fill = new DirectionalLight(12766414, 0.42);
+  const fill = new DirectionalLight(0x7d98c2, 0.24);
   (fill.name = "skyfill"),
     (fill.castShadow = !1),
     fill.position.set(-32, 26, -28),
@@ -169,6 +168,7 @@ async function createRenderer(context) {
   for (let ie = 0; ie < v; ie++) {
     const F = new PointLight(16777215, 0, 12, 2);
     ((F.userData = {
+      pooled: !0,
       busy: !1,
       ttl: 0,
       dur: 0,
@@ -442,8 +442,12 @@ async function createRenderer(context) {
       camera: a,
       viewCamera: l,
       sun: h,
+      hemi,
+      skyFill: fill,
       sky: u.mesh,
       sunDir: SUN_LIGHT.dir.clone(),
+      postMaterial: A ? A.volMaterial : null,
+      postMaterials: A ? [A.volMaterial, A.gradeMaterial] : [],
       lightPool: x,
       post: {
         damage: 0,

@@ -144,7 +144,10 @@ const DR = `
   // ---- foam: bank line, pier wakes, and streaks in the throat
   vec4 fn = texture2D(uDetail, vec2(sxz.x * 0.17, dz * 0.075) + vec2(0.0, -ft * 0.30));
   vec4 fn2 = texture2D(uDetail, vec2(sxz.x * 0.052, dz * 0.016) + vec2(0.0, -ft * 0.10));
-  float dEdge = min(sxz.x - 16.35, 30.15 - sxz.x);
+  // 河道内（x ∈ 16.35..30.15）按两侧驳岸算离岸距；东侧外海（x > 54）按远岸堤线算离岸距。
+  // 原先直接 min(x-16.35, 30.15-x) 在 x > 30.15 恒为负，导致整片东侧外海被 foam 涂成刺眼纯白。
+  float inCanal = step(sxz.x, 31.0);
+  float dEdge = mix(max(sxz.x - 54.0, 0.0), max(min(sxz.x - 16.35, 30.15 - sxz.x), 0.0), inCanal);
   float bankW = 0.24 + fn2.g * 0.62;
   float bank = 1.0 - smoothstep(0.0, bankW, dEdge);
   float pierD = min(length(sxz - vec2(17.7, 0.9)), length(sxz - vec2(28.8, 0.9)));
@@ -154,8 +157,8 @@ const DR = `
   // 河心也会被抹上一层"泡沫"，而 alb 把它调亮，掠射角下就是一圈圈同心亮带。
   float foam = clamp(
     bank * smoothstep(0.28, 0.72, fn.r * 0.6 + fn2.g * 0.5 + bank * 0.3) + wake * 0.9 + streak * 0.85,
-    0.0, 1.0) * smoothstep(2.5, 0.2, dEdge);
-  float scum = (1.0 - smoothstep(0.0, 3.6, dEdge)) * smoothstep(0.42, 0.72, fn2.g) * smoothstep(3.8, 1.0, dEdge);
+    0.0, 1.0) * smoothstep(2.5, 0.2, dEdge) * (inCanal + (1.0 - inCanal) * 0.45);
+  float scum = (1.0 - smoothstep(0.0, 3.6, dEdge)) * smoothstep(0.42, 0.72, fn2.g) * smoothstep(3.8, 1.0, dEdge) * inCanal;
   vec3 alb = vec3(0.0045, 0.013, 0.017);
   alb = mix(alb, vec3(0.028, 0.038, 0.032), scum * 0.6);
   alb = mix(alb, vec3(0.52, 0.55, 0.54), foam * 0.9);
@@ -201,7 +204,8 @@ function clampZ(arr) {
   const out = arr.filter((v) => v >= -Z && v <= Z);
   if (out[0] > -Z) out.unshift(-Z);
   if (out[out.length - 1] < Z) out.push(Z);
-  return out;
+  // 远端补两段低面数延伸带（~480 三角），避免俯瞰时河道在 z=±47 处露出一刀切边界。
+  return [-520, -160, ...out, 160, 520];
 }
 
 function kb(i, e) {
@@ -287,6 +291,7 @@ function kb(i, e) {
       metalness: 0,
     });
   ((b.name = "sea"),
+    (b.userData.dayUniforms = y),
     (b.onBeforeCompile = (M) => {
       (Object.assign(M.uniforms, y),
         (M.vertexShader =
@@ -621,12 +626,50 @@ function Nb(i, e) {
             (2 * Math.tan((S.fov * Math.PI) / 360)) / Math.max(1, M.y)));
       }
       const z = (i.level && i.level.interiorBoxes) || [];
-      for (let O = 0; O < 4; O++) {
+      let slot = 0;
+      for (let O = 0; O < z.length && slot < 4; O++) {
         const q = z[O];
-        q && q.min && q.max
-          ? (a[O].set(q.min.x - 0.15, q.min.y - 1, q.min.z - 0.15),
-            l[O].set(q.max.x + 0.15, q.max.y + 0.3, q.max.z + 0.15))
-          : (a[O].set(0, 0, 0), l[O].set(0, 0, 0));
+        if (q && q.min && q.max) {
+          a[slot].set(q.min.x - 0.15, q.min.y - 1, q.min.z - 0.15);
+          l[slot].set(q.max.x + 0.15, q.max.y + 0.3, q.max.z + 0.15);
+          slot++;
+        }
+      }
+      // 空余槽位动态填充离相机最近的临街铺面外盒，让 9000 条 GPU 雨丝同样不穿进店铺室内
+      const placed = (i.level && i.level.placed) || [];
+      if (S && slot < 4 && placed.length) {
+        const cx = S.position.x,
+          cz = S.position.z;
+        let b1 = null,
+          d1 = 1e9,
+          b2 = null,
+          d2 = 1e9;
+        for (let k = 0; k < placed.length; k++) {
+          const pl = placed[k];
+          if (!pl || pl.name !== "shophouse" || Math.abs(pl.yaw || 0) > 0.05) continue;
+          const dx = pl.x - cx,
+            dz = pl.z - cz,
+            dd = dx * dx + dz * dz;
+          if (dd < d1) {
+            b2 = b1;
+            d2 = d1;
+            b1 = pl;
+            d1 = dd;
+          } else if (dd < d2) {
+            b2 = pl;
+            d2 = dd;
+          }
+        }
+        for (const pl of [b1, b2]) {
+          if (!pl || slot >= 4) break;
+          a[slot].set(pl.x - pl.w * 0.52, -0.5, pl.z - pl.d * 0.52);
+          l[slot].set(pl.x + pl.w * 0.52, pl.h + 0.2, pl.z + pl.d * 0.52);
+          slot++;
+        }
+      }
+      for (; slot < 4; slot++) {
+        a[slot].set(0, 0, 0);
+        l[slot].set(0, 0, 0);
       }
       p.uDrip.value = z.length ? 1 : 0;
       const H = (i.level && i.level.skylights) || [];

@@ -628,25 +628,23 @@ const l1 = {
     macro: [0.035, 0.09, 4.4, 0.26],
     nrm: 0.65,
   }),
-  // 閼颁焦娼愰張?weathered fir: greyer than a fresh plank, for posts, beams and
-  // balustrades. wood_dark stays for furniture and signs.
+  // 老杉木构：原 tint:1 在 wood(a=1.0) 上做加法混合把年轮与木节冲平像塑料；
+  // 改乘算 tint:0 + nrm:1.15，近景清晰呈现木纹、节疤与雨水微润质感。
   timber: Nt("wood", {
-    tint: 1,
-    // darker tint so the surf's grain carries the colour instead of being washed
-    // out by the additive term (tint 1 adds the material colour on top).
-    // 057 5B 48 was a grey-green that read as weathered concrete on every beam;
-    // 0x7D6144 keeps the grain readable but warms the wooden members.
-    color: 8212804,
-    rough: 1.18,
-    wet: [0.12, 0.78, 0.65, 0.5],
-    macro: [0.24, 0.18, 0.3, 0.55],
+    tint: 0,
+    color: 0xc29e76,
+    rough: 1.08,
+    nrm: 1.15,
+    wet: [0.14, 0.72, 0.65, 0.45],
+    macro: [0.22, 0.16, 0.3, 0.48],
   }),
   timber_red: Nt("wood", {
-    tint: 1,
-    color: 9058850,
-    rough: 1.0,
-    wet: [0.1, 0.8, 0.7, 0.6],
-    macro: [0.14, 0.1, 0.25, 0.6],
+    tint: 0,
+    color: 0xc84b38,
+    rough: 0.92,
+    nrm: 1.1,
+    wet: [0.1, 0.72, 0.68, 0.55],
+    macro: [0.14, 0.1, 0.25, 0.45],
   }),
   lacquer_red: Nt("paint", {
     tint: 1,

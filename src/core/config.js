@@ -15,20 +15,20 @@ const WORLD_BOUNDS = {
 // The moon sits low over the canal mouth, ahead and a little to the right of
 // the spawn view, so wet paving and the canal carry its reflection.
 const SUN_LIGHT = {
-  // 32° over the canal. At the old 19° every roof slope was edge-on to the key
-  // light and read as a flat black plane with a bright ridge line.
+  // 32° over the canal: cold silver-blue moonlight gives roofs & wet flagstones a crisp rim
+  // without flooding the street into overcast daytime grey.
   dir: new Vector3(0.60, 0.62, 0.50).normalize(),
-  color: new Color(0.66, 0.77, 1.0),
-  intensity: 3.3,
+  color: new Color(0.56, 0.71, 1.0),
+  intensity: 2.35,
 };
 
-// Blue hour over the water town: deep indigo above, steel-blue haze at the
-// waterline with a faint warm lift from the lanterns.
+// Blue hour over the water town: deep ink-indigo zenith, misty slate-blue waterline
+// ("远山含黛") so warm vermilion lanterns and lit lattice windows carry the contrast.
 const SKY_COLORS = {
-  zenith: new Color(0.030, 0.052, 0.090),
-  horizon: new Color(0.315, 0.395, 0.480),
-  horizonAway: new Color(0.080, 0.105, 0.140),
-  fog: new Color(0.045, 0.060, 0.078),
+  zenith: new Color(0.014, 0.028, 0.062),
+  horizon: new Color(0.115, 0.170, 0.255),
+  horizonAway: new Color(0.036, 0.056, 0.092),
+  fog: new Color(0.028, 0.045, 0.072),
 };
 
 const PLAYER_DIMENSIONS = {

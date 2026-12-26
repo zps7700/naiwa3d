@@ -6,6 +6,7 @@ import {
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   MathUtils,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
@@ -72,9 +73,33 @@ const IR = Db.map(
 `);
 
 const zR = `
-uniform float uTime; uniform sampler2D uDetail, uDetailN; uniform vec3 uHazeA, uHazeB, uSunDirW, uZen, uHor, uHorAway;
+uniform float uTime, uRain, uReflOn, uReflLod;
+uniform sampler2D uDetail, uDetailN, uRefl;
+uniform vec3 uHazeA, uHazeB, uSunDirW, uZen, uHor, uHorAway;
+uniform mat4 uReflMatrix;
+uniform vec2 uReflScale;
 varying vec3 vGWorld; varying float vSAmp;
-float gRough; vec2 gNxz; float gOcc; float gSDist; float gSpark;
+float gRough; vec2 gNxz; float gOcc; float gSDist; float gSpark; float gFoam;
+vec3 wHash3(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
+// 河面雨滴涟漪：每格周期随机落雨并向外扩散，34m 外淡出杜绝混叠。
+vec2 wRipple(vec2 p, float t, float cell, float seed){
+  vec2 q = p / cell + seed * 19.7; vec2 id = floor(q); vec2 f = fract(q);
+  vec3 h0 = wHash3(id + seed);
+  float tt = t * (0.58 + 0.52 * h0.x) + h0.y * 11.0;
+  float cyc = floor(tt), life = fract(tt);
+  vec3 h = wHash3(id + seed + cyc * 7.31);
+  vec3 hc = wHash3(id.yx + cyc * 3.71 + seed * 5.0);
+  float on = step(h.z, 0.22 + 0.48 * uRain);
+  float rmax = mix(0.12, 0.38, h.x * h.x);
+  vec2 c = mix(vec2(rmax + 0.05), vec2(0.95 - rmax), hc.xy);
+  vec2 dv = (f - c) * cell; float d = length(dv);
+  float r = life * rmax * cell;
+  float w = 0.007 + 0.024 * life;
+  float x = (d - r) / w;
+  float ring = x * exp(-x * x) * 2.1;
+  float amp = 1.0 - life; amp = amp * amp * on * mix(0.35, 1.0, h.y) * smoothstep(0.0, 0.07, life);
+  return (dv / max(d, 1e-4)) * ring * amp;
+}
 `;
 
 const DR = `
@@ -114,22 +139,22 @@ const DR = `
   // nA 这张程序化法线本身带环形特征（uRain=0 时环纹依旧），大尺度上它就是一圈圈同心弧。
   // 把它的权重压到很低，靠 B 的两层旋转采样 + 下面的谐波涌浪撑住水面。
   // 大尺度交给解析谐波（真方向浪、无平铺），法线贴图只留一点点细碎。
-  vec2 slopeA = vec2(nA.x * 0.015, nA.y * 0.02 + (nB.y + nB2.y) * 0.02) * (0.5 + 0.8 * speed);
-  // 解析谐波没有 mipmap：波长只有 7–10 m，80 m 外每像素跨好几周，就会在远海上
-  // 叠成一条条同心"指纹"般的摩尔纹。按距离把它们压掉，让贴图法线自己随 mip 消融。
-  float farFade = 1.0 - 0.94 * smoothstep(40.0, 220.0, sd);
+  vec2 slopeA = vec2(nA.x * 0.026, nA.y * 0.036 + (nB.y + nB2.y) * 0.034) * (0.55 + 0.85 * speed);
+  // 河道保留细腻方向谐波；镇外远海按距离平滑收束，彻底消除俯瞰时远海斜向条纹摩尔纹。
+  float inCanalMask = step(15.5, sxz.x) * step(sxz.x, 31.2) * (1.0 - smoothstep(45.0, 52.0, abs(sxz.y)));
+  float farFade = mix(1.0 - smoothstep(26.0, 88.0, sd), 1.0 - 0.88 * smoothstep(38.0, 130.0, sd), inCanalMask);
   slopeA += vec2(
-    0.020 * cos(dz * 0.9 + sxz.x * 0.23 + uTime * 1.3),
-    0.026 * cos(sxz.x * 0.62 - dz * 0.17 + uTime * 1.7)
+    0.030 * cos(dz * 0.95 + sxz.x * 0.25 + uTime * 1.35),
+    0.040 * cos(sxz.x * 0.65 - dz * 0.19 + uTime * 1.75)
   ) * farFade;
   slopeA += vec2(
-    0.010 * cos(dz * 1.7 - sxz.x * 0.41 + uTime * 2.3),
-    0.012 * cos(sxz.x * 1.15 + dz * 0.33 + uTime * 2.9)
-  ) * nearB;
-  vec2 slopeB = vec2(nC.x * 0.03, nC.y * 0.08) * nearB;
+    0.018 * cos(dz * 1.8 - sxz.x * 0.43 + uTime * 2.35),
+    0.022 * cos(sxz.x * 1.2 + dz * 0.35 + uTime * 2.95)
+  ) * nearB * mix(0.32, 1.0, inCanalMask);
+  vec2 slopeB = vec2(nC.x * 0.052, nC.y * 0.12) * nearB;
   // 远海：uDetailN 那张带环形特征的贴图在掠射角下仍读成一圈圈弧纹。
   // 50 m 外把整层法线扰动压掉，远海归于平静（雾本来就盖住了）。
-  float nFade = 1.0 - 0.96 * smoothstep(50.0, 230.0, sd);
+  float nFade = 1.0 - 0.96 * smoothstep(48.0, 200.0, sd);
   gNxz = (slopeA + slopeB) * nFade;
   // a swell that travels downstream, so the surface reads as moving water even
   // when the camera is still
@@ -138,40 +163,50 @@ const DR = `
   // 最终在水面上画出一圈圈同心等高线。这就是"同心环"的真凶。
   // 远处的涌浪会变成一道道平行明暗带（swell 驱动 sheen/gOcc/gSpark，而这一段在
   // 80m 外仍占满屏）；按距离把振幅收回 0.5，中远景就只剩均匀水色。
-  float swellFade = 1.0 - smoothstep(70.0, 260.0, sd);
+  float swellFade = 1.0 - smoothstep(65.0, 220.0, sd);
   float swell = mix(0.5, sin(dz * 0.62 + uTime * (1.1 + 1.6 * speed) + nB.y * 0.35) * 0.5 + 0.5, swellFade);
   gNxz.y += (swell - 0.5) * 0.02;
+  // 近景河面雨滴涟漪：两层错相扩散环，在倒影与灯影上激起真实雨晕
+  float ripFade = (1.0 - smoothstep(14.0, 42.0, sd)) * (0.38 + 0.62 * uRain);
+  if (ripFade > 0.005) {
+    vec2 rp2 = vec2(0.8 * sxz.x - 0.6 * sxz.y, 0.6 * sxz.x + 0.8 * sxz.y);
+    vec2 r1 = wRipple(sxz, uTime * 1.05, 0.92, 1.0);
+    vec2 r2 = wRipple(rp2, uTime * 0.88, 1.38, 2.0);
+    gNxz += (r1 + vec2(0.8 * r2.x + 0.6 * r2.y, -0.6 * r2.x + 0.8 * r2.y) * 0.85) * ripFade * 0.34;
+  }
   // ---- foam: bank line, pier wakes, and streaks in the throat
   vec4 fn = texture2D(uDetail, vec2(sxz.x * 0.17, dz * 0.075) + vec2(0.0, -ft * 0.30));
   vec4 fn2 = texture2D(uDetail, vec2(sxz.x * 0.052, dz * 0.016) + vec2(0.0, -ft * 0.10));
-  // 河道内（x ∈ 16.35..30.15）按两侧驳岸算离岸距；东侧外海（x > 54）按远岸堤线算离岸距。
-  // 原先直接 min(x-16.35, 30.15-x) 在 x > 30.15 恒为负，导致整片东侧外海被 foam 涂成刺眼纯白。
-  float inCanal = step(sxz.x, 31.0);
-  float dEdge = mix(max(sxz.x - 54.0, 0.0), max(min(sxz.x - 16.35, 30.15 - sxz.x), 0.0), inCanal);
-  float bankW = 0.24 + fn2.g * 0.62;
+  // 河道内（x ∈ 16.35..30.15 且 |z| <= 47）按两侧驳岸算离岸距；镇外开阔水域按东岸岛沿算 2D 离岸距。
+  float inCanalZ = 1.0 - smoothstep(45.5, 49.5, abs(sxz.y));
+  float inCanal = step(15.8, sxz.x) * step(sxz.x, 30.8) * inCanalZ;
+  float outerDist = sxz.x >= 30.8
+    ? length(max(vec2(sxz.x - 54.0, abs(sxz.y) - 48.0), vec2(0.0)))
+    : max(abs(sxz.y) - 48.0, 0.0);
+  float dEdge = mix(outerDist, max(min(sxz.x - 16.35, 30.15 - sxz.x), 0.0), inCanal);
+  float bankW = 0.15 + fn2.g * 0.34;
   float bank = 1.0 - smoothstep(0.0, bankW, dEdge);
   float pierD = min(length(sxz - vec2(17.7, 0.9)), length(sxz - vec2(28.8, 0.9)));
-  float wake = (1.0 - smoothstep(0.0, 2.8, pierD)) * smoothstep(0.32, 0.72, fn.g);
-  float streak = smoothstep(0.5, 0.84, fn2.g * 0.55 + fn.r * 0.6) * underArch;
-  // 泡沫只允许出现在离岸 2.5 m 以内 —— 之前只要 uDetail 里那道环形纹理恰好过阈值，
-  // 河心也会被抹上一层"泡沫"，而 alb 把它调亮，掠射角下就是一圈圈同心亮带。
+  float wake = (1.0 - smoothstep(0.0, 2.4, pierD)) * smoothstep(0.36, 0.74, fn.g) * inCanalZ;
+  float streak = smoothstep(0.54, 0.86, fn2.g * 0.55 + fn.r * 0.6) * underArch;
   float foam = clamp(
-    bank * smoothstep(0.28, 0.72, fn.r * 0.6 + fn2.g * 0.5 + bank * 0.3) + wake * 0.9 + streak * 0.85,
-    0.0, 1.0) * smoothstep(2.5, 0.2, dEdge) * (inCanal + (1.0 - inCanal) * 0.45);
-  float scum = (1.0 - smoothstep(0.0, 3.6, dEdge)) * smoothstep(0.42, 0.72, fn2.g) * smoothstep(3.8, 1.0, dEdge) * inCanal;
-  vec3 alb = vec3(0.0045, 0.013, 0.017);
-  alb = mix(alb, vec3(0.028, 0.038, 0.032), scum * 0.6);
-  alb = mix(alb, vec3(0.52, 0.55, 0.54), foam * 0.9);
+    bank * smoothstep(0.32, 0.74, fn.r * 0.6 + fn2.g * 0.5 + bank * 0.28) * 0.72 + wake * 0.78 + streak * 0.7,
+    0.0, 1.0) * smoothstep(2.2, 0.15, dEdge) * (inCanal + (1.0 - inCanal) * 0.35);
+  float scum = (1.0 - smoothstep(0.0, 2.8, dEdge)) * smoothstep(0.45, 0.75, fn2.g) * smoothstep(3.0, 0.8, dEdge) * inCanal;
+  // 江南深碧黛水：河心深幽黛绿，贴岸浅水微暖青石底色，拱桥洞下自然沉暗。
+  float shallow = (1.0 - smoothstep(0.0, 2.4, dEdge)) * inCanal;
+  vec3 alb = mix(vec3(0.004, 0.017, 0.021), vec3(0.011, 0.029, 0.028), shallow * 0.70);
+  alb = mix(alb, vec3(0.018, 0.030, 0.025), scum * 0.45);
+  alb = mix(alb, vec3(0.32, 0.37, 0.39), foam * 0.72);
   diffuseColor.rgb *= alb;
-  // current sheen: the throat and the centre line catch a little more sky
-  // 不能乘 (1-foam)：foam 的 smoothstep 吃的是 uDetail 这张带环纹的程序化贴图，
-  // 乘进 sheen 等于把水面的明暗交给环纹，掠射角下就是一整片同心亮带。
-  float sheen = (0.5 + 0.5 * swell) * (0.35 + 0.65 * speed);
-  diffuseColor.rgb *= 1.0 + sheen * 0.9 + underArch * 0.35;
-  gRough = mix(mix(0.085, 0.115, smoothstep(12.0, 380.0, sd)), 0.55, max(foam, scum * 0.3));
-  gNxz *= 1.0 - foam * 0.55;
-  gOcc = mix(0.34, 1.0, smoothstep(0.0, 7.0, dEdge)) * mix(0.86, 1.04, swell);
-  gSpark = mix(0.6, 1.15, swell) * mix(1.0, 0.75, foam);
+  float sheen = (0.5 + 0.5 * swell) * (0.30 + 0.70 * speed);
+  diffuseColor.rgb *= 1.0 + sheen * 0.55;
+  gFoam = foam;
+  gRough = mix(mix(0.044, 0.095, smoothstep(14.0, 320.0, sd)), 0.48, max(foam, scum * 0.3));
+  gNxz *= 1.0 - foam * 0.50;
+  float archShade = mix(1.0, 0.44, underArch);
+  gOcc = mix(0.46, 1.0, smoothstep(0.0, 4.5, dEdge)) * mix(0.90, 1.05, swell) * archShade;
+  gSpark = mix(0.68, 1.25, swell) * mix(1.0, 0.70, foam);
 }
 `;
 
@@ -249,7 +284,7 @@ function kb(i, e) {
       ((u[f++] = H), (u[f++] = t), (u[f++] = O));
     h.push(z, z + 2, z + 1, z + 1, z + 2, z + 3);
   };
-  (p(-2000, -ZFAR, 16.35, ZFAR), p(-2000, ZFAR, 16.35, ZFAR + 1));
+  p(-2000, -520, 16.35, 520);
   const d = new BufferGeometry();
   d.setAttribute("position", new BufferAttribute(u, 3));
   const v = new Float32Array(u.length);
@@ -284,6 +319,13 @@ function kb(i, e) {
       uZen: { value: SKY_COLORS.zenith.clone() },
       uHor: { value: SKY_COLORS.horizon.clone() },
       uHorAway: { value: SKY_COLORS.horizonAway.clone() },
+      // 复用地面湿反射缓冲（0 额外 draw call），让河道实时倒映水榭、拱桥、宫灯与流云。
+      uRain: (e.reflUniforms && e.reflUniforms.uRain) || { value: 0.6 },
+      uRefl: (e.reflUniforms && e.reflUniforms.uRefl) || { value: e.black },
+      uReflOn: (e.reflUniforms && e.reflUniforms.uReflOn) || { value: 0 },
+      uReflLod: (e.reflUniforms && e.reflUniforms.uReflLod) || { value: 0 },
+      uReflMatrix: (e.reflUniforms && e.reflUniforms.uReflMatrix) || { value: new Matrix4() },
+      uReflScale: (e.reflUniforms && e.reflUniforms.uReflScale) || { value: new Vector2(0.5, 0.5) },
     },
     b = new MeshStandardMaterial({
       color: 16777215,
@@ -324,9 +366,51 @@ ${CR}
   normal = normalize(mat3(viewMatrix) * normalize(vec3(-gNxz.x, 1.0, -gNxz.y)));`,
           )
           .replace(
+            "#include <lights_physical_fragment>",
+            `#include <lights_physical_fragment>
+  material.specularColor = vec3(0.085);`,
+          )
+          .replace(
             "#include <lights_fragment_maps>",
             `#include <lights_fragment_maps>
-  radiance *= gOcc; iblIrradiance *= gOcc;`,
+  {
+    vec3 wV = normalize(cameraPosition - vGWorld);
+    vec3 wN = normalize(vec3(-gNxz.x, 1.0, -gNxz.y));
+    float NdotV = clamp(dot(wN, wV), 0.0, 1.0);
+    // 物理 Schlick Fresnel：直视河面见深碧黛水，掠射角过渡为水榭/灯笼/拱桥实时倒影
+    float fres = 0.045 + 0.955 * pow(1.0 - NdotV, 3.2);
+    radiance *= gOcc * mix(0.24, 1.0, fres);
+    iblIrradiance *= gOcc * mix(0.42, 0.85, fres);
+    if (uReflOn > 0.5) {
+      // 真实水面反射射线求交：反射相机以 y=0 为镜面且斜裁剪 y<0，直接投影 y=-1.6 会落进裁剪空洞；
+      // 沿水面真实反射光线 wR 追至建筑/水榭/拱桥/灯笼典型受光高度 hRef（0.25~1.45m）再投进 uReflMatrix，
+      // 0 额外 draw call 让整座朱柱水榭、石拱桥与暖灯清晰倒映并随波轻漾。
+      vec3 wR = vec3(-wV.x, max(wV.y, 0.05), -wV.z);
+      float hRef = mix(0.28, 1.45, smoothstep(5.0, 24.0, gSDist));
+      float tRef = clamp((hRef - vGWorld.y) / wR.y, 0.0, 24.0);
+      vec3 refPt = vGWorld + wR * tRef;
+      vec4 rc = uReflMatrix * vec4(refPt, 1.0);
+      vec2 ruv = rc.xy / max(rc.w, 1e-4);
+      vec2 wf = normalize(-wV.xz + vec2(1e-5));
+      vec2 ws = vec2(-wf.y, wf.x);
+      float sinE = clamp(wV.y, 0.04, 1.0);
+      float rAtten = 1.0 / (1.0 + gSDist * 0.028);
+      // 河波扰动：横向微抖、纵向拉出宫灯倒影光柱
+      vec2 tilt = vec2(dot(gNxz, ws) * sinE * 0.85, dot(gNxz, wf) * 1.55) * rAtten;
+      tilt = clamp(tilt, vec2(-0.085), vec2(0.085));
+      vec2 uv0 = clamp(ruv + tilt * uReflScale, vec2(0.003), vec2(0.997));
+      float lod = mix(0.25, 2.2, smoothstep(10.0, 95.0, gSDist)) + uReflLod;
+      vec2 st = vec2(0.0, 0.015 + (1.0 - NdotV) * 0.022);
+      vec3 pr = textureLod(uRefl, uv0, lod).rgb * 0.56
+              + textureLod(uRefl, clamp(uv0 + st, vec2(0.003), vec2(0.997)), lod + 0.45).rgb * 0.22
+              + textureLod(uRefl, clamp(uv0 - st * 0.65, vec2(0.003), vec2(0.997)), lod + 0.45).rgb * 0.22;
+      pr = min(pr, vec3(44.0));
+      float inEdge = smoothstep(0.0, 0.05, min(min(uv0.x, 1.0 - uv0.x), min(uv0.y, 1.0 - uv0.y))) * step(0.01, rc.w);
+      float distFade = 1.0 - smoothstep(62.0, 155.0, gSDist);
+      float pw = uReflOn * inEdge * distFade * (1.0 - gFoam * 0.82) * mix(0.46, 0.96, fres);
+      radiance = mix(radiance, pr * gOcc, pw);
+    }
+  }`,
           )
           .replace(
             "#include <lights_fragment_end>",
@@ -346,7 +430,7 @@ ${CR}
 #include <opaque_fragment>`,
           )));
     }),
-    (b.customProgramCacheKey = () => "saltline-sea-1"));
+    (b.customProgramCacheKey = () => "saltline-sea-2"));
   const m = new Mesh(d, b);
   ((m.name = "sea"),
     (m.receiveShadow = !0),
@@ -359,7 +443,7 @@ ${CR}
       metalness: 0,
     }),
     _ = new Mesh(
-      new PlaneGeometry(320, 4.4)
+      new PlaneGeometry(96, 4.4)
         .rotateY(Math.PI / 2)
         .translate(29.88, -2.18, 0),
       A,

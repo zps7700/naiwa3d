@@ -355,12 +355,12 @@ function Ib(i, e) {
     }),
     (n.customProgramCacheKey = () => "yuandeng-paving-1"));
   // near bank (the lane and the yards) and the far bank across the canal.
-  // 合并两岸地面为单个网格（共享同一世界空间着色器），减少 1 次 draw call。
+  // 合并两岸地面为单个网格并贴齐南北河端码头（z=±48），消除俯瞰时伸向远海 110m 的空白平板跑道。
   const parts = [];
-  for (const [x0, x1, y] of [[-160, 16.45, 0], [30.15, 54, 0]]) {
+  for (const [x0, x1, zLen, y] of [[-68, 16.45, 96, 0], [30.15, 54, 96, 0]]) {
     const w = x1 - x0;
     parts.push(
-      new PlaneGeometry(w, 320, 1, 1)
+      new PlaneGeometry(w, zLen, 1, 1)
         .rotateX(-Math.PI / 2)
         .translate((x0 + x1) / 2, y, 0),
     );
@@ -488,6 +488,8 @@ function zb(i, e, t) {
     // 完整保留天空、建筑、屋顶、灯笼、窗纸、竹林与远景村倒影。
     if (i.rain && i.rain.mesh) hideObj(i.rain.mesh);
     if (i.backdrop && i.backdrop.mistGroup) hideObj(i.backdrop.mistGroup);
+    if (i.backdrop && i.backdrop.riverLanterns) hideObj(i.backdrop.riverLanterns);
+    if (i.backdrop && i.backdrop.riverLanternHalos) hideObj(i.backdrop.riverLanternHalos);
     if (i.ammoCrates && i.ammoCrates.group) hideObj(i.ammoCrates.group);
     if (x && x.children) {
       for (let w = 0; w < x.children.length; w++) {
@@ -495,6 +497,7 @@ function zb(i, e, t) {
         if (!ch || !ch.visible) continue;
         if (
           ch.isSprite ||
+          ch.name === "bamboo_beds" ||
           ch.name === "enemies" ||
           ch.name === "frog-ally" ||
           ch.name === "player-frog" ||
@@ -502,6 +505,15 @@ function zb(i, e, t) {
           ch.name === "special-armor-shield"
         )
           hideObj(ch);
+      }
+    }
+    // 剔除严格位于闭合室内或贴地被斜裁剪面切掉的合批子网格，再省 4-6 次反射调用与 ~25k 三角。
+    const lvlMerged = i.level && i.level.root && i.level.root.getObjectByName("level-merged");
+    if (lvlMerged && lvlMerged.children) {
+      for (let w = 0; w < lvlMerged.children.length; w++) {
+        const msh = lvlMerged.children[w];
+        const mn = msh && msh.material && msh.material.name;
+        if (mn === "plaster_clean" || mn === "wood_floor" || mn === "soil_bed") hideObj(msh);
       }
     }
     try {

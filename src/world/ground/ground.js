@@ -61,11 +61,12 @@ async function createGround(context) {
     },
     d = new Group();
   d.name = "ground";
-  const v = Ib(context, p),
-    g = kb(context, p),
+  const v = Ib(context, p);
+  p.reflUniforms = v.uniforms;
+  const g = kb(context, p),
     x = Nb(context, p);
   (d.add(v.mesh, g.mesh, g.skirt, x.rain, x.splash), context.scene.add(d));
-  const y = zb(context, v.uniforms, [v.mesh, g.mesh, x.rain, x.splash]);
+  const y = zb(context, v.uniforms, [v.mesh, g.mesh, g.skirt, x.rain, x.splash]);
   context.render &&
     context.render.addPrePass &&
     context.render.addPrePass(y.pass);

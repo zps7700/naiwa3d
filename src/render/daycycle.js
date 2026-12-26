@@ -120,6 +120,12 @@ const PHASES = {
 };
 
 const ORDER = ["night", "dawn", "day", "dusk"];
+const PHASE_LABELS = {
+  night: "江南雨夜",
+  dawn: "晨雾微光",
+  day: "清明烟雨",
+  dusk: "暮色渔火",
+};
 
 const BLEND_SECONDS = 1.6;
 
@@ -371,7 +377,10 @@ function createDayCycle(context) {
 
   function cycle() {
     const i = (ORDER.indexOf(self.phase) + 1) % ORDER.length;
-    set(ORDER[i]);
+    const target = ORDER[i];
+    set(target);
+    context.events && context.events.emit && context.events.emit("daycycle:phase", { phase: target });
+    return target;
   }
 
   function next() {
@@ -385,7 +394,10 @@ function createDayCycle(context) {
   function onKey(e) {
     if (e.code === "F9") {
       e.preventDefault();
-      cycle();
+      const phase = cycle();
+      if (context.hud && context.hud.message) {
+        context.hud.message(`时段切换 · ${PHASE_LABELS[phase] || phase}（F9）`, 2.2);
+      }
     }
   }
 

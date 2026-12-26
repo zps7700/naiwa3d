@@ -128,6 +128,25 @@ void main(){
 
   col = mix(col, cloudC, cov * 0.94);
 
+  // ---- distant ink-wash Jiangnan mountain silhouettes ("远山含黛", 3 depth strata, 0 draw calls) ----
+  {
+    float ang = atan(d.z, d.x);
+    float m0 = 0.038 + 0.068 * fbm3(vec2(ang * 1.6 + 0.5, 1.9)) + 0.018 * sin(ang * 2.0 + 0.3);
+    float m1 = 0.024 + 0.052 * fbm3(vec2(ang * 2.4 + 1.8, 4.1)) + 0.014 * sin(ang * 3.0 + 0.9);
+    float m2 = 0.012 + 0.032 * fbm3(vec2(ang * 4.1 - 2.3, 8.2)) + 0.008 * cos(ang * 5.0 - 1.1);
+    float baseFade = smoothstep(0.0, 0.013, h);
+    float r0 = (1.0 - smoothstep(m0 - 0.0045, m0 + 0.0045, h)) * baseFade;
+    float r1 = (1.0 - smoothstep(m1 - 0.0038, m1 + 0.0038, h)) * baseFade;
+    float r2 = (1.0 - smoothstep(m2 - 0.0028, m2 + 0.0028, h)) * baseFade;
+    float envScale = 1.0 - uEnv * 0.55;
+    vec3 ink0 = mix(hc * 0.72, uZen * 0.92, 0.32);
+    vec3 ink1 = mix(hc * 0.50, uZen * 0.76, 0.44);
+    vec3 ink2 = mix(hc * 0.28, uZen * 0.54, 0.54);
+    col = mix(col, ink0, r0 * 0.66 * envScale);
+    col = mix(col, ink1, r1 * 0.78 * envScale);
+    col = mix(col, ink2, r2 * 0.86 * envScale);
+  }
+
   // ---- river mist: a soft band hugging the horizon, thicker below ----
   float mist = exp(-h * 8.5);
   col = mix(col, hc * 1.04 + vec3(0.030, 0.026, 0.020), mist * 0.55);

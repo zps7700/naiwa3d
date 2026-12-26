@@ -34,13 +34,14 @@ const PHASES = {
     exposure: 1.04,
     autoKey: 0.112,
     maxExposure: 1.32,
-    saturation: 1.08,
+    saturation: 1.12,
     envIntensity: 0.80,
     fog: 1.12,
     fogColor: [0.028, 0.045, 0.072],
     fogTint: [0.76, 0.92, 1.22],
     aerialAmt: 0.28,
-    mistColor: [0.46, 0.58, 0.72],
+    // 线性 HDR 空间的轻柔水雾色（与天际雾带同量级，避免高值线性白雾把整条运河糊成灰塑料）。
+    mistColor: [0.055, 0.085, 0.135],
   },
   dawn: {
     zen: [0.075, 0.105, 0.195],
@@ -65,7 +66,7 @@ const PHASES = {
     fogColor: [0.14, 0.11, 0.10],
     fogTint: [1.08, 0.96, 0.88],
     aerialAmt: 0.26,
-    mistColor: [0.76, 0.68, 0.64],
+    mistColor: [0.18, 0.14, 0.13],
   },
   day: {
     zen: [0.170, 0.320, 0.610],
@@ -90,32 +91,32 @@ const PHASES = {
     fogColor: [0.20, 0.26, 0.33],
     fogTint: [0.88, 0.96, 1.08],
     aerialAmt: 0.26,
-    mistColor: [0.76, 0.83, 0.89],
+    mistColor: [0.28, 0.35, 0.42],
   },
   dusk: {
-    zen: [0.044, 0.064, 0.140],
-    hor: [0.520, 0.300, 0.235],
-    away: [0.110, 0.110, 0.155],
-    sun: [1.0, 0.545, 0.330],
-    sunIntensity: 2.15,
-    hemiSky: [0.52, 0.44, 0.56],
-    hemiGround: [0.34, 0.22, 0.16],
-    hemiIntensity: 0.38,
-    fillColor: [0.74, 0.60, 0.56],
-    fillIntensity: 0.30,
+    zen: [0.056, 0.060, 0.145],
+    hor: [0.640, 0.315, 0.225],
+    away: [0.165, 0.115, 0.165],
+    sun: [1.0, 0.535, 0.310],
+    sunIntensity: 2.35,
+    hemiSky: [0.58, 0.42, 0.54],
+    hemiGround: [0.38, 0.22, 0.15],
+    hemiIntensity: 0.40,
+    fillColor: [0.80, 0.58, 0.52],
+    fillIntensity: 0.32,
     moon: 0.25,
-    lamps: 0.82,
-    glow: 0.82,
-    exposure: 1.02,
-    autoKey: 0.118,
-    maxExposure: 1.38,
-    saturation: 1.1,
-    envIntensity: 1.15,
-    fog: 0.98,
-    fogColor: [0.10, 0.075, 0.075],
-    fogTint: [1.08, 0.90, 0.86],
+    lamps: 0.92,
+    glow: 0.92,
+    exposure: 1.04,
+    autoKey: 0.120,
+    maxExposure: 1.40,
+    saturation: 1.14,
+    envIntensity: 1.18,
+    fog: 0.96,
+    fogColor: [0.125, 0.080, 0.082],
+    fogTint: [1.14, 0.88, 0.84],
     aerialAmt: 0.28,
-    mistColor: [0.68, 0.58, 0.58],
+    mistColor: [0.15, 0.098, 0.098],
   },
 };
 
@@ -312,6 +313,9 @@ function createDayCycle(context) {
     }
     if (context.backdrop && context.backdrop.mistMaterial) {
       context.backdrop.mistMaterial.uniforms.uColor.value.setRGB(...cur.mistColor);
+    }
+    if (context.backdrop && context.backdrop.riverHaloMaterial) {
+      context.backdrop.riverHaloMaterial.uniforms.uGlow.value = cur.glow;
     }
     for (const p of pointLights) p.light.intensity = p.base * cur.lamps;
     // the pooled lantern lights scale as a group

@@ -8,6 +8,7 @@
 // =============================================================================
 
 import {
+  AdditiveBlending,
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
@@ -17,6 +18,7 @@ import {
   DoubleSide,
   Euler,
   Group,
+  InstancedMesh,
   LinearFilter,
   LinearMipmapLinearFilter,
   Matrix4,
@@ -486,12 +488,13 @@ function buildMist(seed) {
     idx = new Uint16Array(count * 6);
   g.name = "river-mist";
   for (let i = 0; i < count; i++) {
-    const hw = (20 + rnd() * 24) * 0.5,
-      hd = (9 + rnd() * 9) * 0.5,
-      op = 0.10 + rnd() * 0.16,
-      bx = 15 + rnd() * 18,
-      by = 0.25 + rnd() * 1.5,
-      bz = -30 + rnd() * 60,
+    const hw = (14 + rnd() * 18) * 0.5,
+      hd = (7 + rnd() * 8) * 0.5,
+      // 轻柔贴水薄雾：高度压回水面（seaY=-1.6）上方 0.22..0.72m，绝不穿透水榭甲板或糊住河道倒影。
+      op = 0.032 + rnd() * 0.048,
+      bx = 16.5 + rnd() * 14,
+      by = -1.38 + rnd() * 0.50,
+      bz = -34 + rnd() * 68,
       drift = 0.10 + rnd() * 0.22,
       phase = rnd() * 9,
       v0 = i * 4,
@@ -533,7 +536,7 @@ function buildMist(seed) {
     uniforms: {
       uMap: { value: tex },
       uTime: { value: 0 },
-      uColor: { value: new Color(0xa8bccd) },
+      uColor: { value: new Color(0.055, 0.085, 0.135) },
     },
     vertexShader: `
       attribute vec3 aMist;
@@ -624,7 +627,10 @@ function buildLanterns(context, root, spots, lightRoot) {
 function buildSampans(context, root) {
   let wood = context.mats.get("timber"),
     tarp = context.mats.get("tarp"),
+    lampMat = context.mats.emissive(0xff9550, 4.0),
+    capMat = context.mats.get("roof_ridge"),
     unit = new BoxGeometry(1, 1, 1),
+    lanternGeo = new CylinderGeometry(0.11, 0.11, 0.24, 8),
     g = new Group();
   g.name = "sampans";
   for (let [x, z, ry, s] of [
@@ -642,9 +648,21 @@ function buildSampans(context, root) {
     canopy.position.set(-0.4, 0.32, 0);
     b.add(canopy);
     let pole = createMesh(unit, wood, { cast: true, recv: true });
-    pole.scale.set(0.05, 3.4, 0.05);
-    pole.position.set(1.5, 1.6, 0);
+    pole.scale.set(0.05, 3.0, 0.05);
+    pole.position.set(1.55 * s, 1.4, 0);
     b.add(pole);
+    // 乌篷船船头挑臂与暖橘渔火灯笼（复用共享自发光材质，随静态合批 0 额外 draw call）
+    let arm = createMesh(unit, wood, { cast: false, recv: false });
+    arm.scale.set(0.46, 0.04, 0.04);
+    arm.position.set(1.78 * s, 2.75, 0);
+    b.add(arm);
+    let cap = createMesh(unit, capMat, { cast: false, recv: false });
+    cap.scale.set(0.18, 0.04, 0.18);
+    cap.position.set(1.96 * s, 2.58, 0);
+    b.add(cap);
+    let bulb = createMesh(lanternGeo, lampMat, { cast: false, recv: false });
+    bulb.position.set(1.96 * s, 2.43, 0);
+    b.add(bulb);
     b.position.set(x, -1.44, z);
     b.rotation.y = ry;
     g.add(b);
@@ -747,6 +765,129 @@ function buildWillows(context, spots, seed) {
   return mesh;
 }
 
+// 月渡河灯：沿运河顺流轻漂的 18 盏莲花纸灯 + 贴水金色灯晕波圈（双 InstancedMesh，零每帧对象分配，
+// 自发光与灯晕随 daycycle 自动同步——雨夜与暮色暖晕映水，白昼自动收为清雅素纸莲灯）。
+function buildRiverLanterns(seed) {
+  const rnd = rngFrom(seed);
+  const count = 18;
+  const geo = new CylinderGeometry(0.175, 0.072, 0.165, 6);
+  const mat = new MeshStandardMaterial({
+    name: "river_lantern",
+    color: 0xffebd0,
+    emissive: 0xff922e,
+    emissiveIntensity: 3.6,
+    roughness: 0.45,
+    metalness: 0,
+  });
+  const mesh = new InstancedMesh(geo, mat, count);
+  mesh.name = "river-lanterns";
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.frustumCulled = false;
+
+  const haloGeo = new PlaneGeometry(1.65, 1.65).rotateX(-PI / 2);
+  const haloMat = new ShaderMaterial({
+    name: "river-lantern-halo",
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uGlow: { value: 1.38 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vPhase;
+      void main() {
+        vUv = uv;
+        vec4 lp = vec4(position, 1.0);
+        vPhase = 0.0;
+        #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp;
+          vPhase = instanceMatrix[3][0] * 0.7 + instanceMatrix[3][2] * 0.5;
+        #endif
+        gl_Position = projectionMatrix * modelViewMatrix * lp;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uGlow;
+      varying vec2 vUv;
+      varying float vPhase;
+      void main() {
+        vec2 p = vUv - 0.5;
+        float r = length(p) * 2.0;
+        float core = exp(-r * r * 5.2);
+        float rim = smoothstep(1.0, 0.08, r);
+        float rip = 0.80 + 0.20 * sin(r * 15.0 - uTime * 3.4 + vPhase);
+        float a = core * rim * rip * clamp(uGlow * 0.52, 0.0, 0.85);
+        if (a < 0.004) discard;
+        vec3 col = mix(vec3(0.96, 0.38, 0.08), vec3(1.0, 0.78, 0.38), core);
+        gl_FragColor = vec4(col * a, a);
+      }`,
+  });
+  const haloMesh = new InstancedMesh(haloGeo, haloMat, count);
+  haloMesh.name = "river-lantern-halos";
+  haloMesh.renderOrder = 3;
+  haloMesh.castShadow = false;
+  haloMesh.receiveShadow = false;
+  haloMesh.frustumCulled = false;
+
+  const items = [];
+  const arr = mesh.instanceMatrix.array;
+  const harr = haloMesh.instanceMatrix.array;
+  for (let i = 0; i < count; i++) {
+    const x = 18.1 + rnd() * 10.3;
+    const z = -34 + (i / count) * 68 + (rnd() - 0.5) * 3.0;
+    const speed = 0.24 + rnd() * 0.22;
+    const phase = rnd() * PI * 2;
+    const scale = 0.85 + rnd() * 0.35;
+    items.push({ x, z, speed, phase, scale });
+    const off = i * 16;
+    arr[off] = scale;
+    arr[off + 5] = scale;
+    arr[off + 10] = scale;
+    arr[off + 12] = x;
+    arr[off + 13] = -1.49;
+    arr[off + 14] = z;
+    arr[off + 15] = 1;
+    harr[off] = scale * 1.15;
+    harr[off + 5] = 1;
+    harr[off + 10] = scale * 1.15;
+    harr[off + 12] = x;
+    harr[off + 13] = -1.485;
+    harr[off + 14] = z;
+    harr[off + 15] = 1;
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  haloMesh.instanceMatrix.needsUpdate = true;
+
+  return {
+    mesh,
+    haloMesh,
+    haloMat,
+    update(t, dt) {
+      haloMat.uniforms.uTime.value = t;
+      const a = mesh.instanceMatrix.array;
+      const ha = haloMesh.instanceMatrix.array;
+      for (let i = 0; i < count; i++) {
+        const it = items[i];
+        it.z -= it.speed * dt;
+        if (it.z < -36) it.z += 72;
+        const off = i * 16;
+        const curX = it.x + Math.sin(t * 0.45 + it.phase) * 0.28;
+        a[off + 12] = curX;
+        a[off + 13] = -1.49 + Math.sin(t * 1.65 + it.phase) * 0.022;
+        a[off + 14] = it.z;
+        ha[off + 12] = curX;
+        ha[off + 13] = -1.485 + Math.sin(t * 1.65 + it.phase) * 0.014;
+        ha[off + 14] = it.z;
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      haloMesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
 export function createTownscapeBackdrop(context) {
   let root = new Group();
   root.name = "backdrop";
@@ -803,6 +944,9 @@ export function createTownscapeBackdrop(context) {
 
   let mist = buildMist(12);
   root.add(mist.group);
+  let riverLanterns = buildRiverLanterns(37);
+  root.add(riverLanterns.mesh);
+  root.add(riverLanterns.haloMesh);
   context.scene.add(root);
 
   let tris = 0,
@@ -820,10 +964,14 @@ export function createTownscapeBackdrop(context) {
     update(dt) {
       t += dt;
       mist.update(t);
+      riverLanterns.update(t, dt);
     },
     root,
     mistGroup: mist.group,
     mistMaterial: mist.material,
+    riverLanterns: riverLanterns.mesh,
+    riverLanternHalos: riverLanterns.haloMesh,
+    riverHaloMaterial: riverLanterns.haloMat,
     boat: new Group(),
     crane: null,
     ship: null,

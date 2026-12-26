@@ -1899,8 +1899,8 @@ function buildCanalEnds(t) {
   for (const zEnd of [-46.5, 46.5]) {
     const dir = zEnd < 0 ? -1 : 1;
     t.box("stone_wall", 15.4, 3.2, 2.6, 23.4, 1.6, zEnd, { cast: true, recv: true });
-    // plinth: sinks to the canal bed so the bank grows out of the water
-    t.box("stone_kerb", 15.9, 3.0, 3.1, 23.4, -1.0, zEnd, { cast: false, recv: true });
+    // plinth: sinks to the canal bed so the bank grows out of the water (grounded stone_wall)
+    t.box("stone_wall", 15.9, 3.0, 3.1, 23.4, -1.0, zEnd, { cast: false, recv: true });
     t.box("stone_paving", 15.9, 0.16, 3.4, 23.4, 3.28, zEnd, { cast: false, recv: true });
     // three steps down to the water on the town side
     for (let k = 0; k < 3; k++) {
@@ -1923,8 +1923,8 @@ function buildCanalEnds(t) {
     for (const px of [15.6, 19.2, 22.8, 26.4, 30.0]) {
       t.box("stone_kerb", 0.34, 3.04, 0.12, px, 1.62, zEnd - dir * 1.30, { cast: false });
     }
-    // 水线：贴水面一圈深色，墙体才不会像插在水里的板子
-    t.box("interior_dark", 15.4, 0.34, 0.08, 23.4, 0.28, zEnd - dir * 1.32, { cast: false });
+    // 水线：贴真实水面（seaY=-1.6）上方一圈深色湿石压脚，彻底消除码头基座生硬插入水面的割裂感
+    t.box("interior_dark", 15.95, 0.42, 0.12, 23.4, -1.42, zEnd - dir * 1.56, { cast: false });
     // 远景小屋：原来是一块 3.5×3.2 的平瓦片扣在盒子上，从水面看就是一块浮板。
     // 改成台基 + 真坡顶（addRoof），屋脊压在墙顶，出檐也按小镇尺度收窄。
     for (let i = 0; i < 5; i++) {
@@ -2208,16 +2208,27 @@ function buildMarketHall(t) {
 // ---------------------------------------------------------------------------
 function buildCanal(t) {
   // water surface is provided by the world water pass; here we only shape the
-  // banks so the channel reads as a canal and not as a harbour basin
-  t.slab("stone_wall", 15.4, -3.6, -30, 16.6, 0.18, 30, { bevel: 0.02 });
-  t.slab("stone_kerb", 15.2, 0.18, -30, 16.8, 0.42, 30, { bevel: 0.02 });
-  t.slab("stone_wall", 29.2, -3.6, -30, 30.4, 0.22, 30, { bevel: 0.02 });
+  // banks so the channel reads as a canal and not as a harbour basin.
+  // 驳岸石墙沿运河南北完整延展至 z=±47.6 与南北码头闭环衔接，并补齐半岛外缘石砌护岸，
+  // 消除俯瞰时地坪如薄纸悬空于水面之上的穿帮（全部随静物合批，0 额外 draw call）。
+  t.slab("stone_wall", 15.4, -3.6, -47.6, 16.6, 0.18, 47.6, { bevel: 0.02 });
+  t.slab("stone_kerb", 15.2, 0.18, -47.6, 16.8, 0.42, 47.6, { bevel: 0.02 });
+  t.slab("stone_wall", 29.2, -3.6, -47.6, 30.4, 0.22, 47.6, { bevel: 0.02 });
   t.slab("stone_paving", 30.2, 0, -30, 40, 0.16, 30, { bevel: 0.02 });
   // the paving is 0.16 above the base plane, so without this the capsule walks
   // 16 cm sunk into it and every step off the bridge is a 20 cm snap; TOWN_PLAN
   // already places relay_c at y=0.16, i.e. the bank was always meant to be here
   t.col(30.2, 0, -30, 40, 0.16, 30, "stone_paving_dry");
-  t.slab("stone_kerb", 30.0, 0.16, -30, 30.6, 0.3, 30, { bevel: 0.02 });
+  t.slab("stone_kerb", 30.0, 0.16, -47.6, 30.6, 0.3, 47.6, { bevel: 0.02 });
+  // 半岛外围青石护岸与压顶（东岸 x=54 与南北端 z=±48），让水镇像真正从碧水中长出的江南石岛
+  t.slab("stone_wall", 53.5, -2.5, -48.0, 54.15, 0.08, 48.0, { cast: false, recv: true });
+  t.slab("stone_kerb", 53.35, 0.08, -48.0, 54.25, 0.28, 48.0, { cast: false, recv: true });
+  for (const zRim of [-47.85, 47.85]) {
+    t.slab("stone_wall", 30.1, -2.5, zRim - 0.35, 54.15, 0.08, zRim + 0.35, { cast: false, recv: true });
+    t.slab("stone_kerb", 30.0, 0.08, zRim - 0.42, 54.25, 0.28, zRim + 0.42, { cast: false, recv: true });
+    t.slab("stone_wall", -46.0, -2.5, zRim - 0.35, 16.5, 0.08, zRim + 0.35, { cast: false, recv: true });
+    t.slab("stone_kerb", -46.0, 0.08, zRim - 0.42, 16.6, 0.28, zRim + 0.42, { cast: false, recv: true });
+  }
   // east edge of the bank: the paving stops at x=40 and so did the physics,
   // which meant the far edge was an invisible plane. A parapet makes it real.
   t.box("stone_wall", 0.5, 0.92, 60, 39.6, 0.62, 0, { bevel: 0.01 });

@@ -610,8 +610,8 @@ const l1 = {
   plaster: Nt("limewash", {
     tint: 0,
     color: 15327954,
-    rough: 1.12,
-    wet: [0.09, 0.66, 0.22, 0.1],
+    rough: 1.18,
+    wet: [0.09, 0.78, 0.22, 0.1],
     macro: [0.03, 0.08, 5.0, 0.18],
     // 抹灰是"平"的：砂粒只在颜色上，不该在法线上。nrm=1 时 118 频的 grain 会在
     // 2 m 视距上读成斜纹布，0.6 刚好留下手抹的起伏而不留编织感。
@@ -662,12 +662,13 @@ const l1 = {
     wet: [0.0, 1.0, 0.6, 0.0],
     macro: [0.3, 0.22, 0.3, 0.7],
   }),
+  // 青石压顶/路缘石：改用乘算(tint:0)消除白天加法混色泛白，使驳岸压顶与石墙自然融为一体
   stone_kerb: Nt("flagstone", {
-    tint: 1,
-    color: 7895665,
-    rough: 1.1,
-    wet: [0.35, 0.42, 0.55, 0.2],
-    macro: [0.24, 0.12, 0.4, 0.4],
+    tint: 0,
+    color: 10397096,
+    rough: 1.12,
+    wet: [0.32, 0.56, 0.55, 0.18],
+    macro: [0.22, 0.12, 0.42, 0.42],
   }),
   // 绐楃焊 / 鐏绾? emissive standard materials so the glow still takes fog,
   // tone mapping and the bloom pass instead of being a flat unlit card.
@@ -863,6 +864,17 @@ const gA = `
         #endif
       }
     #endif
+    // 江南运河潮汐水线（仅作用于 y < -0.25 的滨水石驳岸/桥墩/水榭基座，0 额外贴图/调用）
+    float slSeaD = vSlPos.y + 1.6;
+    float slTideWet = 0.0;
+    float slMossBand = 0.0;
+    if (slSeaD < 1.35) {
+      float slVSide = 1.0 - slUp;
+      slTideWet = (1.0 - smoothstep(-0.08, 0.65, slSeaD)) * slVSide;
+      slMossBand = smoothstep(-0.04, 0.24, slSeaD) * (1.0 - smoothstep(0.36, 1.18, slSeaD))
+                 * smoothstep(0.32, 0.72, slMac * 0.7 + slMac2 * 0.3) * slVSide;
+      slWetK = max(slWetK, slTideWet * 0.92);
+    }
     slWetK = clamp(slWetK, 0.0, 1.0);
     float slBf = clamp(1.0 - length(fwidth(vSlPos)) * 120.0, 0.0, 1.0);
     if (uSlWetP.w > 0.0 && slBf > 0.0) {
@@ -884,7 +896,18 @@ const gA = `
 #ifdef SL_FX
   { float slLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
     diffuseColor.rgb = mix(vec3(slLum), diffuseColor.rgb, 1.0 + 0.25 * slWetK * uSlWetP.x * 2.0);
-    diffuseColor.rgb *= 1.0 - uSlWetP.x * slWetK; }
+    diffuseColor.rgb *= 1.0 - uSlWetP.x * slWetK;
+    // 贴水面石墙湿黑浸润与水苔青痕，彻底消除河岸生硬插水感
+    float slSeaD2 = vSlPos.y + 1.6;
+    if (slSeaD2 < 1.35) {
+      float slVSide2 = 1.0 - slUp;
+      float slTW = (1.0 - smoothstep(-0.08, 0.65, slSeaD2)) * slVSide2;
+      float slMB = smoothstep(-0.04, 0.24, slSeaD2) * (1.0 - smoothstep(0.36, 1.18, slSeaD2))
+                 * smoothstep(0.32, 0.72, slMac * 0.7 + slMac2 * 0.3) * slVSide2;
+      diffuseColor.rgb *= mix(1.0, 0.42, slTW);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.028, 0.064, 0.032), slMB * 0.68);
+    }
+  }
 #endif
 #ifdef SL_ACUT
   // alpha-tested wire mesh that survives distance: wires stay ~1 px wide through the mips (lowered threshold),

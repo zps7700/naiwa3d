@@ -509,20 +509,21 @@ async function createWeapon(context) {
     root.add(holder);
     return holder;
   }
-  (dressGear(meleeRoot, gear.melee, {
-    // 只露匕首本身：刀身斜竖、刀尖朝左上，缩到右下角不挡准心。
-    scale: 0.4,
-    pos: [0.262, -0.175, -0.44],
-    rot: [0.72, -0.3, 0.6],
-    hideHand: !0,
-    qR: [-0.16, -0.08, 0.1],
-    handR: [0.012, -0.008, 0.075],
-    curl: 0.92,
-  }),
+  const specialHolder =
+    (dressGear(meleeRoot, gear.melee, {
+      // 战术短刃斜竖于右下象限，完整展示钢刃血槽与黄铜护手且绝不遮挡准心。
+      scale: 0.62,
+      pos: [0.205, -0.112, -0.36],
+      rot: [0.46, -0.34, 0.44],
+      hideHand: !0,
+      qR: [-0.16, -0.08, 0.1],
+      handR: [0.012, -0.008, 0.075],
+      curl: 0.92,
+    }),
     dressGear(throwRoot, gear.throwable, {
       // 只露投掷物本身：弹体缩到右下角，不贴脸也不露手臂。
-      scale: 0.46,
-      pos: [0.258, -0.115, -0.46],
+      scale: 0.48,
+      pos: [0.245, -0.105, -0.44],
       rot: [0.02, -0.16, 0.06],
       hideHand: !0,
       qR: [0.7, 0.06, 0.12],
@@ -531,18 +532,17 @@ async function createWeapon(context) {
       curl: 0.8,
     }),
     dressGear(specialRoot, Object.values(specialModels), {
-      // 榴弹炮 / 激光炮按枪械处理：沿用最初的双手持枪构图。
-      scale: 0.58,
-      pos: [0.22, -0.195, -0.47],
-      rot: [0.02, -0.16, 0.04],
-      // 构图沿用最初版本，只把两只手上抬进画面，否则手会落在屏幕下沿之外。
+      // 重型特殊武器构图：抬高视野完整展现 MGL-6 六发黄铜转轮与天穹悬空晶核，支持右键精确瞄准。
+      scale: 0.56,
+      pos: [0.192, -0.125, -0.5],
+      rot: [0.02, -0.16, 0.02],
       qR: [-1.05, 0, 0.08],
-      handR: [0.004, -0.055, 0.225],
+      handR: [0.004, -0.062, 0.205],
       qL: [-0.9, -0.22, -0.1],
-      handL: [0.006, -0.03, -0.17],
+      handL: [0.004, -0.042, -0.24],
       curl: 1,
-    }),
-    loadoutRoot.add(e, meleeRoot, throwRoot, specialRoot),
+    }));
+  (loadoutRoot.add(e, meleeRoot, throwRoot, specialRoot),
     loadoutRoot.traverse((Me) => {
       Me.layers.set(zc);
     }),
@@ -768,6 +768,24 @@ async function createWeapon(context) {
   }
   function Re(Me = new gi()) {
     return Pe(mi.muzzle, Me);
+  }
+  // 将第一人称特殊武器枪口坐标换算到主相机世界空间，让激光束与炮口焰真正从炮管射出。
+  function specialMuzzleWorld(out = new gi()) {
+    const key = special.active,
+      mod = key && specialModels[key],
+      local = (mod && mod.userData && mod.userData.muzzle) || [0, 0.01, -0.62];
+    specialHolder.updateMatrix();
+    specialRoot.updateMatrix();
+    out.fromArray(local).applyMatrix4(specialHolder.matrix).applyMatrix4(specialRoot.matrix);
+    const be = context.camera,
+      Oe =
+        Math.tan((be.fov * Math.PI) / 360) /
+        Math.tan((context.viewCamera.fov * Math.PI) / 360);
+    return (
+      (out.x *= Oe),
+      (out.y *= Oe),
+      out.applyQuaternion(be.quaternion).add(be.position)
+    );
   }
   function Fe() {
     if (k.reload || ve.ammo >= ve.magSize || ve.reserve <= 0) return !1;
@@ -1145,23 +1163,39 @@ async function createWeapon(context) {
           (throwRoot.rotation.x = 0.25 * t - 0.35 * (1 - t)));
       }
     } else if (slot === 3) {
-      // 特殊武器：仅在已解锁且有弹药时可开火；护甲是被动，不占开火。
-      if (attackEdge && swapT <= 0) {
+      // 特殊武器：支持按住半自动连发、真实枪口投影、转轮/陀螺动画与重型弹簧后坐。
+      const wantFire = !blocked && !!be.fire && swapT <= 0;
+      if (wantFire && (attackEdge || special.cooldown <= 0)) {
         const dir = new gi(0, 0, -1)
             .applyQuaternion(context.camera.quaternion)
             .normalize(),
-          org = (we.eye || context.camera.position).clone();
-        if (!special.fire(org, dir))
+          org = (we.eye || context.camera.position).clone(),
+          keyBefore = special.active,
+          muzzleW =
+            we.view === 1
+              ? org.clone().addScaledVector(dir, 0.72)
+              : specialMuzzleWorld(We);
+        if (special.fire(org, dir, muzzleW)) {
+          if (keyBefore === "grenade") {
+            k.kZ.v += 3.9;
+            k.kP.v += 4.3;
+            k.kR.v += (ae() - 0.5) * 2.2;
+            const ud = specialModels.grenade.userData;
+            ud && (ud.drumTarget = (ud.drumTarget || 0) + Math.PI / 3);
+          } else {
+            k.kZ.v += 2.3;
+            k.kP.v += 2.1;
+            k.kR.v += (ae() - 0.5) * 1.4;
+            const ud = specialModels.laser.userData;
+            ud && (ud.spinBoost = 14);
+          }
+        } else if (attackEdge && special.cooldown <= 0) {
           context.hud &&
             context.hud.warn &&
             context.hud.warn("特殊武器未解锁或弹药耗尽", 1.8);
-        else
-          ((specialRoot.position.z = 0.05),
-            (specialRoot.rotation.x = -0.06));
+        }
       }
-      ((specialRoot.position.z *= Math.max(0, 1 - dt * 9)),
-        (specialRoot.rotation.x *= Math.max(0, 1 - dt * 9)),
-        applyVariant());
+      applyVariant();
     } else {
       ((throwRoot.position.y = 0),
         (throwRoot.position.z = 0),
@@ -1300,7 +1334,7 @@ async function createWeapon(context) {
             alpha: 0.22,
           }))),
       (k.heat = Math.max(0, k.heat - Me * 0.2)));
-    const Os = !!be.ads && !k.reload && k.sprintT < 0.35;
+    const Os = !!be.ads && !k.reload && k.sprintT < 0.35 && (slot === 0 || slot === 3);
     ((k.adsLin = clamp(k.adsLin + (Os ? Me : -Me) / 0.18, 0, 1)),
       (k.adsE = Yo(k.adsLin)),
       (ve.ads = k.adsE));
@@ -1476,6 +1510,68 @@ async function createWeapon(context) {
         (e.rotation.x += -0.5 * Ai),
         (e.rotation.y += 0.3 * Ai),
         (e.rotation.z += 0.55 * Ai));
+    }
+    // 非主武器槽（近战 / 投掷 / 特殊武器）共享同一套步态晃动、鼠标滞后、起跳落地惯性与举枪过渡，
+    // 彻底消除副武器“钉死在屏幕角落像静态贴图”的廉价感。
+    const swEase = Yo(swapT / GEAR.switchTime);
+    if (slot === 3) {
+      const adsX = -0.192 * ke,
+        adsY = 0.026 * ke,
+        adsZ = 0.06 * ke;
+      specialRoot.position.set(
+        adsX + lu * 1.15 - k.swY.x * 0.065 - ge * 0.005 * Le,
+        adsY - 0.24 * swEase - 0.065 * Ue + de * 1.15 + Math.sin(he * 1.6) * 0.0018 * te + k.swP.x * 0.055 + k.jY.x,
+        adsZ + 0.05 * swEase + k.kZ.x * 0.72,
+      );
+      specialRoot.rotation.set(
+        -0.42 * swEase - 0.24 * Ue + k.swP.x * 0.9 + k.jP.x + k.kP.x * 1.1,
+        0.16 * ke + 0.28 * Ue + k.swY.x * 0.95 + k.kY.x,
+        -0.02 * ke - 0.18 * Ue + k.swY.x * 0.65 - ge * 0.035 * Le + k.kR.x,
+        "YXZ",
+      );
+      // 榴弹炮 6 发转轮脆响旋转 + 激光炮双陀螺环加速旋转与晶核脉动
+      const glU = specialModels.grenade.userData;
+      if (glU && glU.drum) {
+        glU.drumAngle += (glU.drumTarget - glU.drumAngle) * (1 - Math.exp(-18 * Me));
+        glU.drum.rotation.z = glU.drumAngle;
+      }
+      const lsU = specialModels.laser.userData;
+      if (lsU && lsU.ringA && lsU.ringB) {
+        lsU.spinBoost = Math.max(0, (lsU.spinBoost || 0) * Math.exp(-4.2 * Me));
+        const sp = 1.6 + lsU.spinBoost;
+        lsU.ringA.rotation.x += Me * sp;
+        lsU.ringA.rotation.y += Me * sp * 0.7;
+        lsU.ringB.rotation.z -= Me * sp * 1.25;
+        lsU.ringB.rotation.x += Me * sp * 0.55;
+        if (lsU.core) {
+          const pulse = 1 + 0.1 * Math.sin(he * 5.2) + Math.min(0.32, lsU.spinBoost * 0.025);
+          lsU.core.scale.setScalar(pulse);
+        }
+      }
+    } else if (slot === 1 && !gearBusy) {
+      meleeRoot.position.set(
+        lu * 1.25 - k.swY.x * 0.07,
+        -0.2 * swEase - 0.035 * Ue + de * 1.2 + Math.sin(he * 1.8) * 0.002 + k.swP.x * 0.055 + k.jY.x,
+        0.04 * swEase,
+      );
+      meleeRoot.rotation.set(
+        -0.38 * swEase - 0.14 * Ue + k.swP.x * 0.85 + k.jP.x,
+        k.swY.x * 0.85,
+        k.swY.x * 0.55 - ge * 0.04,
+        "YXZ",
+      );
+    } else if (slot === 2 && throwT < 0) {
+      throwRoot.position.set(
+        lu * 1.15 - k.swY.x * 0.06,
+        -0.16 * swEase + 0.02 * (1 - swEase) - 0.04 * Ue + de * 1.1 + Math.sin(he * 1.7) * 0.002 + k.swP.x * 0.05 + k.jY.x,
+        0.04 * (1 - swEase),
+      );
+      throwRoot.rotation.set(
+        0.25 * swEase - 0.35 * (1 - swEase) - 0.16 * Ue + k.swP.x * 0.8 + k.jP.x,
+        k.swY.x * 0.8,
+        k.swY.x * 0.45 - ge * 0.035,
+        "YXZ",
+      );
     }
   }
   return (_e(), ve);

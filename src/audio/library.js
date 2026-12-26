@@ -56,6 +56,9 @@ import {
   npBeep,
   npRescue,
   npTick,
+  npGrenadeLaunch,
+  npLaserFire,
+  npShieldHit,
 } from "./synthesis.js";
 import {
   $8,
@@ -632,6 +635,9 @@ const Go = {
   radio_beep: { gen: npBeep, n: 1, sr: pl, peak: 0.45, bus: "dry", max: 2, pri: 7 },
   rescue_chime: { gen: npRescue, n: 1, sr: pl, peak: 0.6, bus: "dry", max: 1, pri: 9 },
   clock_tick: { gen: npTick, n: 1, sr: pl, peak: 0.4, bus: "dry", max: 2, pri: 7 },
+  grenade_launch: { gen: npGrenadeLaunch, n: 2, sr: pl, peak: 0.82, bus: "near", max: 3, pri: 9 },
+  laser_fire: { gen: npLaserFire, n: 2, sr: ki, peak: 0.72, bus: "near", max: 3, pri: 9 },
+  shield_hit: { gen: npShieldHit, n: 2, sr: ki, peak: 0.52, bus: "dry", max: 3, pri: 8 },
 };
 
 const i_ = {

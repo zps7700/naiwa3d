@@ -1276,6 +1276,12 @@ function u_(i, e, t) {
     ),
     ln("weapon:slot", () => ze("slot_swap", { gain: 0.55, jitter: 0.08 })),
     ln("special:equip", () => ze("slot_swap", { gain: 0.55, pitch: 1.2, jitter: 0.06 })),
+    ln("special:fire", (te) => {
+      const k = te && te.key;
+      if (k === "grenade") ze("grenade_launch", { pos: Hn(te && te.muzzle), gain: 0.95, jitter: 0.05 });
+      else if (k === "laser") ze("laser_fire", { pos: Hn(te && te.muzzle), gain: 0.88, jitter: 0.04 });
+    }),
+    ln("special:armorHit", () => ze("shield_hit", { gain: 0.68, jitter: 0.07 })),
     ln("match:start", () => ze("match_start", { gain: 0.9, jitter: 0 })),
     ln("match:over", () => ze("match_over", { gain: 0.9, jitter: 0 })),
     ln("match:tower", () => ze("tower_bell", { gain: 0.85, jitter: 0.02 })),

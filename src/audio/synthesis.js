@@ -2444,6 +2444,33 @@ function npTick(i, e) {
   return t;
 }
 
+// 榴弹炮闷响出膛（40mm 低频管腔闷爆 + 转轮棘轮咔哒）
+function npGrenadeLaunch(i, e) {
+  const t = St(i, 0.48);
+  Se(t, ei(i, 0.28, 175, 48, 0.12, 0.16, 0.003), 0, 0.95, i);
+  Se(t, at(i, e, 0.22, 0.08, { lp: 650, att: 0.004 }), 0.005, 0.65, i);
+  Se(t, ei(i, 0.06, 920, 460, 0.02, 0.03, 0.002), 0.18, 0.3, i);
+  return t;
+}
+
+// 脉冲激光炮（高能电容放电高频扫频 + 次低音等离子共振）
+function npLaserFire(i, e) {
+  const t = St(i, 0.42);
+  Se(t, ei(i, 0.24, 2400, 320, 0.09, 0.12, 0.002), 0, 0.72, i);
+  Se(t, ei(i, 0.2, 1380, 210, 0.08, 0.1, 0.002), 0.008, 0.52, i);
+  Se(t, ei(i, 0.3, 140, 72, 0.12, 0.14, 0.004), 0, 0.58, i);
+  Se(t, at(i, e, 0.16, 0.05, { bp: 3200, q: 2.2, att: 0.002 }), 0, 0.32, i);
+  return t;
+}
+
+// 能量护盾格挡（玉质谐振高音微鸣）
+function npShieldHit(i, e) {
+  const t = St(i, 0.34);
+  Se(t, ei(i, 0.26, 740, 560, 0.1, 0.12, 0.002), 0, 0.55, i);
+  Se(t, ei(i, 0.22, 1480, 1120, 0.08, 0.1, 0.002), 0.01, 0.36, i);
+  return t;
+}
+
 export {
   vt,
   ao,
@@ -2525,4 +2552,7 @@ export {
   npBeep,
   npRescue,
   npTick,
+  npGrenadeLaunch,
+  npLaserFire,
+  npShieldHit,
 };

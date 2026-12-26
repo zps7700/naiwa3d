@@ -35,7 +35,10 @@ export function createLanternPool(context, options = {}) {
 
   let factor = 1;
   let spots = null;
-  const candidates = [];
+  const cull2 = CULL * CULL;
+  // 零分配 Top-K 缓冲：每帧不再 new 候选对象也不再调 Array.sort，只在胜出的 <=8 盏上开方。
+  const bestSpots = new Array(count).fill(null);
+  const bestD2 = new Float32Array(count);
 
   function update(camera) {
     if (!spots) spots = context.lanternSpots || null;
@@ -45,27 +48,40 @@ export function createLanternPool(context, options = {}) {
     const cy = camera.y;
     const cz = camera.z;
 
-    candidates.length = 0;
+    let found = 0;
+    for (let i = 0; i < count; i++) {
+      bestSpots[i] = null;
+      bestD2[i] = cull2;
+    }
+
     for (let i = 0; i < spots.length; i++) {
       const s = spots[i];
       const dx = s[0] - cx;
       const dy = s[1] - cy;
       const dz = s[2] - cz;
       const d2 = dx * dx + dy * dy + dz * dz;
-      if (d2 < CULL * CULL) candidates.push({ s, d: Math.sqrt(d2) });
+      if (d2 >= cull2) continue;
+      if (found === count && d2 >= bestD2[count - 1]) continue;
+      let pos = found < count ? found++ : count - 1;
+      while (pos > 0 && d2 < bestD2[pos - 1]) {
+        bestD2[pos] = bestD2[pos - 1];
+        bestSpots[pos] = bestSpots[pos - 1];
+        pos--;
+      }
+      bestD2[pos] = d2;
+      bestSpots[pos] = s;
     }
-    candidates.sort((a, b) => a.d - b.d);
 
     for (let i = 0; i < count; i++) {
       const light = lights[i];
-      const pick = candidates[i];
-      if (!pick) {
+      const s = bestSpots[i];
+      if (!s) {
         if (light.intensity !== 0) light.intensity = 0;
         continue;
       }
-      light.position.set(pick.s[0], pick.s[1], pick.s[2]);
+      light.position.set(s[0], s[1], s[2]);
       light.updateMatrix();
-      const t = Math.max(0, 1 - pick.d / CULL);
+      const t = Math.max(0, 1 - Math.sqrt(bestD2[i]) / CULL);
       light.intensity = base * factor * Math.pow(t, FALLOFF);
     }
   }

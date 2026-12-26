@@ -658,6 +658,9 @@ async function createWeapon(context) {
       setVisible(Me) {
         loadoutRoot.visible = !!Me;
       },
+      isVisible() {
+        return !!loadoutRoot.visible;
+      },
       setSlot: (n) => setSlot(n),
       cycleSlot: (d) => setSlot(slot + (d || 1)),
       // 供截图自检 / 调试直选近战、投掷变体（R 键走同一套 applyVariant）。

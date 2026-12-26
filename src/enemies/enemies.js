@@ -718,6 +718,13 @@ async function createEnemies(context) {
         RESPAWN.enabled = !!V;
         !V && (respawnQueue.length = 0);
       },
+      // 供 renderer.onLevelReady 启动预编译阶段临时显影各 1 只无人机与噜噜，提前编译骨骼着色器。
+      warmRigGroups() {
+        const out = [];
+        if (d[0] && d[0].rig && d[0].rig.group) out.push(d[0].rig.group);
+        if (v[0] && v[0].rig && v[0].rig.group) out.push(v[0].rig.group);
+        return out;
+      },
       debug: {
         ctx: h,
         gulls: d,

@@ -363,5 +363,11 @@ export function createAllies(context) {
       (a.tag.sprite.visible = a.hp > 0));
   }
 
+  // 启动阶段即预装配友军奶蛙（标题屏默认隐藏），避免点击「开始行动」入场动画第一帧现场克隆 GLB 引发卡顿。
+  spawnAll();
+  if (!context.game || context.game.state === "title" || context.game.state === "result") {
+    setVisibleAll(!1);
+  }
+
   return { list, update, spawnAll };
 }

@@ -6,6 +6,7 @@ import {
   PlaneGeometry,
   Object3D,
   DoubleSide,
+  Vector3,
 } from "../vendor/three-r180.js";
 
 export function createRain(context) {
@@ -26,53 +27,123 @@ export function createRain(context) {
     fog: false,
   });
   const mesh = new InstancedMesh(geo, mat, COUNT);
+  mesh.name = "world-rain";
   mesh.frustumCulled = false;
   mesh.renderOrder = 3;
   const drops = [];
-  for (let i = 0; i < COUNT; i++)
+  const dummy = new Object3D();
+  // 预写入每滴雨丝的固定风倾旋转与高度缩放矩阵，每帧只需写 3 个平移浮点，避免 4200 次四元数组装。
+  dummy.rotation.set(0.10, 0, 0.14);
+  for (let i = 0; i < COUNT; i++) {
+    const s = 0.7 + Math.random() * 0.7;
     drops.push({
       x: (Math.random() * 2 - 1) * RADIUS,
       y: Math.random() * SPAN,
       z: (Math.random() * 2 - 1) * RADIUS,
-      s: 0.7 + Math.random() * 0.7,
+      s,
     });
-  const dummy = new Object3D();
+    dummy.position.set(0, 0, 0);
+    dummy.scale.set(1, s, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
   context.scene.add(mesh);
 
-  const place = (cam) => {
-    for (let i = 0; i < COUNT; i++) {
+  const activeCount = () => {
+    const q = context.quality && typeof context.quality.rain === "number" ? context.quality.rain : 1;
+    return Math.max(400, Math.min(COUNT, Math.round(COUNT * q)));
+  };
+
+  const place = (cam, n) => {
+    const arr = mesh.instanceMatrix.array;
+    const cx = cam.x,
+      cz = cam.z;
+    for (let i = 0; i < n; i++) {
       const d = drops[i];
-      dummy.position.set(cam.x + d.x, d.y, cam.z + d.z);
-      dummy.rotation.set(0.10, 0, 0.14); // 轻微倾斜，风感
-      dummy.scale.set(1, d.s, 1);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      const off = i * 16;
+      arr[off + 12] = cx + d.x;
+      arr[off + 13] = d.y;
+      arr[off + 14] = cz + d.z;
     }
+    mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
   };
 
-  // 屋里的雨：雨盒是跟着相机走的，人一进店，屋里照样在下雨（截图里就是一片
-  // 斜白划痕）。每 12 帧从相机往上打一条射线，头顶 6 m 内有东西就当"室内"，
-  // 直接把雨盒关掉；出了屋檐再打开。比每帧都打射线便宜，也够稳。
+  // 屋里的雨：优先检查室内包围盒（集市大厅 + 所有临街/对岸铺面 OBB），再辅以向上射线探测
+  // 屋顶/楼板碰撞体（修复原代码误传数组被 physics.raycast 静默忽略及无碰撞屋面漏雨问题）。
   let frame = 0,
     under = false;
+  const rayOrig = new Vector3(),
+    rayUp = new Vector3(0, 1, 0);
   const probeRoof = () => {
-    const ph = context.physics;
-    if (!ph || !ph.raycast) return;
     const c = context.camera.position;
-    try {
-      const r = ph.raycast([c.x, c.y + 0.15, c.z], [0, 1, 0], 6.0);
-      under = !!(r && r.hit);
-    } catch (e) {
-      under = false;
+    let covered = false;
+    const boxes = (context.level && context.level.interiorBoxes) || [];
+    for (let i = 0; i < boxes.length; i++) {
+      const b = boxes[i];
+      if (!b || !b.min || !b.max || b.max.y <= 2.0) continue;
+      if (
+        c.x >= b.min.x &&
+        c.x <= b.max.x &&
+        c.z >= b.min.z &&
+        c.z <= b.max.z &&
+        c.y >= b.min.y - 0.5 &&
+        c.y <= b.max.y
+      ) {
+        covered = true;
+        break;
+      }
     }
+    if (!covered) {
+      const placed = (context.level && context.level.placed) || [];
+      for (let i = 0; i < placed.length; i++) {
+        const pl = placed[i];
+        if (!pl || pl.name !== "shophouse") continue;
+        if (c.y < (pl.y || 0) - 0.5 || c.y > (pl.y || 0) + (pl.h || 6.5)) continue;
+        const dx = c.x - pl.x,
+          dz = c.z - pl.z;
+        const yaw = pl.yaw || 0;
+        let lx = dx,
+          lz = dz;
+        if (yaw) {
+          const cs = Math.cos(-yaw),
+            sn = Math.sin(-yaw);
+          lx = dx * cs - dz * sn;
+          lz = dx * sn + dz * cs;
+        }
+        if (Math.abs(lx) <= pl.w * 0.52 && Math.abs(lz) <= pl.d * 0.52) {
+          covered = true;
+          break;
+        }
+      }
+    }
+    if (!covered) {
+      const ph = context.physics;
+      if (ph && ph.raycast) {
+        try {
+          rayOrig.set(c.x, c.y + 0.15, c.z);
+          covered = !!ph.raycast(rayOrig, rayUp, 12.0);
+        } catch {
+          covered = false;
+        }
+      }
+    }
+    under = covered;
   };
   const api = {
     mesh,
+    get underRoof() {
+      return under;
+    },
     update(p) {
-      const dt = Math.min(0.05, p.dt || 0.016);
+      const rawDt = typeof p === "number" ? p : p && typeof p.dt === "number" ? p.dt : 0.016;
+      const dt = Math.min(0.05, Math.max(0, rawDt));
+      if (frame++ % 8 === 0) probeRoof();
+      mesh.visible = !under;
+      if (under) return;
       const cam = context.camera.position;
-      for (let i = 0; i < COUNT; i++) {
+      const n = activeCount();
+      for (let i = 0; i < n; i++) {
         const d = drops[i];
         d.y -= FALL * dt * d.s;
         if (d.y < -1) {
@@ -81,11 +152,9 @@ export function createRain(context) {
           d.z = (Math.random() * 2 - 1) * RADIUS;
         }
       }
-      place(cam);
-      if ((frame++ & 11) === 0) probeRoof();
-      mesh.visible = !under;
+      place(cam, n);
     },
   };
-  place(context.camera.position);
+  place(context.camera.position, activeCount());
   return api;
 }

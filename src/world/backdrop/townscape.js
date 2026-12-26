@@ -12,8 +12,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
-  CircleGeometry,
-  ConeGeometry,
+  Color,
   CylinderGeometry,
   DoubleSide,
   Euler,
@@ -22,11 +21,10 @@ import {
   LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   PointLight,
-  RepeatWrapping,
+  ShaderMaterial,
   SRGBColorSpace,
   Vector3,
 } from "../../vendor/three-r180.js";
@@ -359,6 +357,31 @@ function buildBambooGrove(context, runs, seed) {
 // ---------------------------------------------------------------------------
 // far-bank village: solid gabled houses with lit lattice windows
 // ---------------------------------------------------------------------------
+function createGablePrismGeometry() {
+  // Unit triangular prism: x in [-0.5, 0.5], y in [0, 1], z in [-0.5, 0.5]
+  // Closes both gable ends (x = ±0.5) under a pitched roof so no triangular hole shows.
+  const pos = new Float32Array([
+    // -X gable face (facing west toward the canal)
+    -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 1, 0,
+    // +X gable face (facing east)
+    0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 1, 0,
+  ]);
+  const nrm = new Float32Array([
+    -1, 0, 0, -1, 0, 0, -1, 0, 0,
+    1, 0, 0, 1, 0, 0, 1, 0, 0,
+  ]);
+  const uv = new Float32Array([
+    0, 0, 1, 0, 0.5, 1,
+    0, 0, 1, 0, 0.5, 1,
+  ]);
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(pos, 3));
+  g.setAttribute("normal", new BufferAttribute(nrm, 3));
+  g.setAttribute("uv", new BufferAttribute(uv, 2));
+  g.setIndex([0, 1, 2, 3, 4, 5]);
+  return g;
+}
+
 function buildVillage(context, opts) {
   let rnd = rngFrom(opts.seed || 99),
     walls = new Batch(),
@@ -366,7 +389,14 @@ function buildVillage(context, opts) {
     windows = new Batch(),
     doors = new Batch(),
     trims = new Batch(),
-    unit = new BoxGeometry(1, 1, 1);
+    unit = new BoxGeometry(1, 1, 1),
+    gable = createGablePrismGeometry(),
+    houseM = new Matrix4(),
+    partM = new Matrix4();
+  const addPart = (batch, geo, lx, ly, lz, rx, ry, rz, sx, sy, sz) => {
+    partM.copy(houseM).multiply(mat(lx, ly, lz, rx, ry, rz, sx, sy, sz));
+    batch.add(geo, partM);
+  };
   for (let i = 0; i < opts.count; i++) {
     let x = opts.x0 + rnd() * (opts.x1 - opts.x0),
       z = opts.z0 + rnd() * (opts.z1 - opts.z0),
@@ -377,35 +407,35 @@ function buildVillage(context, opts) {
       ry = (rnd() - 0.5) * 0.5;
     // keep a clear forecourt around the watchtower so it can be seen at all
     if (Math.hypot(x - 35.2, z + 13) < 15) continue;
-    walls.add(unit, mat(x, h / 2, z, 0, ry, 0, w, h, d));
+    houseM.copy(mat(x, 0, z, 0, ry, 0, 1, 1, 1));
+    addPart(walls, unit, 0, h / 2, 0, 0, 0, 0, w, h, d);
+    // 补齐双坡山墙三角堵头：消除远景村屋檐下的三角黑洞
+    addPart(walls, gable, 0, h, 0, 0, 0, 0, w - 0.04, rise, d - 0.04);
     let slopeLen = Math.hypot(d / 2, rise) + 0.5,
       ang = Math.atan2(rise, d / 2);
     for (let s of [-1, 1])
-      roofs.add(
-        unit,
-        mat(x, h + rise / 2, z + (s * d) / 4, s > 0 ? ang : -ang, ry, 0, w + 1.3, 0.26, slopeLen),
-      );
-    roofs.add(unit, mat(x, h + rise + 0.06, z, 0, ry, 0, w + 1.3, 0.22, 0.4));
+      addPart(roofs, unit, 0, h + rise / 2, (s * d) / 4, s > 0 ? ang : -ang, 0, 0, w + 1.3, 0.26, slopeLen);
+    addPart(roofs, unit, 0, h + rise + 0.06, 0, 0, 0, 0, w + 1.3, 0.22, 0.4);
     // eave line: a dark beam along the canal-facing side
-    trims.add(unit, mat(x - w / 2 - 0.04, h - 0.16, z, 0, ry, 0, 0.16, 0.3, d + 1.2));
-    // lit lattice windows, larger and brighter than street lights
+    addPart(trims, unit, -w / 2 - 0.04, h - 0.16, 0, 0, 0, 0, 0.16, 0.3, d + 1.2);
+    // lit lattice windows, aligned to the house's local canal-facing facade
     let cols = Math.max(1, Math.round(w / 2.4));
     for (let c = 0; c < cols; c++) {
       if (rnd() < 0.28) continue;
       let wy = 1.35 + rnd() * Math.max(0.3, h - 2.1),
-        wz = z - d * 0.3 + (d * 0.6 * (c + 0.5)) / cols,
+        wz = -d * 0.3 + (d * 0.6 * (c + 0.5)) / cols,
         ww = 0.95 + rnd() * 0.5,
         wh = 0.9 + rnd() * 0.45;
-      windows.add(unit, mat(x - w / 2 - 0.07, wy, wz, 0, 0, 0, 0.12, wh, ww));
-      trims.add(unit, mat(x - w / 2 - 0.12, wy, wz, 0, 0, 0, 0.1, wh + 0.16, ww + 0.16));
+      addPart(windows, unit, -w / 2 - 0.07, wy, wz, 0, 0, 0, 0.12, wh, ww);
+      addPart(trims, unit, -w / 2 - 0.12, wy, wz, 0, 0, 0, 0.1, wh + 0.16, ww + 0.16);
     }
-    // 门：对岸村子只有窗没有门，远看像一排亮着的洞。门口低、开在墙根、深色木门。
+    // 门：对岸村子门口低、开在墙根、深色木门（修复此前误写入 walls 导致门板发白与 doors 空网格）。
     if (h > 2.6) {
       let dw = 0.95 + rnd() * 0.25,
         dh = 1.9 + rnd() * 0.25,
-        dz = z + (rnd() < 0.5 ? -1 : 1) * (d * 0.28);
-      trims.add(unit, mat(x - w / 2 - 0.05, dh / 2 + 0.05, dz, 0, ry, 0, 0.14, dh, dw + 0.16));
-      walls.add(unit, mat(x - w / 2 - 0.11, dh / 2 + 0.05, dz, 0, ry, 0, 0.06, dh - 0.2, dw));
+        dz = (rnd() < 0.5 ? -1 : 1) * (d * 0.28);
+      addPart(trims, unit, -w / 2 - 0.05, dh / 2 + 0.05, dz, 0, 0, 0, 0.14, dh, dw + 0.16);
+      addPart(doors, unit, -w / 2 - 0.11, dh / 2 + 0.05, dz, 0, 0, 0, 0.06, dh - 0.2, dw);
     }
   }
   let wallMat = context.mats.get("plaster_stained", { color: 0x8f96a0 }),
@@ -415,11 +445,11 @@ function buildVillage(context, opts) {
     doorMat = context.mats.get("interior_dark");
   let g = new Group();
   g.name = "far-village";
-  g.add(createMesh(walls.geometry(), wallMat, { cast: false, recv: true }));
-  g.add(createMesh(roofs.geometry(), roofMat, { cast: false, recv: true }));
-  g.add(createMesh(trims.geometry(), trimMat, { cast: false, recv: true }));
-  g.add(createMesh(windows.geometry(), winMat, { cast: false, recv: false }));
-  g.add(createMesh(doors.geometry(), doorMat, { cast: false, recv: false }));
+  if (walls.n) g.add(createMesh(walls.geometry(), wallMat, { cast: false, recv: true }));
+  if (roofs.n) g.add(createMesh(roofs.geometry(), roofMat, { cast: false, recv: true }));
+  if (trims.n) g.add(createMesh(trims.geometry(), trimMat, { cast: false, recv: true }));
+  if (windows.n) g.add(createMesh(windows.geometry(), winMat, { cast: false, recv: false }));
+  if (doors.n) g.add(createMesh(doors.geometry(), doorMat, { cast: false, recv: false }));
   return g;
 }
 
@@ -444,34 +474,100 @@ function mistTexture() {
 }
 
 function buildMist(seed) {
-  let tex = mistTexture(),
+  // 14 张漂移河雾原为 14 个独立 Mesh+Material（主渲染+平面反射共 28 draw call）；
+  // 合并为单个 GPU 驱动的 ShaderMaterial 网格，单次绘制完成全部飘移与透明度渐变。
+  const tex = mistTexture(),
     g = new Group(),
-    sheets = [],
-    rnd = rngFrom(seed);
+    rnd = rngFrom(seed),
+    count = 14,
+    pos = new Float32Array(count * 4 * 3),
+    uv = new Float32Array(count * 4 * 2),
+    meta = new Float32Array(count * 4 * 3),
+    idx = new Uint16Array(count * 6);
   g.name = "river-mist";
-  for (let i = 0; i < 14; i++) {
-    let m = new Mesh(
-      new PlaneGeometry(20 + rnd() * 24, 9 + rnd() * 9),
-      new MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        depthWrite: false,
-        color: 0xa8bccd,
-        opacity: 0.10 + rnd() * 0.16,
-      }),
-    );
-    m.rotation.x = -PI / 2;
-    m.position.set(15 + rnd() * 18, 0.25 + rnd() * 1.5, -30 + rnd() * 60);
-    m.renderOrder = 4;
-    m.userData = { drift: 0.10 + rnd() * 0.22, baseX: m.position.x, phase: rnd() * 9 };
-    sheets.push(m);
-    g.add(m);
+  for (let i = 0; i < count; i++) {
+    const hw = (20 + rnd() * 24) * 0.5,
+      hd = (9 + rnd() * 9) * 0.5,
+      op = 0.10 + rnd() * 0.16,
+      bx = 15 + rnd() * 18,
+      by = 0.25 + rnd() * 1.5,
+      bz = -30 + rnd() * 60,
+      drift = 0.10 + rnd() * 0.22,
+      phase = rnd() * 9,
+      v0 = i * 4,
+      corners = [
+        [-hw, -hd, 0, 1],
+        [hw, -hd, 1, 1],
+        [-hw, hd, 0, 0],
+        [hw, hd, 1, 0],
+      ];
+    for (let k = 0; k < 4; k++) {
+      const vi = v0 + k;
+      pos[vi * 3] = bx + corners[k][0];
+      pos[vi * 3 + 1] = by;
+      pos[vi * 3 + 2] = bz + corners[k][1];
+      uv[vi * 2] = corners[k][2];
+      uv[vi * 2 + 1] = corners[k][3];
+      meta[vi * 3] = drift;
+      meta[vi * 3 + 1] = phase;
+      meta[vi * 3 + 2] = op;
+    }
+    idx[i * 6] = v0;
+    idx[i * 6 + 1] = v0 + 2;
+    idx[i * 6 + 2] = v0 + 1;
+    idx[i * 6 + 3] = v0 + 1;
+    idx[i * 6 + 4] = v0 + 2;
+    idx[i * 6 + 5] = v0 + 3;
   }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new BufferAttribute(uv, 2));
+  geo.setAttribute("aMist", new BufferAttribute(meta, 3));
+  geo.setIndex(new BufferAttribute(idx, 1));
+  geo.computeBoundingSphere();
+  const mistMat = new ShaderMaterial({
+    name: "river-mist-merged",
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    uniforms: {
+      uMap: { value: tex },
+      uTime: { value: 0 },
+      uColor: { value: new Color(0xa8bccd) },
+    },
+    vertexShader: `
+      attribute vec3 aMist;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying float vOp;
+      void main() {
+        vUv = uv;
+        vOp = aMist.z;
+        vec3 p = position;
+        p.x += sin(uTime * aMist.x + aMist.y) * 1.8;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      varying float vOp;
+      void main() {
+        vec4 s = texture2D(uMap, vUv);
+        gl_FragColor = vec4(uColor * s.rgb, s.a * vOp);
+      }`,
+  });
+  const mesh = new Mesh(geo, mistMat);
+  mesh.name = "river-mist-batch";
+  mesh.renderOrder = 4;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  g.add(mesh);
   return {
     group: g,
+    material: mistMat,
     update(t) {
-      for (let m of sheets)
-        m.position.x = m.userData.baseX + Math.sin(t * m.userData.drift + m.userData.phase) * 1.8;
+      mistMat.uniforms.uTime.value = t;
     },
   };
 }
@@ -618,6 +714,7 @@ function willowTexture() {
 
 function buildWillows(context, spots, seed) {
   spots = []; // willows are off: the drooping cards read as drifting green sheets
+  if (!spots.length) return new Group();
   let rnd = rngFrom(seed),
     quad = new PlaneGeometry(1, 1),
     cards = new Batch(),
@@ -725,6 +822,8 @@ export function createTownscapeBackdrop(context) {
       mist.update(t);
     },
     root,
+    mistGroup: mist.group,
+    mistMaterial: mist.material,
     boat: new Group(),
     crane: null,
     ship: null,

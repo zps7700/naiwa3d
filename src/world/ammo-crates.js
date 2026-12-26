@@ -15,6 +15,7 @@ import {
   AdditiveBlending,
   DoubleSide,
 } from "../vendor/three-r180.js";
+import { mergeGeometryParts, transformGeometry } from "../core/geometry.js";
 
 const CRATE_COUNT = 14;
 const PICK_RANGE = 2.6;
@@ -48,8 +49,18 @@ const GEO = {
   box: new BoxGeometry(0.62, 0.42, 0.42),
   lid: new BoxGeometry(0.66, 0.07, 0.46),
   band: new BoxGeometry(0.66, 0.045, 0.46),
-  cross: new BoxGeometry(0.24, 0.045, 0.06),
-  ring: new TorusGeometry(0.46, 0.022, 6, 24),
+  // 十字徽标与地面光环同用 MAT.glow 且相对位置固定，预合批为单个几何体（7 -> 5 InstancedMesh）
+  glowTrim: mergeGeometryParts([
+    transformGeometry(new BoxGeometry(0.24, 0.045, 0.06), { p: [0, 0.455, 0] }),
+    transformGeometry(new BoxGeometry(0.24, 0.045, 0.06), {
+      p: [0, 0.455, 0],
+      r: [0, Math.PI / 2, 0],
+    }),
+    transformGeometry(new TorusGeometry(0.46, 0.022, 6, 24), {
+      p: [0, 0.04, 0],
+      r: [Math.PI / 2, 0, 0],
+    }),
+  ]),
   beam: new CylinderGeometry(0.1, 0.28, 3.2, 8, 1, !0),
 };
 
@@ -59,9 +70,7 @@ const PARTS = [
   { name: "box", geo: GEO.box, mat: MAT.box, y: 0.21 },
   { name: "lid", geo: GEO.lid, mat: MAT.lid, y: 0.45 },
   { name: "band", geo: GEO.band, mat: MAT.band, y: 0.3 },
-  { name: "cross1", geo: GEO.cross, mat: MAT.glow, y: 0.455 },
-  { name: "cross2", geo: GEO.cross, mat: MAT.glow, y: 0.455, ry: Math.PI / 2 },
-  { name: "ring", geo: GEO.ring, mat: MAT.glow, y: 0.04, rx: Math.PI / 2 },
+  { name: "glowTrim", geo: GEO.glowTrim, mat: MAT.glow, y: 0 },
   { name: "beam", geo: GEO.beam, mat: MAT.beam, y: 1.6 },
 ];
 

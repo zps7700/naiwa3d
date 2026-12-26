@@ -5,7 +5,6 @@ import {
   LinearSRGBColorSpace,
   Matrix4,
   Mesh,
-  Group,
   MeshStandardMaterial,
   PerspectiveCamera,
   Plane,
@@ -16,6 +15,7 @@ import {
   Vector4,
   WebGLRenderTarget,
 } from "../../vendor/three-r180.js";
+import { mergeGeometryParts } from "../../core/geometry.js";
 import { Li, fa } from "./geometry.js";
 
 const TR = `
@@ -354,23 +354,23 @@ function Ib(i, e) {
           )));
     }),
     (n.customProgramCacheKey = () => "yuandeng-paving-1"));
-  const grp = new Group();
   // near bank (the lane and the yards) and the far bank across the canal.
-  // both share the material so the world-space pattern runs on uninterrupted
+  // 合并两岸地面为单个网格（共享同一世界空间着色器），减少 1 次 draw call。
+  const parts = [];
   for (const [x0, x1, y] of [[-160, 16.45, 0], [30.15, 54, 0]]) {
-    const w = x1 - x0,
-      g = new PlaneGeometry(w, 320, 1, 1)
+    const w = x1 - x0;
+    parts.push(
+      new PlaneGeometry(w, 320, 1, 1)
         .rotateX(-Math.PI / 2)
         .translate((x0 + x1) / 2, y, 0),
-      m = new Mesh(g, n);
-    m.receiveShadow = !0;
-    m.castShadow = !1;
-    m.name = "apron";
-    m.matrixAutoUpdate = !1;
-    m.updateMatrix();
-    grp.add(m);
+    );
   }
-  const o = grp;
+  const o = new Mesh(mergeGeometryParts(parts), n);
+  o.receiveShadow = !0;
+  o.castShadow = !1;
+  o.name = "apron";
+  o.matrixAutoUpdate = !1;
+  o.updateMatrix();
   return (
     {
       mesh: o,
@@ -420,7 +420,6 @@ function zb(i, e, t) {
       0,
       1,
     ),
-    p = [],
     d = {
       target: s,
       camera: n,
@@ -476,12 +475,39 @@ function zb(i, e, t) {
     const E = y.projectionMatrix.elements;
     (e.uReflScale.value.set(E[0] * 0.5, E[5] * 0.5),
       (e.uReflLod.value = Math.log2(Math.max(_, 1) / 270)));
-    for (let w = 0; w < t.length; w++)
-      ((p[w] = t[w].visible), (t[w].visible = !1));
+    const hidden = [];
+    const hideObj = (obj) => {
+      if (obj && obj.visible) {
+        hidden.push(obj);
+        obj.visible = !1;
+      }
+    };
+    for (let w = 0; w < t.length; w++) hideObj(t[w]);
+    // 湿路面平面反射采样的是半分辨率模糊 mip（LOD 2.5~7），剔除反射中不可见或
+    // 会产生倒立 2D 穿帮的动态对象（雨丝/河雾/弹药箱/头顶血条与名牌 Sprite/角色与特效），
+    // 完整保留天空、建筑、屋顶、灯笼、窗纸、竹林与远景村倒影。
+    if (i.rain && i.rain.mesh) hideObj(i.rain.mesh);
+    if (i.backdrop && i.backdrop.mistGroup) hideObj(i.backdrop.mistGroup);
+    if (i.ammoCrates && i.ammoCrates.group) hideObj(i.ammoCrates.group);
+    if (x && x.children) {
+      for (let w = 0; w < x.children.length; w++) {
+        const ch = x.children[w];
+        if (!ch || !ch.visible) continue;
+        if (
+          ch.isSprite ||
+          ch.name === "enemies" ||
+          ch.name === "frog-ally" ||
+          ch.name === "player-frog" ||
+          ch.name === "fx" ||
+          ch.name === "special-armor-shield"
+        )
+          hideObj(ch);
+      }
+    }
     try {
       i.render.renderWorld(n, s);
     } finally {
-      for (let w = 0; w < t.length; w++) t[w].visible = p[w];
+      for (let w = 0; w < hidden.length; w++) hidden[w].visible = !0;
     }
     ((e.uRefl.value = s.texture), (e.uReflOn.value = 1), (d.active = !0));
   }

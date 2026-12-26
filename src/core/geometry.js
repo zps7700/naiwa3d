@@ -381,7 +381,14 @@ function batchStaticMeshes(
   const n = new Map(),
     s = [];
   i.traverse((r) => {
-    if (!r.isMesh) return;
+    if (
+      !r.isMesh ||
+      !r.geometry ||
+      !r.geometry.attributes ||
+      !r.geometry.attributes.position ||
+      r.geometry.attributes.position.count === 0
+    )
+      return;
     let a = r,
       l = !1;
     for (; a;) {

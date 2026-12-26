@@ -17,8 +17,8 @@ const SPECS = [
   { key: "knife", flip: !0, scale: 0.82, tip: 0.415, pitch: 0.1, offset: [0, 0, 0] },
   { key: "smoke", flip: !0, scale: 1.15, tip: 0.11, pitch: 0, offset: [0, 0.01, 0] },
   { key: "grenade", flip: !0, scale: 1.15, tip: 0.11, pitch: 0, offset: [0, 0.01, 0] },
-  { key: "grenadeLauncher", flip: !0, scale: 0.78, tip: 0.55, pitch: 0.12, offset: [0, 0.13, 0] },
-  { key: "laser", flip: !0, scale: 0.72, tip: 0.77, pitch: 0.12, offset: [0, 0.14, 0] },
+  { key: "grenadeLauncher", flip: !0, scale: 0.78, tip: 0.57, pitch: 0.12, offset: [0, 0.12, -0.04] },
+  { key: "laser", flip: !0, scale: 0.72, tip: 0.78, pitch: 0.12, offset: [0, 0.13, -0.04] },
 ];
 
 export function createFrogGear() {

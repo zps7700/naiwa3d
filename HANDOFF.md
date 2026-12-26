@@ -248,6 +248,7 @@ draw call 与三角形都花在这张 640×360 的模糊倒影图上。下一轮
   - `flow.js` / `result-screen.js` 将结算冻结黑屏改为灯火水榭/运河缓慢移镜 + 毛玻璃透视背景，更新结算标题为「奶蛙突击 · 月渡雨巷」；`player.js` 增强后坐回正节奏、方向受击微倾与击杀/爆头微脉冲；`allies.js` 修复标题/结算态浮空名牌与二周目友军隐身；`test-materials.mjs` / `test-roof.mjs` 解除硬编码绝对路径。
 - **验收**：`r-gem-base` → `r-gem-after2`（15 机位实机截图与 `sheet.jpg`，`consoleErrors: []`，`rainShopIndoors/rainHallIndoors: false`，`allyHiddenInResult/allyVisRound2: true`）；`npm run check` ✓、`npm test` ✓、`eslint .` ✓、`npm run build` 578 ms ✓。
 - **补充精修**：`rain.js` + `audio.js` 联动室内外雨声闷音（覆盖全部 14 间铺面，移动 >0.3 m 即刻触发并排除河道水槽误判）；`lanternpool.js` 改零分配 Top-K 筛选消除每帧 GC；`perfhud.js` 修复时段字段（`phase`）并支持 `F8` 实时开关；`daycycle.js` 按 `F9` 切时段增加中文播报与 `daycycle:phase` 事件。
+- **单测扩充与发布**：新增 `test-match-rules.mjs`、`test-math.mjs`、`test-daycycle.mjs` 三组单测并接入 `npm test`（共 6 组全绿）；`menus.js` / `README.md` 补全 `F8`/`F9` 快捷键与「月渡雨巷」场景文案；已同步 GitHub `master` / `main`（Pages）并通过官方 VibeHub CLI 更新线上作品 `3d-wWTW`（封面与 6 张截图保持原样）。
 
 ## 约定
 

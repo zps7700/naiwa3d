@@ -517,23 +517,64 @@ async function createRenderer(context) {
             "[render] interior probe failed: " + ((ie && ie.stack) || ie),
           );
         }
-        context.bootProgress && (await context.bootProgress("编译着色器", 0.97));
+        context.bootProgress && (await context.bootProgress("编译着色器", 0.96));
+        // 预热期间临时显影处于隐藏态的第一人称武器、友军与敌人样例网格，让 compileAsync 把
+        // 主视角（Layer 0）和持枪视角（Layer 1）的着色器在加载屏阶段全部编完，避免点击「开始行动」瞬间卡顿。
+        const restore = [];
+        const tempShow = (obj) => {
+          if (obj && !obj.visible) {
+            restore.push(() => {
+              obj.visible = !1;
+            });
+            obj.visible = !0;
+          }
+        };
+        if (context.weapon && context.weapon.setVisible) {
+          const prevW = context.weapon.isVisible ? context.weapon.isVisible() : !1;
+          if (!prevW) {
+            context.weapon.setVisible(!0);
+            restore.push(() => context.weapon.setVisible(!1));
+          }
+        }
+        if (context.allies && context.allies.list) {
+          for (const al of context.allies.list) tempShow(al && al.frog && al.frog.group);
+        }
+        if (context.enemies && context.enemies.warmRigGroups) {
+          for (const g0 of context.enemies.warmRigGroups()) tempShow(g0);
+        }
         try {
-          if (
-            (_ && n.setRenderTarget(m),
-            await n.compileAsync(r, a),
-            N.interiorEnv)
-          ) {
+          if (_ && n.setRenderTarget) n.setRenderTarget(m);
+          await n.compileAsync(r, a);
+          await yieldFrame();
+          await n.compileAsync(r, l);
+          if (N.interiorEnv) {
             const ie = r.environment;
             r.environment = N.interiorEnv;
             try {
-              n.compile(r, l);
+              await n.compileAsync(r, l);
             } finally {
               r.environment = ie;
             }
           }
+        } catch {
+          try {
+            n.compile(r, a);
+            n.compile(r, l);
+          } catch {}
+        } finally {
+          for (let i = restore.length - 1; i >= 0; i--) {
+            try {
+              restore[i]();
+            } catch {}
+          }
+        }
+        n.setRenderTarget(null);
+        // 遮罩撤掉前先静默跑通 1 帧完整渲染（阴影 + 平面反射 + 后处理），彻底消除首屏与入场首帧卡顿。
+        context.bootProgress && (await context.bootProgress("预热渲染管线", 0.99));
+        try {
+          N.frame(0.016);
         } catch {}
-        (n.setRenderTarget(null), (S.settle = 3.5), (S.acc = 0), (S.n = 0));
+        ((S.settle = 3.5), (S.acc = 0), (S.n = 0));
       },
       setQuality(ie) {
         context.quality = ie;
@@ -644,51 +685,54 @@ async function createRenderer(context) {
   async function K() {
     const ie = context.level && context.level.interiorBoxes;
     if (!ie || !ie.length) return;
-    const F = ie[0],
-      X = (F.min.x + F.max.x) / 2,
-      ne = (F.min.z + F.max.z) / 2,
-      re = F.min.y + Math.min(2.4, (F.max.y - F.min.y) * 0.4);
     if (!Q) {
-      const ee = new WebGLCubeRenderTarget(128, {
-        type: HalfFloatType,
-        generateMipmaps: !1,
-      });
-      ((Q = {
-        cubeRT: ee,
-        cam: new CubeCamera(0.15, 300, ee),
+      Q = {
         pmrem: new PMREMGenerator(n),
         out: null,
-      }),
-        Q.cam.layers.set(vf));
+        cubeRT: null,
+        cam: null,
+      };
     }
-    (Q.cam.position.set(X, re, ne), Q.cam.updateMatrixWorld(!0));
-    const $ = n.toneMapping;
-    ((n.toneMapping = NoToneMapping),
-      (u.material.uniforms.uEnv.value = 1),
-      (n.shadowMap.needsUpdate = !0));
-    try {
-      Q.cam.update(n, r);
-    } finally {
-      ((u.material.uniforms.uEnv.value = 0),
-        (n.toneMapping = $),
-        n.setRenderTarget(null));
-    }
-    // 立方体 6 面 + 阴影已经是最重的一段（软渲染下一眼能等十几秒），先让一帧。
-    await yieldFrame();
-    (Q.out && Q.out.dispose(),
-      (Q.out = Q.pmrem.fromCubemap(Q.cubeRT.texture)),
-      (N.interiorEnv = Q.out.texture));
-    await yieldFrame();
-    // 室内 IBL 换成 three.js 官方 RoomEnvironment：拿夜空天空盒当室内环境会把
-    // 店里所有墙面染成冷蓝，换成中性影棚才正常。失败则保留原来的天空盒结果。
+    // 室内 IBL 直接烘焙轻量中性 RoomEnvironment，省去旧版先渲染 6 面全场景 CubeCamera 再立即覆盖丢弃的数秒卡顿。
     try {
       const __room = new RoomEnvironment();
       const __rt = Q.pmrem.fromScene(__room, 0.04);
       __room.dispose();
+      Q.out && Q.out.dispose();
+      Q.out = __rt;
       N.interiorEnvRoom = __rt.texture;
       N.interiorEnv = __rt.texture;
     } catch (__e) {
-      console.warn("[env] RoomEnvironment failed, keep sky env", __e);
+      console.warn("[env] RoomEnvironment failed, falling back to cubemap", __e);
+      const F = ie[0],
+        X = (F.min.x + F.max.x) / 2,
+        ne = (F.min.z + F.max.z) / 2,
+        re = F.min.y + Math.min(2.4, (F.max.y - F.min.y) * 0.4);
+      if (!Q.cubeRT) {
+        Q.cubeRT = new WebGLCubeRenderTarget(128, {
+          type: HalfFloatType,
+          generateMipmaps: !1,
+        });
+        Q.cam = new CubeCamera(0.15, 300, Q.cubeRT);
+        Q.cam.layers.set(vf);
+      }
+      Q.cam.position.set(X, re, ne);
+      Q.cam.updateMatrixWorld(!0);
+      const $ = n.toneMapping;
+      ((n.toneMapping = NoToneMapping),
+        (u.material.uniforms.uEnv.value = 1),
+        (n.shadowMap.needsUpdate = !0));
+      try {
+        Q.cam.update(n, r);
+      } finally {
+        ((u.material.uniforms.uEnv.value = 0),
+          (n.toneMapping = $),
+          n.setRenderTarget(null));
+      }
+      await yieldFrame();
+      (Q.out && Q.out.dispose(),
+        (Q.out = Q.pmrem.fromCubemap(Q.cubeRT.texture)),
+        (N.interiorEnv = Q.out.texture));
     }
     await yieldFrame();
     let ue = 0,

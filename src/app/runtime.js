@@ -37,7 +37,7 @@ import { createAmmoCrates } from "../world/ammo-crates.js";
 import { createMatchState } from "../game/match-state.js";
 import { SHOWCASE_MODULES } from "./showcases.js";
 import { showFatalError } from "./diagnostics.js";
-import { bootElement, setBootProgress } from "./boot-screen.js";
+import { bootElement, setBootProgress, stopBootFrog } from "./boot-screen.js";
 import { enableBenchmark } from "./benchmark.js";
 import { createShowcaseInput, createShowcasePlayer } from "./showcase-stubs.js";
 
@@ -267,32 +267,7 @@ async function startGame() {
       new Promise((r) => setTimeout(r, 1500)),
     ]);
   }
-  await setBootProgress("等待第一缕光线", 0.92);
-  try {
-    await context.render.onLevelReady();
-  } catch (h) {
-    console.error(
-      "[boot] render.onLevelReady failed: " + ((h && h.stack) || h),
-    );
-  }
-  await setBootProgress("预热着色器", 0.95);
-  // 一次性把场景里所有材质编译掉。
-  // 之前没做这一步：敌人/远景区块是在玩家走过去时才第一次出现的，那一帧要现场编译
-  // 着色器，在集显上就是一次 2~3 秒的停顿 —— 实测 maxGap 2889 ms，也就是"跑得好好的
-  // 突然卡死一下"。放到加载条里做，进游戏后就不会再编译。
-  try {
-    const R = context.renderer;
-    if (R && R.compile) {
-      R.compile(context.scene, context.camera);
-      const eg = context.enemies && (context.enemies.group || context.enemies.root);
-      if (eg) R.compile(eg, context.camera);
-    }
-  } catch (h) {
-    // 预编译失败不影响游玩，静默跳过
-  }
-  // 关掉小物件的投影：半径 < 0.6 m 的装饰件（钉、瓦当、椽头、栏杆小节）在 2048 的阴影图里
-  // 投出来的影子只有一两像素，却要在每帧的阴影通道里被完整光栅化一遍。
-  // 只改 castShadow 标记，几何与画面主体不受影响。
+  // 关掉小物件的投影：放到 onLevelReady 预编译之前，避免连小装饰件的阴影管线也一并预热。
   try {
     let off = 0;
     context.scene.traverse((o) => {
@@ -301,8 +276,6 @@ async function startGame() {
       if (!g.boundingSphere) g.computeBoundingSphere();
       const r = g.boundingSphere ? g.boundingSphere.radius : 0;
       const s = Math.max(o.scale.x, o.scale.y, o.scale.z) || 1;
-      // 阈值 1.0 m：瓦当、椽头、门钉、栏杆小节、灯笼五金都在这个尺度以下，
-      // 它们的影子在 2048 的阴影图里只有 1~2 像素，画面上看不出来。
       if (r > 0 && r * s < 1.0) {
         o.castShadow = false;
         off++;
@@ -311,6 +284,16 @@ async function startGame() {
     console.log("[perf] 关闭小物件投影：" + off + " 个网格");
   } catch (h) {
     // 失败就保持原样
+  }
+  await setBootProgress("等待第一缕光线", 0.92);
+  // 提前停掉启动屏独立 3D 半身像渲染循环，释放 GPU 给主着色器预编译与首屏开场动画。
+  stopBootFrog();
+  try {
+    await context.render.onLevelReady();
+  } catch (h) {
+    console.error(
+      "[boot] render.onLevelReady failed: " + ((h && h.stack) || h),
+    );
   }
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   let averageFrameSeconds = 0;
@@ -365,6 +348,8 @@ async function startGame() {
           ? averageFrameSeconds * 0.95 + f * 0.05
           : f));
       let p = Math.min(f, 0.05);
+      // 启动淡出后的前 4 帧将 dt 夹在 25ms 内，防止标题巡游首帧因过渡耗时发生镜头跳帧。
+      context.time.frame < 4 && (p = Math.min(p, 0.025));
       (params.dt && (p = +params.dt),
         (context.time.dt = p),
         (context.time.t += p),

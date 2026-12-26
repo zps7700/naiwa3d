@@ -70,13 +70,21 @@ async function setBootProgress(i, e) {
   await yieldToBrowser();
 }
 
-// 左侧半身像在启动层可见期间实时渲染，boot 淡出后由内部自动停帧并释放上下文。
+// 左侧半身像在启动层可见期间实时渲染，boot 接近就绪时主动停帧并延后释放上下文，
+// 避免与主 3D 场景首帧动画争抢 GPU/CPU。
+let bootFrogHandle = null;
 if (bootBustCanvas) {
   try {
-    mountBootFrog(bootBustCanvas, bootElement);
+    bootFrogHandle = mountBootFrog(bootBustCanvas, bootElement);
   } catch (e) {
     console.warn("[boot] frog bust skipped: " + e);
   }
+}
+
+function stopBootFrog() {
+  try {
+    bootFrogHandle && bootFrogHandle.stop && bootFrogHandle.stop();
+  } catch {}
 }
 
 export {
@@ -85,4 +93,5 @@ export {
   bootMessage,
   bootProgress,
   yieldToBrowser,
+  stopBootFrog,
 };

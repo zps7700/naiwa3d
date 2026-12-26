@@ -236,6 +236,18 @@ npm run mp           # 联机房间服务器（WebSocket + 数据接口，端口
 medium/high = 0.5、ultra = 1。它每帧和主渲染同几何（不含 layer 1 的枪与阴影），所以 `high` 上约一半的
 draw call 与三角形都花在这张 640×360 的模糊倒影图上。下一轮对这里下手（降 planar / 隔帧 / 反射里剔小物件）。
 
+### 2026-12-26 全局一轮优化（渲染性能 / 雨夜光比与外海修复 / 程序化材质 / 残局镜头与体验）
+
+- **渲染与性能（q=high、1280×720、Intel UHD D3D11）**：
+  - `asphalt.js` 平面反射剔除雨丝/河雾/弹药箱/角色/特效与头顶 Sprite（消除水洼倒立血条穿帮）并合并两岸 `apron`；`townscape.js` 14 层河雾合批为单次 GPU 着色器漂移；`ammo-crates.js` 发光件合并（7→5）；`postprocessing.js` 高档 bloom 改为 4 级 mip、横向辉光合并单 pass、静止帧跳过 motion pass；`rain.js` 改用直接写入矩阵平移并修复室内防雨（覆盖集市大厅、14 间临街铺面 OBB 与向上碰撞射线）。
+  - 实测全视角 `calls` 均压到 **≤300**：`p1-day-pavilion` **348 → 284（−64 / −18.4%）**、tris **1,575,842 → 1,431,970（−143,872 / −9.1%）**；`d1-overview` **359 → 286**；`d2-street` **362 → 292**；平面反射 **137 → 94 calls / 630k → 486k tris**，后处理 **26 → 20 pass**。
+- **夜景光比、水天与近景材质**：
+  - `renderer.js` / `daycycle.js` / `water.js` 修复启动收集顺序与 `MeshStandardMaterial` uniform 漏同步问题（`wpDay 0.068` vs `wpNight 1.173`，`seaHorDay 0.52` vs `seaHorNight 0.115`），修掉快速按 F9 切时段 `NaN` 崩溃；修复 `water.js` 东侧外海 `dEdge` 为负导致整片外海被泡沫涂白的问题并补齐 z 远端延伸带；重塑江南雨夜冷月暖灯光比与远山含黛雾效（`n2-pavilion` 亮度 `77.4 → 51.9`，`n3-market` `77.7 → 55.7` 且高光 `p99=189`）。
+  - `chinese.js` / `catalog.js` 升级近景青瓦叠压与白墙微裂/雨渍纹理，将 `timber` / `timber_red` 从加法 `tint:1` 改为正片叠底 `tint:0` 还原木纹；`townscape.js` 补齐远景村三角山墙封堵与 `doors.add` 误写修复。
+- **玩法结算与工程修复**：
+  - `flow.js` / `result-screen.js` 将结算冻结黑屏改为灯火水榭/运河缓慢移镜 + 毛玻璃透视背景，更新结算标题为「奶蛙突击 · 月渡雨巷」；`player.js` 增强后坐回正节奏、方向受击微倾与击杀/爆头微脉冲；`allies.js` 修复标题/结算态浮空名牌与二周目友军隐身；`test-materials.mjs` / `test-roof.mjs` 解除硬编码绝对路径。
+- **验收**：`r-gem-base` → `r-gem-after2`（15 机位实机截图与 `sheet.jpg`，`consoleErrors: []`，`rainShopIndoors/rainHallIndoors: false`，`allyHiddenInResult/allyVisRound2: true`）；`npm run check` ✓、`npm test` ✓、`eslint .` ✓、`npm run build` 578 ms ✓。
+
 ## 约定
 
 - 材质一律走 `src/render/materials/catalog.js`，不散落 `new MeshStandardMaterial`
